@@ -354,7 +354,10 @@ namespace Mvk2.World.Block.List
                     for (int y = 0; y < 4; y++)
                     {
                         pos = blockPos.Offset(x - bx, y - by, z - bz);
-                        world.SetBlockToAir(pos, BlockFlag.nBreakParticle); // 2 4 8 32 64 без частичек и звука, и отключен OnBreakBlock
+                        if (x != 0 || z != 0 || y != 0) // Это уже удалено, повтороное удаление, удалит жидкость если она была
+                        {
+                            world.SetBlockToAir(pos, BlockFlag.nBreakParticle); // 2 4 8 32 64 без частичек и звука, и отключен OnBreakBlock
+                        }
                         world.AddEntryToNotifyNeighborBlocks(pos);
                     }
                 }
