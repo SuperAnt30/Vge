@@ -120,11 +120,12 @@ namespace Vge.World
         /// <summary>
         /// Получить met данные жидкости, смещённые чтоб просто прибавить для смены метдаты блока
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int GetLiquidBlock(BlockPos blockPos)
         {
             BlockState state = GetBlockState(blockPos);
             if (state.IsEmpty()) return 0;
-            return (state.Met >> 12) << 12;
+            return state.GetLiquidMet();
             //Console.WriteLine("r " + i);
         }
 
@@ -201,6 +202,7 @@ namespace Vge.World
         /// <summary>
         /// Изменить метданные блока, БЕЗ КОНТРОЛЯ ЖИДКОСТИ и без метода OnMetSelected
         /// </summary>
+        /// <param name="met">Можно вносить данные без жидкости, они учтутся ChunkStorage</param>
         /// <param name="isMarkUpdate">Отметить блок для обновления</param>
         public void SetBlockStateMet(BlockPos blockPos, int met, bool isMarkUpdate = true)
         {

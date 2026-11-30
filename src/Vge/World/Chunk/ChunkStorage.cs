@@ -33,11 +33,12 @@ namespace Vge.World.Chunk
         /// где 28 - 30 bit отвечает за дополнительную жидкость
         /// 31 bit (отвечает за знак) не используется для простоты, чтоб не менять типы к uint 
         /// 
-        /// NLLL mmmm MMMM MMMM MMMM BBBB BBBB BBBB
+        /// NLLL mmmm MMMM MMGG GGGG BBBB BBBB BBBB
         /// N - не используется
         /// L - id блока жидкости через доп массив индексов
         /// m - met данные жидкости
-        /// M - met данные блока
+        /// M - met данные блока которые не зависят за внешний вид
+        /// G - met данные блока которые отвечают за графику
         /// B - id блока
         /// </summary>
         public int[] Data;
@@ -194,12 +195,12 @@ namespace Vge.World.Chunk
         /// Заменить только мет данные блока
         /// </summary>
         /// <param name="index">y << 8 | z << 4 | x</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void NewMetBlock(int index, int met)
         {
             if (CountBlock > 0)
             {
-                int id = Data[index] & 0xFFF;
-                Data[index] = id | met << 12;
+                Data[index] = (Data[index] & ~0xFFF000) | ((met << 12) & 0xFFF000);
             }
         }
 

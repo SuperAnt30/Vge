@@ -309,7 +309,7 @@ namespace Mvk2.World.Block.List
 
                 // Получить мет данные дополнительной жидкости
                 BlockPos pos = blockPos.Offset(-bx, -by, -bz);
-                world.SetBlockStateMet(pos, met | world.GetLiquidBlock(pos));
+                world.SetBlockStateMet(pos, met);
 
                 for (int x = 0; x < 2; x++)
                 {
@@ -320,8 +320,7 @@ namespace Mvk2.World.Block.List
                             if (x != 0 || z != 0 || y != 0)
                             {
                                 pos = blockPos.Offset(x - bx, y - by, z - bz);
-                                world.SetBlockStateMet(pos,
-                                    (ConvMetData(x, y, z) + met) | world.GetLiquidBlock(pos));
+                                world.SetBlockStateMet(pos, ConvMetData(x, y, z) + met);
                             }
                         }
                     }

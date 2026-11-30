@@ -306,8 +306,10 @@ namespace Vge.World.Chunk
         }
 
         /// <summary>
-        /// Изменить метданные блока, без изменения для клиента
+        /// Изменить метданные блока, без изменения для клиента.
+        /// Без контроля жидкости!!!
         /// </summary>
+        /// <param name="met">Можно вносить данные без жидкости, они учтутся ChunkStorage</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetBlockStateMet(BlockPos blockPos, int met)
         {
@@ -368,7 +370,7 @@ namespace Vge.World.Chunk
                         if (LiquidMet.IsAddLiquid(blockStateOld.Met))
                         {
                             blockState.Id = blockStateOld.Id;
-                            blockState.Met = blockStateOld.Met & 0xFFF;
+                            blockState.Met = blockStateOld.GetMetBlock();
                             block = blockOld;
                         }
                         else
@@ -385,7 +387,7 @@ namespace Vge.World.Chunk
                         blockState.Id = blockStateOld.Id;
                         blockState.Met = (block.IndexLiquid << 16)
                             | (blockState.Met << 12)
-                            | (blockStateOld.Met & 0xFFF);
+                            | (blockStateOld.GetMetBlock());
                         block = blockOld;
                     }
                 }
@@ -396,7 +398,7 @@ namespace Vge.World.Chunk
                         // Добавляем блок в доп жидкость
                         blockState.Met = (blockOld.IndexLiquid << 16)
                             | (blockStateOld.Met << 12)
-                            | (blockState.Met & 0xFFF);
+                            | (blockState.GetMetBlock());
                     }
                 }
             }

@@ -53,7 +53,7 @@ namespace Mvk2.World.Block.List
         /// Стороны целого блока для рендера
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override QuadSide[] GetQuads(int met, int xb, int zb) => _GetQuads(met & 0x3F);
+        public override QuadSide[] GetQuads(int met, int xb, int zb) => _GetQuads(met & BlockState.MaskMetG);
 
         /// <summary>
         /// Действие перед размещеннием блока, для определения метданных

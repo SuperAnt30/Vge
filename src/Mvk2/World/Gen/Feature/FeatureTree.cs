@@ -1020,7 +1020,8 @@ namespace Mvk2.World.Gen.Feature
         /// </summary>
         protected virtual void _LeavesGrowth(WorldServer world, BlockPos blockPos, BlockState blockState, Rand rand)
         {
-            if (blockState.Met >= 512)
+            int met = blockState.GetMetBlock();
+            if (met >= 512)
             {
                 _blockCaches.Clear();
                 _LeavesAll(blockPos.X, blockPos.Y, blockPos.Z);
@@ -1035,7 +1036,7 @@ namespace Mvk2.World.Gen.Feature
                         world.SetBlockState(blockCache.Position, blockCache.GetBlockState(), BlockFlag.cNotify);
                     }
                 }
-                world.SetBlockStateMet(blockPos, blockState.Met - 512, true);
+                world.SetBlockStateMet(blockPos, met - 512, false);
             }
         }
 
@@ -1068,7 +1069,7 @@ namespace Mvk2.World.Gen.Feature
                 BlockPos posLeaves;
                 BlockState state;
                 // Пробегаемся по всем блокам траектории дерева, и помечаем листву +512 на высыхание
-                int i, j, met;
+                int i, j, met, met0;
                 for (i = 0; i < count; i++)
                 {
                     posLoc = blockEntity.Blocks[i];
@@ -1082,12 +1083,12 @@ namespace Mvk2.World.Gen.Feature
                         state = world.GetBlockState(posLeaves);
                         if (state.Id == _blockLeavesId) // Если текущая ветка
                         {
-                            met = state.Met;
+                            met0 = met = state.GetMetBlock();
                             if (met > 255) met = met & 0xF;
                             if (met > 5) met -= 6;
                             if (met == j) // Если текущаяя сторона
                             {
-                                world.SetBlockStateMet(posLeaves, state.Met & 0xF | 512, false);
+                                world.SetBlockStateMet(posLeaves, met0 & 0xF | 512, false);
                             }
                         }
                     }
@@ -1112,7 +1113,7 @@ namespace Mvk2.World.Gen.Feature
                 BlockPos posLeaves;
                 BlockState state;
                 // Пробегаемся по всем блокам траектории дерева, и помечаем листву +256 на урожай
-                int i, j, met;
+                int i, j, met, met0;
                 
                 //int c1 = 0;
                 //int c2 = 0;
@@ -1129,12 +1130,12 @@ namespace Mvk2.World.Gen.Feature
                         state = world.GetBlockState(posLeaves);
                         if (state.Id == _blockLeavesId) // Если текущая ветка
                         {
-                            met = state.Met;
+                            met0 = met = state.GetMetBlock();
                             if (met > 255) met = met & 0xF;
                             if (met > 5) met -= 6;
                             if (met == j && _NextBool(fortune)) // Если текущаяя сторона
                             {
-                                world.SetBlockStateMet(posLeaves, state.Met & 0xF | 256, false);
+                                world.SetBlockStateMet(posLeaves, met0 & 0xF | 256, false);
                                 //c2++;
                             }
                             //c1++;
@@ -1161,7 +1162,7 @@ namespace Mvk2.World.Gen.Feature
                 BlockPos posLeaves;
                 BlockState state;
                 // Пробегаемся по всем блокам траектории дерева, и помечаем листву -256
-                int i, j, met;
+                int i, j, met, met0;
                 for (i = 0; i < count; i++)
                 {
                     posLoc = blockEntity.Blocks[i];
@@ -1175,14 +1176,14 @@ namespace Mvk2.World.Gen.Feature
                         state = world.GetBlockState(posLeaves);
                         if (state.Id == _blockLeavesId) // Если текущая ветка
                         {
-                            met = state.Met;
+                            met0 = met = state.GetMetBlock();
                             if (met > 255)
                             {
                                 met = met & 0xF;
                                 if (met > 5) met -= 6;
                                 if (met == j) // Если текущаяя сторона
                                 {
-                                    world.SetBlockStateMet(posLeaves, state.Met & 0xF, false);
+                                    world.SetBlockStateMet(posLeaves, met0 & 0xF, false);
                                 }
                             }
                         }

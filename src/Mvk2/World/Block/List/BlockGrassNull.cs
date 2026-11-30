@@ -62,7 +62,7 @@ namespace Mvk2.World.Block.List
                 else if (index == BlocksRegMvk.TallGrass.IndexBlock)
                 {
                     // Нашли основу высокой травы, меняем мет данные
-                    world.SetBlockStateMet(pos, yi - 1, true);
+                    world.SetBlockStateMet(pos, yi - 1);
                     break;
                 }
                 yi++;

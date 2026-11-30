@@ -168,7 +168,7 @@ namespace Mvk2.World.Block.List
         {
             BlockPos blockPosDown = blockPos.OffsetDown();
 
-            met &= ~0x3F; // обнулили 6 бит для графики 
+            met &= ~BlockState.MaskMetG; // обнулили 6 бит для графики 
             if (_BlockThatCanBurn(world, blockPosDown)) return met;
             return met | _SideBlockCombustibility(world, blockPos);
         }
@@ -271,7 +271,22 @@ namespace Mvk2.World.Block.List
         /// </summary>
         public override void UpdateTick(WorldServer world, ChunkServer chunk, BlockPos blockPos, BlockState blockState, Rand random)
         {
-            world.SetBlockToAir(blockPos, BlockFlag.cNotify);
+            int age = blockState.GetMetLogic();
+            if (age == 15)
+            {
+                world.SetBlockToAir(blockPos, BlockFlag.cNotify);
+            }
+            else
+            {
+                age += random.Next(3);
+                if (age > 15) age = 15; else if (age < 0) age = 0;
+
+                blockState.SetMetLogic(age);
+                world.SetBlockStateMet(blockPos, blockState.Met, true);
+                // Для продолжения жизни, и запуска соседних, можно дольше
+                world.SetBlockTick(blockPos, (uint)(random.Next(10) + 30));
+            }
+
         }
 
         #endregion

@@ -64,7 +64,7 @@ namespace Mvk2.World.Block.List
                         if (chunk.GetBlockState(blockPos.OffsetUp(i)).Id 
                             != BlocksRegMvk.GrassNull.IndexBlock)
                         {
-                            world.SetBlockStateMet(blockPos, i - 1, true);
+                            world.SetBlockStateMet(blockPos, i - 1);
                             break;
                         }
                     }
@@ -96,7 +96,7 @@ namespace Mvk2.World.Block.List
             if (blockState.Met < 4)
             {
                 int met = blockState.Met + 1;
-                world.SetBlockStateMet(blockPos, met, true);
+                world.SetBlockStateMet(blockPos, met);
                 BlockPos pos;
                 for (int i = 1; i <= met; i++)
                 {

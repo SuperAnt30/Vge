@@ -676,17 +676,20 @@ namespace Vge.World.Block
         /// Имеется ли отбраковка конкретной стороны, конкретного варианта
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public virtual bool IsCullFace(int met, int indexSide) => _cullFaces[met & 0x3F][indexSide];
+        public virtual bool IsCullFace(int met, int indexSide) 
+            => _cullFaces[met & BlockState.MaskMetG][indexSide];
         /// <summary>
         /// Надо ли принудительно рисовать сторону, конкретного варианта
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public virtual bool IsForceDrawFace(int met, int indexSide) => _forceDrawFaces[met & 0x3F][indexSide];
+        public virtual bool IsForceDrawFace(int met, int indexSide) 
+            => _forceDrawFaces[met & BlockState.MaskMetG][indexSide];
         /// <summary>
         /// Надо ли принудительно рисовать не крайнюю сторону, конкретного варианта
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public virtual bool IsForceDrawNotExtremeFace(int met, int indexSide) => _forceDrawNotExtremeFaces[met & 0x3F][indexSide];
+        public virtual bool IsForceDrawNotExtremeFace(int met, int indexSide) 
+            => _forceDrawNotExtremeFaces[met & BlockState.MaskMetG][indexSide];
 
         /// <summary>
         /// Проверка масок сторон
@@ -697,8 +700,8 @@ namespace Vge.World.Block
         /// <param name="metSide">Мет данные соседнего блока</param>
         public virtual bool ChekMaskCullFace(int indexSide, int met, BlockBase blockSide, int metSide)
         {
-            ulong[] mask = _maskCullFaces[met & 0x3F][indexSide];
-            ulong[] maskCheck = blockSide._maskCullFaces[metSide & 0x3F][PoleConvert.Reverse[indexSide]];
+            ulong[] mask = _maskCullFaces[met & BlockState.MaskMetG][indexSide];
+            ulong[] maskCheck = blockSide._maskCullFaces[metSide & BlockState.MaskMetG][PoleConvert.Reverse[indexSide]];
             return (maskCheck[0] & mask[0]) == mask[0]
                 && (maskCheck[1] & mask[1]) == mask[1]
                 && (maskCheck[2] & mask[2]) == mask[2]
@@ -844,16 +847,17 @@ namespace Vge.World.Block
         /// Получить строку мет данных, для отладки
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public string ToInfo(int met)
+        public string ToInfo(BlockState state)
         {
+            int met = state.Met;
             if (CanAddLiquid() && LiquidMet.IsAddLiquid(met))
             {
                 return ToString() + " M:" 
-                    + (met & 0xFFF) + ChatStyle.Blue
+                    + ChatStyle.Yellow + state.ToMet() + ChatStyle.Blue
                     + " Liquid " + Ce.Blocks.GetAddLiquid(met) + " M:" + LiquidMet.GetAddLiquidMet(met)
-                    + ChatStyle.Reset;
+                    + ChatStyle.Gold;
             }
-            return ToString() + " M:" + met.ToString();
+            return ToString() + " M:" + ChatStyle.Yellow + state.ToMet() + ChatStyle.Gold;
         }
 
         public int CountShape() => _quads == null ? 0 : _quads.Length;

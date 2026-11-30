@@ -131,11 +131,12 @@ namespace Mvk2.World.Block.List
                 {
                     BlockPos blockPosSide = blockPos.OffsetReversal(met);
                     BlockState blockState = world.GetBlockState(blockPosSide);
-                    if (blockState.Met < 512 &&
+                    met = blockState.GetMetBlock();
+                    if (met < 512 &&
                         (blockState.Id == _idBranch || blockState.Id == _idLog))
                     {
                         // Верно, помечаем
-                        world.SetBlockStateMet(blockPosSide, blockState.Met + 512, true);
+                        world.SetBlockStateMet(blockPosSide, met + 512, false);
                     }
                 }
             }
