@@ -51,6 +51,10 @@ namespace Mvk2.World.Block
         /// Гранит
         /// </summary>
         public static BlockBase Granite { get; private set; }
+        /// <summary>
+        /// Керамика
+        /// </summary>
+        public static BlockBase Terracotta { get; private set; }
 
         #endregion
 
@@ -293,6 +297,7 @@ namespace Mvk2.World.Block
             Bedrock = BlocksReg.RegisterBlockClass("Bedrock", materials.Bedrock);
             Limestone = BlocksReg.RegisterBlockClass("Limestone", materials.Solid);
             Granite = BlocksReg.RegisterBlockClass("Granite", materials.Solid);
+            Terracotta = BlocksReg.RegisterBlockClass("Terracotta", materials.Solid);
             Clay = BlocksReg.RegisterBlockClass("Clay", materials.Loose);
             Sand = BlocksReg.RegisterBlockClass("Sand", materials.Loose);
             Loam = BlocksReg.RegisterBlockClass("Loam", materials.Loose);

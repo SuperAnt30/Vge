@@ -227,23 +227,20 @@ namespace Mvk2.World.Block.List
                     1f + world.Rnd.NextFloat(), world.Rnd.NextFloat() * .7f + .3f);
             }
 
-            //if (world.Rnd.Next(3) == 0)
+            if (blockState.Met == 0) // На земле
             {
-                if (blockState.Met == 0) // На земле
-                {
-                    world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 16,
-                        blockPos.ToVector3Center(), new Vector3(1, 0, 1), 1, 0);
-                }
-                else if ((blockState.Met & 16) != 0) // Сверху
-                {
-                    world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 8,
-                        blockPos.ToVector3Center(), new Vector3(2, 0, 2), 1, 0);
-                }
-                else
-                {
-                    world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 8,
-                        blockPos.ToVector3Center(), new Vector3(1, 0, 1), 1, 0);
-                }
+                world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 16,
+                    blockPos.ToVector3Center(), new Vector3(1, 0, 1), 1, 0);
+            }
+            else if ((blockState.Met & 16) != 0) // Сверху
+            {
+                world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 8,
+                    blockPos.ToVector3Center(), new Vector3(2, 0, 2), 1, 0);
+            }
+            else
+            {
+                world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 8,
+                    blockPos.ToVector3Center(), new Vector3(1, 0, 1), 1, 0);
             }
         }
 
@@ -294,12 +291,12 @@ namespace Mvk2.World.Block.List
             {
 
                 // Сгорел
-                _Burned(world, blockPos.OffsetUp(), random);
-                _Burned(world, blockPos.OffsetDown(), random);
-                _Burned(world, blockPos.OffsetSouth(), random);
-                _Burned(world, blockPos.OffsetEast(), random);
-                _Burned(world, blockPos.OffsetNorth(), random);
-                _Burned(world, blockPos.OffsetWest(), random);
+                _Burned(world, age, blockPos.OffsetUp(), random);
+                _Burned(world, age, blockPos.OffsetDown(), random);
+                _Burned(world, age, blockPos.OffsetSouth(), random);
+                _Burned(world, age, blockPos.OffsetEast(), random);
+                _Burned(world, age, blockPos.OffsetNorth(), random);
+                _Burned(world, age, blockPos.OffsetWest(), random);
 
                 // Поджечь соседние
                 int x0 = blockPos.X;
@@ -355,9 +352,7 @@ namespace Mvk2.World.Block.List
                 // Для продолжения жизни, и запуска соседних, можно дольше
                 world.SetBlockTick(blockPos, (uint)(random.Next(10) + 30));
             }
-
         }
-
 
         /// <summary>
         /// Увеличить шансы загорания 0-100 %
@@ -369,40 +364,55 @@ namespace Mvk2.World.Block.List
         /// <summary>
         /// Сгорел
         /// </summary>
-        private void _Burned(WorldServer world, BlockPos blockPos, Rand random)
+        /// <param name="age">жизниь огня, 0..14 чем больше тем старше</param>
+        private void _Burned(WorldServer world, int age, BlockPos blockPos, Rand random)
         {
             BlockState blockState = world.GetBlockState(blockPos);
             BlockBase block = blockState.GetBlock();
-            //if (block.EBlock == EnumBlock.Clay)
-            //{
-            //    // Если глина, то превращается в керамику
-            //    world.SetBlockState(blockPos, new BlockState(EnumBlock.Terracotta), 14);
-            //}
-            //else if (block.EBlock == EnumBlock.Turf)
-            //{
-            //    BlockPos blockPosUp = blockPos.OffsetUp();
-            //    BlockState blockStateUp = world.GetBlockState(blockPosUp);
-            //    BlockBase blockUp = blockStateUp.GetBlock();
-            //    if (blockUp.Material.EMaterial == EnumMaterial.Sapling)
-            //    {
-            //        world.SetBlockToAir(blockPosUp);
-            //        if (CanBlockStay(world, null, blockPosUp))
-            //        {
-            //            if (world.SetBlockState(blockPosUp, 
-            //                new BlockState(EnumBlock.Fire).NewMet(_MetUpdate(world, blockPosUp, 0)), 15))
-            //            {
-            //                // запустить мгновенный тик
-            //                world.SetBlockTick(blockPosUp, (uint)(world.Rnd.Next(10) + 30 - (blockUp.IgniteOddsSunbathing / 4)));
-            //            }
-            //        }
-            //    }
-            //    world.SetBlockState(blockPos, new BlockState(EnumBlock.Dirt), 14);
-            //}
-            //else
+            int index = block.IndexBlock;
+            if (index == BlocksRegMvk.Clay.IndexBlock)
+            {
+                // Если глина, то превращается в керамику
+                if (age > 10)
+                {
+                    world.SetBlockState(blockPos,
+                        new BlockState(BlocksRegMvk.Terracotta.IndexBlock), BlockFlag.cNotify);
+                }
+            }
+            else if (index == BlocksRegMvk.Turf.IndexBlock
+                || index == BlocksRegMvk.TurfLoam.IndexBlock)
+            {
+                // Дёрн в землю
+                BlockPos blockPosUp = blockPos.OffsetUp();
+                BlockState blockStateUp = world.GetBlockState(blockPosUp);
+                BlockBase blockUp = blockStateUp.GetBlock();
+                if (blockUp.Material.IndexMaterial == (int)EnumMaterial.Plant)
+                {
+                    world.SetBlockToAir(blockPosUp);
+                    if (CanBlockStay(world, null, blockPosUp))
+                    {
+                        if (world.SetBlockState(blockPosUp,
+                            new BlockState(IndexBlock, _MetUpdate(world, blockPosUp, 0)), BlockFlag.cParticle))
+                        {
+                            // запустить мгновенный тик
+                            world.SetBlockTick(blockPosUp, (uint)(world.Rnd.Next(10) + 30 - (blockUp.IgniteOddsSunbathing / 4)));
+                        }
+                    }
+                }
+                if (age > 5)
+                {
+                    world.SetBlockState(blockPos, new BlockState(
+                    index == BlocksRegMvk.Turf.IndexBlock
+                    ? BlocksRegMvk.Humus.IndexBlock
+                    : BlocksRegMvk.Loam.IndexBlock), BlockFlag.cNotify);
+                }
+            }
+            else
             {
                 int burn = block.BurnOdds;
                 if (burn == 100 || random.Next(1000) < burn)
                 {
+                    // Сгорел
                     world.SetBlockToAir(blockPos);
                     if (CanBlockStay(world, null, blockPos))
                     {

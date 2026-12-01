@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
 using Vge.Entity;
-using Vge.Entity.Particle;
 using Vge.Entity.Physics;
 using Vge.Entity.Player;
 using Vge.Json;
