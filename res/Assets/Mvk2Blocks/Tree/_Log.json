@@ -2,5 +2,7 @@
     NeedsRandomTick: true,
     IsDestorySecond: true,
     Combustibility: true,
+    BurnOdds: 99,
+    IgniteOddsSunbathing: 99,
     Hardness: 16
 }

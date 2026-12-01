@@ -23,7 +23,7 @@ namespace Mvk2.Item.List.Blocks
         /// <summary>
         /// Какая фартуна поджёга, 0-1.0, где 0 не загорится, 1 загорится
         /// </summary>
-        public float Fartune { get; private set; } = .3f;
+        public float Fartune { get; private set; } = 1.0f;
         /// <summary>
         /// Пауза между ударами в тактах
         /// </summary>
@@ -31,7 +31,7 @@ namespace Mvk2.Item.List.Blocks
         /// <summary>
         /// Задержка до установки блока
         /// </summary>
-        public int DelayPlacement { get; protected set; } = 4;
+        public int DelayPlacement { get; protected set; } = 1;
 
         private readonly BlockFire _blockFire;
 

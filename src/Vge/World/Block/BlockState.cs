@@ -60,7 +60,15 @@ namespace Vge.World.Block
             LightSky = 0;
         }
 
-        public BlockState(int idMet, byte light)
+        public BlockState(int id, int met)
+        {
+            Id = id;
+            Met = met;
+            LightBlock = 0;
+            LightSky = 0;
+        }
+
+        public BlockState(int idMet, byte light, bool isAll)
         {
             Id = idMet & 0xFFF;
             Met = idMet >> 12;

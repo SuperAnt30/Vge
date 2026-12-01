@@ -25,6 +25,10 @@
     "Dig/DigWood3",
     "Dig/DigWood4",
     
+    "Fire",
+    "FireFizz",
+    "FireIgnite",
+    
     "Step/StepGrass1",
     "Step/StepGrass2",
     "Step/StepGrass3",

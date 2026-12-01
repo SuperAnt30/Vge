@@ -7,31 +7,39 @@ using Vge.World.Block;
 using Vge.World.Chunk;
 using WinGL.Util;
 using System.Collections.Generic;
+using Vge.Audio;
 
 namespace Mvk2.World.Block.List
 {
-    /***
-     * Met
-     * 
-     * 0011 1101 1111
-     * 
-     * 0 - 4 bit = Pole
-     *  North = pole & 1 != 0
-     *  West = pole & 2 != 0
-     *  South = pole & 4 != 0
-     *  East = pole & 8 != 0
-     *  Up = pole & 16 != 0
-     *  
-     * 6 - 9 bit = Age
-     */
-
     /// <summary>
     /// Блок огня
     /// </summary>
     public class BlockFire : BlockBase
     {
+        /***
+         * Met
+         * 
+         * 0011 1101 1111
+         * 
+         * 0 - 4 bit = Pole
+         *  North = pole & 1 != 0
+         *  West = pole & 2 != 0
+         *  South = pole & 4 != 0
+         *  East = pole & 8 != 0
+         *  Up = pole & 16 != 0
+         *  
+         * 6 - 9 bit = Age
+         */
+
+        /// <summary>
+        /// Индекс семпла открытия
+        /// </summary>
+        private readonly int _sampleFire;
+
         public BlockFire(MaterialBase material) : base(material)
         {
+            _sampleFire = AudioIndexs.GetKey("Fire");
+
             AxisAlignedBB[][] axes = new AxisAlignedBB[][]
             {
                 new AxisAlignedBB[] { new AxisAlignedBB(0, 0, 0, 16, 4, 16) },
@@ -213,13 +221,13 @@ namespace Mvk2.World.Block.List
         /// </summary>
         public override void RandomDisplayTick(WorldClient world, BlockPos blockPos, BlockState blockState)
         {
+            if (world.Rnd.Next(12) == 0)
+            {
+                world.PlaySound(_sampleFire, blockPos.ToVector3Center(), 
+                    1f + world.Rnd.NextFloat(), world.Rnd.NextFloat() * .7f + .3f);
+            }
 
-            //if (random.Next(24) == 0)
-            //{
-            //    world.PlaySound(AssetsSample.Fire, blockPos.ToVec3() + .5f, 1f + random.NextFloat(), random.NextFloat() * .7f + .3f);
-            //}
-
-            if (world.Rnd.Next(3) == 0)
+            //if (world.Rnd.Next(3) == 0)
             {
                 if (blockState.Met == 0) // На земле
                 {
@@ -240,12 +248,18 @@ namespace Mvk2.World.Block.List
         }
 
         /// <summary>
-        /// Случайный эффект частички и/или звука на блоке только для клиента
+        /// Обязательный случайный эффект частички и/или звука на блоке только для клиента
         /// </summary>
         public override void RequiredRandomDisplayTick(WorldClient world, BlockPos blockPos, BlockState blockState)
         {
             if (world.Rnd.Next(3) == 0)
             {
+                if (world.Rnd.Next(24) == 0)
+                {
+                    world.PlaySound(_sampleFire, blockPos.ToVector3Center(),
+                        1f + world.Rnd.NextFloat(), world.Rnd.NextFloat() * .7f + .3f);
+                }
+
                 if (blockState.Met == 0) // На земле
                 {
                     world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 4,
@@ -278,15 +292,129 @@ namespace Mvk2.World.Block.List
             }
             else
             {
+
+                // Сгорел
+                _Burned(world, blockPos.OffsetUp(), random);
+                _Burned(world, blockPos.OffsetDown(), random);
+                _Burned(world, blockPos.OffsetSouth(), random);
+                _Burned(world, blockPos.OffsetEast(), random);
+                _Burned(world, blockPos.OffsetNorth(), random);
+                _Burned(world, blockPos.OffsetWest(), random);
+
+                // Поджечь соседние
+                int x0 = blockPos.X;
+                int y0 = blockPos.Y;
+                int z0 = blockPos.Z;
+                world.Group.StaticBoundingBoxes(x0 - 1, y0 - 1, z0 - 1, x0 + 1, y0 + 4, z0 + 1);
+
+                int count = world.Group.ListBlock.Count;
+                BlockLocation location;
+                BlockBase block;
+                BlockPos pos;
+                int ignite, igniteAll;
+
+                for (int i = 0; i < count; i++)
+                {
+                    location = world.Group.ListBlock[i];
+                    pos = location.Pos;
+                    block = location.State.GetBlock();
+                    if (block.IsAir)
+                    {
+                        igniteAll = 0;
+                        ignite = _BlockIgniteOddsSunbathing(world, pos.OffsetUp());
+                        if (ignite > igniteAll) igniteAll = ignite;
+                        ignite = _BlockIgniteOddsSunbathing(world, pos.OffsetDown());
+                        if (ignite > igniteAll) igniteAll = ignite;
+                        ignite = _BlockIgniteOddsSunbathing(world, pos.OffsetSouth());
+                        if (ignite > igniteAll) igniteAll = ignite;
+                        ignite = _BlockIgniteOddsSunbathing(world, pos.OffsetEast());
+                        if (ignite > igniteAll) igniteAll = ignite;
+                        ignite = _BlockIgniteOddsSunbathing(world, pos.OffsetNorth());
+                        if (ignite > igniteAll) igniteAll = ignite;
+                        ignite = _BlockIgniteOddsSunbathing(world, pos.OffsetWest());
+                        if (ignite > igniteAll) igniteAll = ignite;
+
+                        if (igniteAll == 100 || random.Next(1000) < igniteAll)
+                        {
+                            age /= 2;
+                            if (world.SetBlockState(pos, blockState.NewMet(_MetUpdate(world, pos, 0)), BlockFlag.cNotify))
+                            {
+                                // запустить мгновенный тик
+                                world.SetBlockTick(pos, (uint)(random.Next(10) + 30 - (igniteAll / 4)));
+                            }
+                        }
+                    }
+                }
+
+                // Жизнь огня
                 age += random.Next(3);
                 if (age > 15) age = 15; else if (age < 0) age = 0;
 
                 blockState.SetMetLogic(age);
-                world.SetBlockStateMet(blockPos, blockState.Met, true);
+                world.SetBlockStateMet(blockPos, blockState.Met);
                 // Для продолжения жизни, и запуска соседних, можно дольше
                 world.SetBlockTick(blockPos, (uint)(random.Next(10) + 30));
             }
 
+        }
+
+
+        /// <summary>
+        /// Увеличить шансы загорания 0-100 %
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private byte _BlockIgniteOddsSunbathing(WorldServer world, BlockPos blockPos)
+            => world.GetBlockState(blockPos).GetBlock().IgniteOddsSunbathing;
+
+        /// <summary>
+        /// Сгорел
+        /// </summary>
+        private void _Burned(WorldServer world, BlockPos blockPos, Rand random)
+        {
+            BlockState blockState = world.GetBlockState(blockPos);
+            BlockBase block = blockState.GetBlock();
+            //if (block.EBlock == EnumBlock.Clay)
+            //{
+            //    // Если глина, то превращается в керамику
+            //    world.SetBlockState(blockPos, new BlockState(EnumBlock.Terracotta), 14);
+            //}
+            //else if (block.EBlock == EnumBlock.Turf)
+            //{
+            //    BlockPos blockPosUp = blockPos.OffsetUp();
+            //    BlockState blockStateUp = world.GetBlockState(blockPosUp);
+            //    BlockBase blockUp = blockStateUp.GetBlock();
+            //    if (blockUp.Material.EMaterial == EnumMaterial.Sapling)
+            //    {
+            //        world.SetBlockToAir(blockPosUp);
+            //        if (CanBlockStay(world, null, blockPosUp))
+            //        {
+            //            if (world.SetBlockState(blockPosUp, 
+            //                new BlockState(EnumBlock.Fire).NewMet(_MetUpdate(world, blockPosUp, 0)), 15))
+            //            {
+            //                // запустить мгновенный тик
+            //                world.SetBlockTick(blockPosUp, (uint)(world.Rnd.Next(10) + 30 - (blockUp.IgniteOddsSunbathing / 4)));
+            //            }
+            //        }
+            //    }
+            //    world.SetBlockState(blockPos, new BlockState(EnumBlock.Dirt), 14);
+            //}
+            //else
+            {
+                int burn = block.BurnOdds;
+                if (burn == 100 || random.Next(1000) < burn)
+                {
+                    world.SetBlockToAir(blockPos);
+                    if (CanBlockStay(world, null, blockPos))
+                    {
+                        if (world.SetBlockState(blockPos, 
+                            new BlockState(IndexBlock, _MetUpdate(world, blockPos, 0)), BlockFlag.cNotify))
+                        {
+                            // запустить мгновенный тик
+                            world.SetBlockTick(blockPos, (uint)(world.Rnd.Next(10) + 30 - (block.IgniteOddsSunbathing / 4)));
+                        }
+                    }
+                }
+            }
         }
 
         #endregion

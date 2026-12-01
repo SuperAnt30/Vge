@@ -118,7 +118,7 @@ namespace Vge.World.Chunk
             int index = y << 8 | z << 4 | x;
             try
             {
-                return new BlockState(Data[index], Light[index]);
+                return new BlockState(Data[index], Light[index], true);
             }
             catch (Exception ex)
             {

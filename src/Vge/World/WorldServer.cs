@@ -44,6 +44,10 @@ namespace Vge.World
         /// </summary>
         public readonly RegionProvider Regions;
         /// <summary>
+        /// Объект собирает в массив группу блоков, для логики сервера
+        /// </summary>
+        public readonly GroupBlocks Group;
+        /// <summary>
         /// Ждать обработчик
         /// </summary>
         public readonly WaitHandler Wait;
@@ -92,6 +96,7 @@ namespace Vge.World
             Fragment = new FragmentManager(this);
             Tracker = new EntityTrackerManager(this);
             Regions = new RegionProvider(this);
+            Group = new GroupBlocks(this);
 
             if (idWorld == 0)
             {

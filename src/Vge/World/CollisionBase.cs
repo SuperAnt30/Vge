@@ -84,7 +84,15 @@ namespace Vge.World
                                 block = blockState.GetBlock();
                                 if (block.IsCollidable)
                                 {
-                                    block.AddCollisionBoxesToList(new BlockPos(x, y, z), blockState.Met, ListBlock);
+                                    if (block.FullBlock)
+                                    {
+                                        // Быстрый путь для цельных блоков
+                                        ListBlock.Add(new AxisAlignedBB(x, y, z, x + 1, y + 1, z + 1));
+                                    }
+                                    else
+                                    {
+                                        block.AddCollisionBoxesToList(new BlockPos(x, y, z), blockState.Met, ListBlock);
+                                    }
                                 }
                             }
                             else
@@ -98,38 +106,47 @@ namespace Vge.World
             }
             else
             {
-                int xc, zc;
+                int xc, zc, x0, x1, z0, z1;
                 for (xc = minCx; xc <= maxCx; xc++)
                 {
+                    x0 = Math.Max(min.X, xc << 4);
+                    x1 = Math.Min(max.X, (xc << 4) | 15);
                     for (zc = minCz; zc <= maxCz; zc++)
                     {
+                        z0 = Math.Max(min.Z, zc << 4);
+                        z1 = Math.Min(max.Z, (zc << 4) | 15);
+
                         ChunkBase chunk = World.GetChunk(xc, zc);
-                        for (x = min.X; x <= max.X; x++)
+                        if (chunk == null)
                         {
-                            if (x >> 4 == xc)
+                            for (x = x0; x <= x1; x++)
+                                for (z = z0; z <= z1; z++)
+                                    for (y = minY; y <= maxY; y++)
+                                        ListBlock.Add(new AxisAlignedBB(x, y, z, x + 1, y + 1, z + 1));
+                        }
+                        else
+                        {
+                            for (x = x0; x <= x1; x++)
                             {
                                 xb = x & 15;
-                                for (z = min.Z; z <= max.Z; z++)
+                                for (z = z0; z <= z1; z++)
                                 {
-                                    if (z >> 4 == zc)
+                                    zb = z & 15;
+                                    for (y = minY; y <= maxY; y++)
                                     {
-                                        zb = z & 15;
-                                        for (y = minY; y <= maxY; y++)
+                                        // делаем без колизии если чанк загружен, чтоб можно было в пустых псевдо чанках двигаться
+                                        blockState = chunk.GetBlockStateNotCheckLight(xb, y, zb);
+                                        block = blockState.GetBlock();
+                                        if (block.IsCollidable)
                                         {
-                                            if (chunk != null)
+                                            if (block.FullBlock)
                                             {
-                                                // делаем без колизии если чанк загружен, чтоб можно было в пустых псевдо чанках двигаться
-                                                blockState = chunk.GetBlockStateNotCheckLight(xb, y, zb);
-                                                block = blockState.GetBlock();
-                                                if (block.IsCollidable)
-                                                {
-                                                    block.AddCollisionBoxesToList(new BlockPos(x, y, z), blockState.Met, ListBlock);
-                                                }
+                                                // Быстрый путь для цельных блоков
+                                                ListBlock.Add(new AxisAlignedBB(x, y, z, x + 1, y + 1, z + 1));
                                             }
                                             else
                                             {
-                                                // Для колизи важно, если чанк не загружен, то блоки все с колизией, так-как начнём падать
-                                                ListBlock.Add(new AxisAlignedBB(x, y, z, x + 1, y + 1, z + 1));
+                                                block.AddCollisionBoxesToList(new BlockPos(x, y, z), blockState.Met, ListBlock);
                                             }
                                         }
                                     }
@@ -191,32 +208,30 @@ namespace Vge.World
             }
             else
             {
-                int xc, zc;
+                int xc, zc, x0, x1, z0, z1;
                 for (xc = minCx; xc <= maxCx; xc++)
                 {
+                    x0 = Math.Max(min.X, xc << 4);
+                    x1 = Math.Min(max.X, (xc << 4) | 15);
                     for (zc = minCz; zc <= maxCz; zc++)
                     {
                         ChunkBase chunk = World.GetChunk(xc, zc);
                         if (chunk != null)
                         {
-                            for (x = min.X; x <= max.X; x++)
+                            z0 = Math.Max(min.Z, zc << 4);
+                            z1 = Math.Min(max.Z, (zc << 4) | 15);
+                            for (x = x0; x <= x1; x++)
                             {
-                                if (x >> 4 == xc)
+                                xb = x & 15;
+                                for (z = z0; z <= z1; z++)
                                 {
-                                    xb = x & 15;
-                                    for (z = min.Z; z <= max.Z; z++)
+                                    zb = z & 15;
+                                    for (y = minY; y <= maxY; y++)
                                     {
-                                        if (z >> 4 == zc)
+                                        // делаем без колизии если чанк загружен, чтоб можно было в пустых псевдо чанках двигаться
+                                        if (chunk.GetBlockStateNotCheckLight(xb, y, zb).GetBlock().IsCollidable)
                                         {
-                                            zb = z & 15;
-                                            for (y = minY; y <= maxY; y++)
-                                            {
-                                                // делаем без колизии если чанк загружен, чтоб можно было в пустых псевдо чанках двигаться
-                                                if (chunk.GetBlockStateNotCheckLight(xb, y, zb).GetBlock().IsCollidable)
-                                                {
-                                                    return true;
-                                                }
-                                            }
+                                            return true;
                                         }
                                     }
                                 }

@@ -211,7 +211,7 @@ namespace Vge.World.Chunk
             }
             else
             {
-                return new BlockState(0, chunkStorage.Light[(y & 15) << 8 | z << 4 | x]);
+                return new BlockState(0, chunkStorage.Light[(y & 15) << 8 | z << 4 | x], true);
             }
         }
 
