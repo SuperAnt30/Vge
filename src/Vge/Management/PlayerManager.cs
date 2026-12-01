@@ -354,7 +354,7 @@ namespace Vge.Management
                 _PlayerServerUpdateTimeOut(_players[i]);
                 _players[i].ChangeWorldEnd();
             }
-            PlayerOwner.ChangeWorldEnd();
+            PlayerOwner?.ChangeWorldEnd();
 
             // Отладка
             if (Ce.IsDebugDrawChunks)

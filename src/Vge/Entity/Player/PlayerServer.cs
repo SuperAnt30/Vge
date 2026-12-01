@@ -657,9 +657,23 @@ namespace Vge.Entity.Player
         /// </summary>
         public void PacketPlayerSetting(PacketC15PlayerSetting packet)
         {
-            SetOverviewChunk(packet.OverviewChunk);
-            // Изменён обзор корректировка трекеров сущностей
-            _flagOverviewChunkChanged = true;
+            byte overviewChunk = packet.OverviewChunk;
+
+            if (_server.Players.PlayerOwner == null ||
+                _server.Players.PlayerOwner.Id != Id) 
+            {
+                if (overviewChunk > Ce.OverviewChunkMaxNet)
+                {
+                    overviewChunk = Ce.OverviewChunkMaxNet;
+                    //TODO::2026-12-01 Тут можно переслать игроку новый обзор
+                }
+            }
+            if (overviewChunk != OverviewChunk)
+            {
+                SetOverviewChunk(overviewChunk);
+                // Изменён обзор корректировка трекеров сущностей
+                _flagOverviewChunkChanged = true;
+            }
         }
         
         /// <summary>

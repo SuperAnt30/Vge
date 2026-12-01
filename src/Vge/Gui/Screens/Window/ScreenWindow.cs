@@ -80,7 +80,7 @@ namespace Vge.Gui.Screens
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected virtual void _InitTitle()
         {
-            _labelTitle = new Label(window, window.Render.FontMain, 128, 16,
+            _labelTitle = new Label(window, window.Render.FontMain, 256, 16,
                 ChatStyle.Bolb + _GetTitle() + ChatStyle.Reset);
             _labelTitle.SetTextAlight(EnumAlight.Left, EnumAlightVert.Top);
         }

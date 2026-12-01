@@ -15,6 +15,7 @@ namespace Vge.Gui.Screens
         protected readonly Label _labelNikname;
         protected readonly Label _labelAddress;
         protected readonly Label _labelToken;
+        protected readonly Label _labelError;
         protected readonly TextBox _textBoxAddress;
         protected readonly TextBox _textBoxToken;
         protected readonly Button _buttonConnect;
@@ -30,11 +31,13 @@ namespace Vge.Gui.Screens
             _labelToken.SetTextAlight(EnumAlight.Right, EnumAlightVert.Middle);
             _labelAddress = new Label(window, font, 128, 24, L.T("IpAddress"));
             _labelAddress.SetTextAlight(EnumAlight.Right, EnumAlightVert.Middle);
+            _labelError = new Label(window, font, 320, 24, "");
+            _labelError.SetTextAlight(EnumAlight.Center, EnumAlightVert.Middle);
 
             _textBoxToken = new TextBox(window, font, 128, Options.Token,
                TextBox.EnumRestrictions.Name);
             _textBoxAddress = new TextBox(window, font, 128, Options.IpAddress, 
-                TextBox.EnumRestrictions.IpPort, 15);
+                TextBox.EnumRestrictions.IpPort, 21);
            
             _buttonConnect = new ButtonThin(window, font, 128, L.T("Connect"));
             _buttonConnect.Click += ButtonConnect_Click;
@@ -45,13 +48,11 @@ namespace Vge.Gui.Screens
         /// <summary>
         /// Название заголовка
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override string _GetTitle() => L.T("Multiplayer");
 
         /// <summary>
         /// Закрытие скрина
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void _Close() => window.LScreen.MainMenu();
 
         /// <summary>
@@ -61,10 +62,19 @@ namespace Vge.Gui.Screens
 
         private void ButtonConnect_Click(object sender, EventArgs e)
         {
-            Options.IpAddress = _textBoxAddress.Text;
-            Options.Token = _textBoxToken.Text;
-            window.OptionsSave();
-            window.GameNetRun(Options.IpAddress, 32021);
+            Address address = new Address(_textBoxAddress.Text);
+
+            if (address.IsError)
+            {
+                _labelError.SetText(L.T("AddressIsIncorrect"));
+            }
+            else
+            { 
+                Options.IpAddress = _textBoxAddress.Text;
+                Options.Token = _textBoxToken.Text;
+                window.OptionsSave();
+                window.GameNetRun(address.IpAddress, address.IsPort ? address.Port : 32021);
+            }
         }
 
         private void ButtonMenu_Click(object sender, EventArgs e) => _Close();
@@ -78,6 +88,7 @@ namespace Vge.Gui.Screens
             _AddControls(_labelNikname);
             _AddControls(_labelToken);
             _AddControls(_labelAddress);
+            _AddControls(_labelError);
             _AddControls(_textBoxToken);
             _AddControls(_textBoxAddress);
             _AddControls(_buttonConnect);
@@ -95,6 +106,7 @@ namespace Vge.Gui.Screens
 
             _labelNikname.SetPosition(PosX, PosY + 30);
             _labelToken.SetPosition(PosX + 26, PosY + 66);
+            _labelError.SetPosition(PosX, PosY + 126);
             _textBoxToken.SetPosition(PosX + 166, PosY + 66);
             _labelAddress.SetPosition(PosX + 26, PosY + 96);
             _textBoxAddress.SetPosition(PosX + 166, PosY + 96);

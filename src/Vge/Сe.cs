@@ -322,6 +322,11 @@ public sealed class Ce
     /// </summary>
     public const int Tick​​Time = 1000 / Tps;
 
+    /// <summary>
+    /// Максимальная дистанция обзора чанков для сетевых игроков
+    /// </summary>
+    public static byte OverviewChunkMaxNet = 12;
+
     #endregion
 
     #region Soket
