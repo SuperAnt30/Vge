@@ -13,18 +13,11 @@ namespace Vge.World.Chunk
         /// </summary>
         public readonly ChunkSettings Settings = new ChunkSettings();
         /// <summary>
-        /// Сылка на объект мира
-        /// </summary>
-        private readonly WorldBase _world;
-        /// <summary>
         /// Карта чанков
         /// </summary>
         protected MapChunk _chunkMapping = new MapChunk();
 
-        public ChunkProvider(WorldBase world)
-        {
-            _world = world;
-        }
+        public ChunkProvider() { }
 
         #region chunkMapping
 

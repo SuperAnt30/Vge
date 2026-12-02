@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace Vge.World.Chunk
 {
@@ -64,6 +65,7 @@ namespace Vge.World.Chunk
         /// <summary>
         /// Добавить
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Add(IChunkPosition value)
         {
             int x = value.CurrentChunkX;
@@ -102,12 +104,13 @@ namespace Vge.World.Chunk
         /// <summary>
         /// Получить чанк с массива
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public IChunkPosition Get(int x, int y)
         {
             ulong xy = ((ulong)((uint)x >> 5) << 32) | ((uint)y >> 5);
-            if (_map.ContainsKey(xy))
+            if (_map.TryGetValue(xy, out Region region))
             {
-                return _map[xy].Get(x, y);
+                return region.Get(x, y);
             }
             return null;
         }
@@ -115,18 +118,20 @@ namespace Vge.World.Chunk
         /// <summary>
         /// Проверить наличие чанка
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Contains(IChunkPosition chunk)
             => Contains(chunk.CurrentChunkX, chunk.CurrentChunkY);
 
         /// <summary>
         /// Проверить наличие чанка
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Contains(int x, int y)
         {
             ulong xy = ((ulong)((uint)x >> 5) << 32) | ((uint)y >> 5);
-            if (_map.ContainsKey(xy))
+            if (_map.TryGetValue(xy, out Region region))
             {
-                return _map[xy].Contains(x, y);
+                return region.Contains(x, y);
             }
             return false;
         }
@@ -134,6 +139,7 @@ namespace Vge.World.Chunk
         /// <summary>
         /// Очистить
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Clear()
         {
             _map.Clear();

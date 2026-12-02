@@ -75,7 +75,7 @@ namespace Vge.World.Chunk
         }
 
 
-        public ChunkProviderServer(WorldServer world) : base(world)
+        public ChunkProviderServer(WorldServer world)
         {
             _worldServer = world;
             Settings.SetHeightChunks(world.Settings.NumberChunkSections);

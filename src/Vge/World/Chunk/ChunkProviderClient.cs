@@ -15,7 +15,7 @@ namespace Vge.World.Chunk
         /// </summary>
         private readonly WorldClient _worldClient;
 
-        public ChunkProviderClient(WorldClient world) : base(world)
+        public ChunkProviderClient(WorldClient world) 
             => _worldClient = world;
 
         /// <summary>

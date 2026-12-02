@@ -226,7 +226,7 @@ namespace Mvk2.World.Block.List
         /// </summary>
         public override void RandomDisplayTick(WorldClient world, BlockPos blockPos, BlockState blockState)
         {
-            if (world.Rnd.Next(12) == 0) _FxSound(world, blockPos);
+            if (world.Rnd.Next(24) == 0) _FxSound(world, blockPos);
             _FxParticles(world, blockPos, blockState, 4);
         }
 
