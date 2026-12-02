@@ -10,7 +10,10 @@ namespace Mvk2.World.Block.List
 {
     public class BlockBrol : BlockBase
     {
-        public BlockBrol(MaterialBase material) : base(material) { }
+        public BlockBrol(MaterialBase material) : base(material)
+        {
+            IsRandomDisplayTick = true;
+        }
 
         /// <summary>
         /// Активация блока, true - был клик, false - нет такой возможности
@@ -48,9 +51,12 @@ namespace Mvk2.World.Block.List
         /// </summary>
         public override void RandomDisplayTick(WorldClient world, BlockPos blockPos, BlockState blockState)
         {
-            Vector3 pos = blockPos.ToVector3Center();
-            pos.Y += .75f;
-            world.SpawnParticle(EntitiesFXRegMvk.SmokeId, 2, pos, new Vector3(.5f), 1, 0);
+            if (world.Rnd.Next(3) == 0)
+            {
+                Vector3 pos = blockPos.ToVector3Center();
+                pos.Y += .75f;
+                world.SpawnParticle(EntitiesFXRegMvk.SmokeId, 2, pos, new Vector3(.5f), 1, 0);
+            }
         }
 
         /// <summary>

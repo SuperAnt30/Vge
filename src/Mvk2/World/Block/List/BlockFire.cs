@@ -38,6 +38,8 @@ namespace Mvk2.World.Block.List
 
         public BlockFire(MaterialBase material) : base(material)
         {
+            IsRandomDisplayTick = true;
+
             _sampleFire = AudioIndexs.GetKey("Fire");
 
             AxisAlignedBB[][] axes = new AxisAlignedBB[][]
@@ -130,8 +132,8 @@ namespace Mvk2.World.Block.List
             // запустить мгновенный тик
             world.SetBlockTick(blockPos, (uint)(world.Rnd.Next(10) + 50));
             // Звук огня сразу при его запуске
-            world.PlaySoundDistance(_sampleFire, blockPos.ToVector3Center(),
-                1f + world.Rnd.NextFloat(), world.Rnd.NextFloat() * .7f + .3f);
+            _FxSound(world, blockPos);
+            _FxParticles(world, blockPos, state, 4);
         }
 
         /// <summary>
@@ -179,7 +181,8 @@ namespace Mvk2.World.Block.List
             BlockPos blockPosDown = blockPos.OffsetDown();
 
             met &= ~BlockState.MaskMetG; // обнулили 6 бит для графики 
-            if (_BlockThatCanBurn(world, blockPosDown)) return met;
+            if (_DoesBlockHaveSolidTopSurface(world, blockPosDown)
+                || _BlockThatCanBurn(world, blockPosDown)) return met;
             return met | _SideBlockCombustibility(world, blockPos);
         }
 
@@ -223,27 +226,8 @@ namespace Mvk2.World.Block.List
         /// </summary>
         public override void RandomDisplayTick(WorldClient world, BlockPos blockPos, BlockState blockState)
         {
-            if (world.Rnd.Next(12) == 0)
-            {
-                world.PlaySound(_sampleFire, blockPos.ToVector3Center(), 
-                    1f + world.Rnd.NextFloat(), world.Rnd.NextFloat() * .7f + .3f);
-            }
-
-            if (blockState.Met == 0) // На земле
-            {
-                world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 16,
-                    blockPos.ToVector3Center(), new Vector3(1, 0, 1), 1, 0);
-            }
-            else if ((blockState.Met & 16) != 0) // Сверху
-            {
-                world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 8,
-                    blockPos.ToVector3Center(), new Vector3(2, 0, 2), 1, 0);
-            }
-            else
-            {
-                world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 8,
-                    blockPos.ToVector3Center(), new Vector3(1, 0, 1), 1, 0);
-            }
+            if (world.Rnd.Next(12) == 0) _FxSound(world, blockPos);
+            _FxParticles(world, blockPos, blockState, 4);
         }
 
         /// <summary>
@@ -253,27 +237,35 @@ namespace Mvk2.World.Block.List
         {
             if (world.Rnd.Next(3) == 0)
             {
-                if (world.Rnd.Next(24) == 0)
-                {
-                    world.PlaySound(_sampleFire, blockPos.ToVector3Center(),
-                        1f + world.Rnd.NextFloat(), world.Rnd.NextFloat() * .7f + .3f);
-                }
+                if (world.Rnd.Next(24) == 0) _FxSound(world, blockPos);
+                _FxParticles(world, blockPos, blockState, 2);
+            }
+        }
 
-                if (blockState.Met == 0) // На земле
-                {
-                    world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 4,
-                        blockPos.ToVector3Center(), new Vector3(1, 0, 1), 1, 0);
-                }
-                else if ((blockState.Met & 16) != 0) // Сверху
-                {
-                    world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 2,
-                        blockPos.ToVector3Center(), new Vector3(2, 0, 2), 1, 0);
-                }
-                else
-                {
-                    world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 2,
-                        blockPos.ToVector3Center(), new Vector3(1, 0, 1), 1, 0);
-                }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void _FxSound(WorldBase world, BlockPos blockPos)
+        {
+            world.PlaySoundDistance(_sampleFire, blockPos.ToVector3Center(),
+                1f + world.Rnd.NextFloat(), world.Rnd.NextFloat() * .7f + .3f);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void _FxParticles(WorldBase world, BlockPos blockPos, BlockState blockState, int volume)
+        {
+            if (blockState.Met == 0) // На земле
+            {
+                world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 4 * volume,
+                    blockPos.ToVector3Center(), new Vector3(1, 0, 1), 1, 0);
+            }
+            else if ((blockState.Met & 16) != 0) // Сверху
+            {
+                world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 2 * volume,
+                    blockPos.ToVector3Center(), new Vector3(2, 0, 2), 1, 0);
+            }
+            else
+            {
+                world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, 2 * volume,
+                    blockPos.ToVector3Center(), new Vector3(1, 0, 1), 1, 0);
             }
         }
 

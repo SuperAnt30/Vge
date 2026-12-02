@@ -61,6 +61,10 @@ namespace Vge.World.Block
         /// </summary>
         public bool RequiredRandomTick { get; protected set; }
         /// <summary>
+        /// Есть ли вызов метода RandomDisplayTick. Устанавливается только в объекте не JSON
+        /// </summary>
+        public bool IsRandomDisplayTick { get; protected set; }
+        /// <summary>
         /// Может на этот блок поставить другой, к примеру трава
         /// </summary>
         public bool IsReplaceable { get; protected set; } = false;
@@ -711,10 +715,11 @@ namespace Vge.World.Block
 
         #region Методы для тиков
 
+        
+
         /// <summary>
         /// Случайный эффект частички и/или звука на блоке только для клиента
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual void RandomDisplayTick(WorldClient world, BlockPos blockPos, BlockState blockState) 
         {
             // TODO::2026-04-26 Временно!

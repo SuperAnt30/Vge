@@ -1,9 +1,7 @@
-﻿using System.Runtime.CompilerServices;
-using Vge.Entity.Physics;
+﻿using Vge.Entity.Physics;
 using Vge.Entity.Render;
 using Vge.Entity.Sizes;
 using Vge.Renderer.World;
-using Vge.Renderer.World.Entity;
 using Vge.Util;
 using Vge.World;
 using WinGL.Util;

@@ -35,12 +35,26 @@ namespace Vge.World
         /// </summary>
         private bool _flagDebugChunkMappingChanged;
 
+        #region FX
+
         /// <summary>
-        /// Содержит текущее начальное число линейного конгруэнтного генератора для эффектов блоков. 
-        /// Используется со значением A, равным 3, и значением C, равным 0x3c6ef35f, 
-        /// создавая очень плоский ряд значений, плохо подходящих для выбора случайных блоков в поле 16x128x16.
+        /// Кеш чанков 5×5 вокруг игрока на текущий тик. null — чанка нет или не загружен
         /// </summary>
-        private int _updateLCG;
+        private readonly ChunkRender[] _cacheChunks = new ChunkRender[25];
+        /// <summary>
+        /// Координаты чанка в углу кеша
+        /// </summary>
+        private int _cacheCx, _cacheCz;
+        /// <summary>
+        /// Состояние генератора xorshift32
+        /// </summary>
+        private uint _rnd = 2463534242;
+        /// <summary>
+        /// Максимальное количество блоков
+        /// </summary>
+        private int _numberBlocks;
+
+        #endregion
 
         public WorldClient(GameBase game) : base(512)
         {
@@ -262,65 +276,93 @@ namespace Vge.World
         /// </summary>
         public void _DoVoidFogParticles()
         {
-            int y = (int)Game.Player.PosY;
             long timeBegin = Game.ElapsedTicks();
+            int countChunk0 = Game.Player.OverviewCircles.Count;
 
-            BlockPos blockPos = new BlockPos();
-            BlockState blockState;
-            ChunkRender chunkRender;
-            int k, x1, y1, z1, i, j, count2;
-
-            int count0 = Game.Player.OverviewCircles.Count;
-            // 4 радиус = 61
-            // 3 радиус = 37
-            // 2 радиус = 21
-            // 1 радиус = 9
-            int count = count0 > 61 ? 61 : count0; 
-            count2 = 20;
-            for (i = 0; i < count; i++)
+            if (countChunk0 > 0)
             {
-                if (i == 21) count2 = 4;
-                else if (i == 37) count2 = 1;
+                _numberBlocks = Game.Player.OverviewCircles[0].Settings.NumberBlocks;
 
-                for (j = 0; j < count2; j++)
+                int px = Mth.Floor(Game.Player.PosX);
+                int py = Mth.Floor(Game.Player.PosY);
+                int pz = Mth.Floor(Game.Player.PosZ);
+
+                // Пробы с радиусом 32 дают смещение -31..31: это всегда укладывается в 5 чанков по каждой оси
+                _cacheCx = (px - 31) >> 4;
+                _cacheCz = (pz - 31) >> 4;
+                for (int i = 0; i < 5; i++)
+                {
+                    for (int j = 0; j < 5; j++)
+                    {
+                        ChunkRender chunk = (ChunkRender)GetChunk(_cacheCx + i, _cacheCz + j);
+                        // Проверку загрузки делаем здесь один раз, а не на каждую пробу
+                        _cacheChunks[i * 5 + j] = chunk != null && chunk.IsChunkPresent ? chunk : null;
+                    }
+                }
+
+                for (int i = 0; i < 667; i++)
+                {
+                    _DisplayTick(px, py, pz, 4);  // радиус 16: плотно рядом
+                    _DisplayTick(px, py, pz, 5);  // радиус 32: редко вдали
+                }
+
+                // Обязательные, до 12 чанков
+                ChunkRender chunkRender;
+                
+                int countChunk = countChunk0 > 481 ? 481 : countChunk0;
+                for (int i = 0; i < countChunk; i++)
                 {
                     chunkRender = Game.Player.OverviewCircles[i];
                     if (chunkRender != null && chunkRender.IsChunkPresent)
                     {
-                        _updateLCG = _updateLCG * 3 + 1013904223;
-                        k = _updateLCG >> 2;
-                        y1 = k >> 16 & 15;
-                        blockPos.Y = y + y1 - 8;
-
-                        if (blockPos.Y >= 0 && blockPos.Y < chunkRender.Settings.NumberBlocks)
-                        {
-                            x1 = k & 15;
-                            z1 = k >> 8 & 15;
-
-                            blockPos.X = chunkRender.BlockX + x1;
-                            blockPos.Z = chunkRender.BlockZ + z1;
-                            blockState = chunkRender.GetBlockState(x1, blockPos.Y, z1);
-                            blockState.GetBlock().RandomDisplayTick(this, blockPos, blockState);
-                        }
+                        chunkRender.RequiredRandomDisplayTick();
                     }
                 }
-            }
-            // Обязательные, до 12 чанков
-            count = count0 > 481 ? 481 : count0;
-            for (i = 0; i < count; i++)
-            {
-                chunkRender = Game.Player.OverviewCircles[i];
-                if (chunkRender != null && chunkRender.IsChunkPresent)
-                {
-                    chunkRender.RequiredRandomDisplayTick();
-                }    
-            }
-            float time = (Game.ElapsedTicks() - timeBegin) / (float)Ticker.TimerFrequency;
 
+                for (int i = 0; i < 25; i++)
+                {
+                    _cacheChunks[i] = null;
+                }
+            }
+
+            float time = (Game.ElapsedTicks() - timeBegin) / (float)Ticker.TimerFrequency;
             Debug.ParticlesTime = (Debug.ParticlesTime * 15f + time) / 16f;
         }
 
         #endregion
+
+        /// <summary>
+        /// Одна проба: случайный блок вокруг игрока, чаще ближе (треугольное распределение)
+        /// </summary>
+        /// <param name="bits">4 — радиус 16, 5 — радиус 32</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void _DisplayTick(int px, int py, int pz, int bits)
+        {
+            // Один шаг xorshift32 на всю пробу
+            uint r = _rnd;
+            r ^= r << 13;
+            r ^= r >> 17;
+            r ^= r << 5;
+            _rnd = r;
+
+            // Шесть чисел 0..2^bits-1 из одного: разность пары даёт смещение с пиком в нуле
+            int mask = (1 << bits) - 1;
+            int y = py + (int)(r & mask) - (int)((r >> bits) & mask);
+            if (y < 0 || y >= _numberBlocks) return;
+            int x = px + (int)((r >> (bits * 2)) & mask) - (int)((r >> (bits * 3)) & mask);
+            int z = pz + (int)((r >> (bits * 4)) & mask) - (int)((r >> (bits * 5)) & mask);
+
+            // Чанк из кеша по индексу, без поиска
+            ChunkRender chunk = _cacheChunks[((x >> 4) - _cacheCx) * 5 + (z >> 4) - _cacheCz];
+            if (chunk == null) return;
+
+            BlockState blockState = chunk.GetBlockState(x & 15, y, z & 15);
+            BlockBase block = blockState.GetBlock();
+            if (block.IsRandomDisplayTick)
+            {
+                block.RandomDisplayTick(this, new BlockPos(x, y, z), blockState);
+            }
+        }
 
         #region Sound
 
