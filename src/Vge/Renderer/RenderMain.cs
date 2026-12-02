@@ -206,13 +206,14 @@ namespace Vge.Renderer
         /// </summary>
         /// <param name="time"></param>
         /// <param name="isEyeInWater">Находяться ли глаза в воде</param>
-        public void ShaderBindPost(float time, bool isEyeInWater)
+        public void ShaderBindPost(float time, bool isEyeInWater, float damageFlash)
         {
             ShPost.Bind();
             ShPost.SetUniform1("u_time", time);
             ShPost.SetUniform1("u_underwater", isEyeInWater ? 1 : 0);
             ShPost.SetUniform3("u_underwater_color", .1f, .3f, .55f);
-            ShPost.SetUniform1("u_vignette", .35f);
+            ShPost.SetUniform1("u_vignette", /*.35f +*/ damageFlash * 1.2f);
+            ShPost.SetUniform3("u_vignette_color", .6f, 0f, 0f);
         }
 
         #endregion

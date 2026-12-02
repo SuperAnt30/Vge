@@ -10,6 +10,7 @@ uniform float u_time;            // время в тиках, для анима�
 uniform int u_underwater;        // 1 — камера под водой
 uniform vec3 u_underwater_color; // цвет воды
 uniform float u_vignette;        // сила виньетки, 0 — выключена
+uniform vec3 u_vignette_color;   // цвет виньетки, (0,0,0) — обычное затемнение
 
 // Глубина из буфера (0..1) в расстояние до камеры в блоках
 float linearDepth(float d)
@@ -44,8 +45,10 @@ void main()
     {
         // Затемнение к краям экрана
         vec2 c = a_uv - 0.5;
-        float v = 1.0 - dot(c, c) * u_vignette * 2.0;
-        color *= clamp(v, 0.0, 1.0);
+        float v = clamp(1.0 - dot(c, c) * u_vignette * 2.0, 0.0, 1.0);
+        color = mix(u_vignette_color, color, v);
+        //float v = 1.0 - dot(c, c) * u_vignette * 2.0;
+        //color *= clamp(v, 0.0, 1.0);
     }
 
     f_color = vec4(color, 1.0);

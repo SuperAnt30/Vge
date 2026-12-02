@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Mvk2.Entity.Particle;
+using System;
 using System.Runtime.CompilerServices;
 using Vge.Entity;
 using Vge.Entity.Particle;
@@ -25,6 +26,11 @@ namespace Mvk2.Entity.Damage
         /// Оставшееся время эта сущность должна вести себя как «мертвая», то есть иметь в мире труп.
         /// </summary>
         public int DeathTime { get; protected set; } = 0;
+
+        /// <summary>
+        /// Счётчик огня, для частичек
+        /// </summary>
+        private int _fire;
 
         public DamageLiving(EntityLiving entity)
         {
@@ -57,7 +63,21 @@ namespace Mvk2.Entity.Damage
 
                 //DeathUpdate();
             }
+            else
+            {
+                if (_entity.InFire() && ++_fire > 5)
+                {
+                    _fire = 0;
+                    Vector3 size = _entity.SizeLiving.ToSize();
+                    int count = (int)(size.X * size.Y * size.Z);
+                    if (count < 2) count = 2;
+                    _entity.GetWorldServer().SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, count,
+                       _entity.GetPositionCenterVec(), size, 1, 0);
+                }
+            }
         }
+
+        
 
         /// <summary>
         /// Сущность получает урон, только на сервере.

@@ -796,7 +796,7 @@ namespace Vge.Entity.Player
             }
 
             // Инструмент ламаем
-            _player.DamageItemTool(1);
+            _player.DamageItemTool(1, true);
         }
 
         /// <summary>

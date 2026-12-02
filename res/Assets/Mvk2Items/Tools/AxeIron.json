@@ -1,6 +1,7 @@
 {
     MaxStackSize: 1,
     MaxDamage: 3000,
+    IsDamageAction: true,
     SlotClothIndex: 1,
     Damage: 4.0,
     Pause: 6,

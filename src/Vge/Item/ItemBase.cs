@@ -45,6 +45,10 @@ namespace Vge.Item
         /// Максимальное количество урона, при 0, нет учёта урона
         /// </summary>
         public int MaxDamage { get; private set; }
+        /// <summary>
+        /// Разрешение наносить урон предмету во время активного действия
+        /// </summary>
+        public bool IsDamageAction { get; private set; }
 
         /// <summary>
         /// Пол ширина предмета
@@ -394,6 +398,7 @@ namespace Vge.Item
                             MaxStackSize = (byte)size;
                         }
                         else if (json.IsKey(Cti.MaxDamage)) MaxDamage = json.GetInt();
+                        else if (json.IsKey(Cti.IsDamageAction)) IsDamageAction = json.GetBool();
                         else if (json.IsKey(Cti.SlotClothIndex))
                         {
                             if (json.IsValue()) // byte

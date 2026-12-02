@@ -97,6 +97,12 @@ namespace Vge.Entity.Sizes
                 Entity.PosX + _width + x, Entity.PosY + _height + y, Entity.PosZ + _width + z);
 
         /// <summary>
+        /// Получить размер ввиде вектора
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector3 ToSize() => new Vector3(_width * 2f, _height, _width * 2f);
+
+        /// <summary>
         /// Рассчитать точку пересечения Hitbox и отрезка, в виде вектора от pos1 до pos2
         /// </summary>
         public PointIntersection CalculateIntercept(Vector3 pos1, Vector3 pos2)

@@ -32,7 +32,7 @@ namespace Mvk2.World.Block.List
          */
 
         /// <summary>
-        /// Индекс семпла открытия
+        /// Индекс семпла огня
         /// </summary>
         private readonly int _sampleFire;
 
@@ -128,8 +128,10 @@ namespace Mvk2.World.Block.List
             BlockPos blockPos, BlockState state)
         {
             // запустить мгновенный тик
-            //world.SetBlockTick(blockPos, (uint)(world.Rnd.Next(10) + 5));
             world.SetBlockTick(blockPos, (uint)(world.Rnd.Next(10) + 50));
+            // Звук огня сразу при его запуске
+            world.PlaySoundDistance(_sampleFire, blockPos.ToVector3Center(),
+                1f + world.Rnd.NextFloat(), world.Rnd.NextFloat() * .7f + .3f);
         }
 
         /// <summary>

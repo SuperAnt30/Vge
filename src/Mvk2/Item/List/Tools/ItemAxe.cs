@@ -35,7 +35,7 @@ namespace Mvk2.Item.List.Tools
                         // Если второй топор есть, то усиление
                         if (!preview)
                         {
-                            player.DamageItemTool(1, true);
+                            player.DamageItemTool(1, true, true);
                         }
                         int pause = (itemAxe.Pause + Pause) / 2;
                         float destroy = Acceleration * itemAxe.Acceleration 

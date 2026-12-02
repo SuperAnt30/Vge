@@ -88,7 +88,7 @@ namespace Vge.Entity.Particle
             IndexEntity = index;
             _rand = world.Rnd;
             Size = new SizeEntityPoint(this, 1);
-            Physics = new PhysicsBallistics(world.Collision, this, true);
+            Physics = new PhysicsFX(world.Collision, this);
             NoClip = true;
             Physics.SetGravity(_gravity);
             Render = RenderParticle = new EntityRenderParticle(this, particles);

@@ -1,5 +1,7 @@
 ﻿using Mvk2.World.Block.List;
+using System;
 using System.Runtime.CompilerServices;
+using Vge.Audio;
 using Vge.Entity.Player;
 using Vge.Item;
 using Vge.Item.List;
@@ -35,8 +37,16 @@ namespace Mvk2.Item.List.Blocks
 
         private readonly BlockFire _blockFire;
 
+        /// <summary>
+        /// Индекс семпла удачного поджигания
+        /// </summary>
+        private readonly int _sampleFireIgnite;
+
         public ItemIncendiary(BlockFire blockFire) : base(blockFire)
-            => _blockFire = blockFire;
+        {
+            _blockFire = blockFire;
+            _sampleFireIgnite = AudioIndexs.GetKey("FireIgnite");
+        }
 
         /// <summary>
         /// Не удачная установка блока
@@ -55,14 +65,47 @@ namespace Mvk2.Item.List.Blocks
         /// </summary>
         protected override bool _CanPlaceBlockPreview(PlayerBase player)
         {
+            _PlaySoundFireIgniteDistance(player.GetWorld(), player.GetPositionCenterVec());
+
             if (player.CreativeMode) return true;
 
             // Не важно зажат или нет, ламаем предмет
             if (player is PlayerClientOwner playerClient)
             {
-                playerClient.DamageItemTool(1);
+                playerClient.DamageItemTool(1, false);
             }
             return Fartune == 1 || player.GetWorld().Rnd.NextFloat() < Fartune;
+        }
+
+        /// <summary>
+        /// Установить дополнительные блоки, только на сервере.
+        /// Вернёт количество дополнительных предметов на удаление. -1, не смог установить
+        /// </summary>
+        /// <param name="blockState">Данные блока которые уже установленны на blockPos</param>
+        protected override byte _InstallAdditionalBlocks(PlayerBase player, BlockState blockState,
+            BlockPos blockPos, Pole side, Vector3 facing, float playerYaw)
+        {
+            if (player.GetWorldServer() is WorldServer worldServer)
+            {
+                _PlaySoundFireIgnite(worldServer, player);
+            }
+            return 1;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void _PlaySoundFireIgnite(WorldServer world, PlayerBase player)
+        {
+            world.PlaySound(_sampleFireIgnite,
+                player.GetPositionCenterVec(), 1f + world.Rnd.NextFloat(),
+                world.Rnd.NextFloat() * .7f + .3f, player.Id);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void _PlaySoundFireIgniteDistance(WorldBase world, Vector3 pos)
+        {
+            world.PlaySoundDistance(_sampleFireIgnite,
+                pos, 1f + world.Rnd.NextFloat(),
+                world.Rnd.NextFloat() * .7f + .3f);
         }
 
         /// <summary>

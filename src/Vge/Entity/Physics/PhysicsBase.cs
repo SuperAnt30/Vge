@@ -596,5 +596,32 @@ namespace Vge.Entity.Physics
                 }
             }
         }
+
+        /// <summary>
+        /// Проверка перемещения со столкновением для быстрых сущностей точек, балистики.
+        /// Без проверки сущности
+        /// </summary>
+        protected void _CheckMoveCollidingPointNotEntity(bool collidable)
+        {
+            if (!Entity.NoClip)
+            {
+                Vector3 dir = new Vector3(MotionX, MotionY, MotionZ);
+                Collision.RayCastBlock(Entity.PosX, Entity.PosY, Entity.PosZ,
+                    dir.Normalize(), Glm.Distance(dir), collidable);
+
+                if (Collision.MovingObject.IsCollision())
+                {
+                    Entity.OnImpact(Collision.World, Collision.MovingObject);
+                    if (Collision.MovingObject.IsBlock()
+                        && Collision.MovingObject.BlockPosition.Y == (int)Entity.PosY)
+                    {
+                        if (CaughtInBlock < CountTickCaughtMax)
+                        {
+                            CaughtInBlock++;
+                        }
+                    }
+                }
+            }
+        }
     }
 }

@@ -1140,15 +1140,17 @@ namespace Vge.Entity.Player
         /// И отправляем изменение на сервер
         /// </summary>
         /// <param name="damage">Сила урона</param>
+        /// <param name="isAction">Проверяем активное действие</param>
         /// <param name="isLeft">Левая ли рука</param>
-        public void DamageItemTool(int damage, bool isLeft = false)
+        public void DamageItemTool(int damage, bool isAction, bool isLeft = false)
         {
             if (!CreativeMode)
             {
                 ItemStack stack = isLeft ? Inventory.GetCurrentLeftItem()
                     : Inventory.GetCurrentItem();
 
-                if (stack != null)
+                if (stack != null
+                    && (!isAction || (isAction && stack.Item.IsDamageAction)))
                 {
                     damage = stack.DamageItemTool(this, damage, isLeft);
                     if (damage > 0)

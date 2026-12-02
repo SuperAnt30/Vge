@@ -182,7 +182,6 @@ namespace Vge.Item.List
         /// Вернёт количество предметов на удаление. 0, не смог установить
         /// </summary>
         /// <param name="blockState">Данные блока которые уже установленны на blockPos</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected virtual byte _InstallAdditionalBlocks(PlayerBase player, BlockState blockState,
             BlockPos blockPos, Pole side, Vector3 facing, float playerYaw) => 1;
 

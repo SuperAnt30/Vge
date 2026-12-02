@@ -73,6 +73,10 @@
         /// Имя к максимальному количеству урона, при 0, нет учёта урона. (int)
         /// </summary>
         public const string MaxDamage = "MaxDamage";
+        /// <summary>
+        /// Имя к разрешению наносить урон предмету во время активного действия. (bool)
+        /// </summary>
+        public const string IsDamageAction = "IsDamageAction";
 
         /// <summary>
         /// Имя к пол ширине предмета. (float)

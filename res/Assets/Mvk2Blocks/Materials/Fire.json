@@ -2,5 +2,6 @@
     MoveMob: false,
     Ignites: true,
     RequiresNoTool: true,
-    RootGrowing: true
+    RootGrowing: true,
+    SamplesBreak: [ "FireFizz" ]
 }
