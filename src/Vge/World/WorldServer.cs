@@ -74,12 +74,12 @@ namespace Vge.World
         /// Время затраченое за такт
         /// </summary>
         private short _timeTick = 0;
+
         /// <summary>
-        /// Содержит текущее начальное число линейного конгруэнтного генератора для обновлений блоков. 
-        /// Используется со значением A, равным 3, и значением C, равным 0x3c6ef35f, 
-        /// создавая очень плоский ряд значений, плохо подходящих для выбора случайных блоков в поле 16x128x16.
+        /// Состояние генератора xorshift32 для случайных тиков блоков.
+        /// Один шаг даёт 32 бита — две позиции в секции по 12 бит
         /// </summary>
-        private int _updateLCG;
+        private uint _rndTick = 2463534242;
 
         //private readonly TestAnchor _testAnchor;
 
@@ -171,7 +171,9 @@ namespace Vge.World
             }
 
             // Тикание блоков и чанков
+            Filer.StartSection("TickBlocks");
             _TickBlocks();
+            Filer.EndSection();
 
             Filer.StartSection("Entities");
             _UpdateEntities();
@@ -602,6 +604,19 @@ namespace Vge.World
         }
 
         /// <summary>
+        /// Следующее случайное число xorshift32
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private uint _NextTick()
+        {
+            uint r = _rndTick;
+            r ^= r << 13;
+            r ^= r >> 17;
+            r ^= r << 5;
+            return _rndTick = r;
+        }
+
+        /// <summary>
         /// Тикание блоков и чанков
         /// </summary>
         private void _TickBlocks()
@@ -614,13 +629,15 @@ namespace Vge.World
                 // Эта скорость восстановления разрушенных блоков
                 int destroyTickSpeed = Settings.DestroyTickSpeed;
                 ulong index;
-                int yc, i, j, x, y, z, k;
+                int yc, i, j, x, y, z;
+                uint r;
                 byte destroy;
                 ChunkServer chunk;
                 ChunkStorage chunkStorage;
                 BlockPos blockPos = new BlockPos();
                 BlockState blockState;
                 BlockBase block;
+                int cbx, cby, cbz, numberSections;
 
                 for (i = 0; i < count; i++)
                 {
@@ -629,32 +646,40 @@ namespace Vge.World
 
                     if (chunk != null && chunk.IsSendChunk)
                     {
-                        Filer.StartSection("TickChunk " + chunk.X + ":" + chunk.Y);
+                        //Filer.StartSection("TickChunk " + chunk.X + ":" + chunk.Y);
                         chunk.UpdateServer();
-                        Filer.EndSection();
+                        //Filer.EndSection();
+
+                        cbx = chunk.BlockX;
+                        cbz = chunk.BlockZ;
+                        numberSections = chunk.NumberSections;
 
                         // Тикаем рандом и разрушенные блоки
-                        for (yc = 0; yc < chunk.NumberSections; yc++)
+                        for (yc = 0; yc < numberSections; yc++)
                         {
                             chunkStorage = chunk.StorageArrays[yc];
                             if (!chunkStorage.IsEmptyData())
                             {
+                                cby = chunkStorage.YBase;
+
                                 // Разрушение
                                 if (chunkStorage.Destroy.Count > 0)
                                 {
+                                    r = 0;
                                     for (j = 0; j < destroyTickSpeed; j++)
                                     {
-                                        _updateLCG = _updateLCG * 3 + 1013904223;
-                                        k = _updateLCG >> 2;
-                                        x = k & 15;
-                                        z = k >> 8 & 15;
-                                        y = k >> 16 & 15;
-                                        blockPos.X = x + chunk.BlockX;
-                                        blockPos.Y = y + chunkStorage.YBase;
-                                        blockPos.Z = z + chunk.BlockZ;
+                                        // Новое число на каждые две пробы, вторая берёт старшие 16 бит
+                                        if ((j & 1) == 0) r = _NextTick(); else r >>= 16;
+                                        x = (int)(r & 15);
+                                        z = (int)((r >> 4) & 15);
+                                        y = (int)((r >> 8) & 15);
+
                                         destroy = chunkStorage.GetDestroy(x, y, z);
-                                        if (destroy != 0 && (destroy & 127) != 0)
+                                        if ((destroy & 127) != 0)
                                         {
+                                            blockPos.X = x + cbx;
+                                            blockPos.Y = y + cby;
+                                            blockPos.Z = z + cbz;
                                             if (destroy >> 5 == 0)
                                             {
                                                 // Залатываем разрушение
@@ -673,20 +698,22 @@ namespace Vge.World
                                 // Рандом
                                 if (chunkStorage.GetNeedsRandomTick())
                                 {
+                                    r = 0;
                                     for (j = 0; j < randomTickSpeed; j++)
                                     {
-                                        _updateLCG = _updateLCG * 3 + 1013904223;
-                                        k = _updateLCG >> 2;
-                                        x = k & 15;
-                                        z = k >> 8 & 15;
-                                        y = k >> 16 & 15;
-                                        blockPos.X = x + chunk.BlockX;
-                                        blockPos.Y = y + chunkStorage.YBase;
-                                        blockPos.Z = z + chunk.BlockZ;
+                                        // Новое число на каждые две пробы, вторая берёт старшие 16 бит
+                                        if ((j & 1) == 0) r = _NextTick(); else r >>= 16;
+                                        x = (int)(r & 15);
+                                        z = (int)((r >> 4) & 15);
+                                        y = (int)((r >> 8) & 15);
+
                                         blockState = chunkStorage.GetBlockState(x, y, z);
                                         block = blockState.GetBlock();
                                         if (block.NeedsRandomTick)
                                         {
+                                            blockPos.X = x + cbx;
+                                            blockPos.Y = y + cby;
+                                            blockPos.Z = z + cbz;
                                             block.RandomTick(this, chunk, blockPos, blockState, Rnd);
                                             if (chunkStorage.IsEmptyData() || !chunkStorage.GetNeedsRandomTick())
                                             {
