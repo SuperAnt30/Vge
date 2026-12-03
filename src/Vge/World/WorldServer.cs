@@ -43,10 +43,7 @@ namespace Vge.World
         /// Регионы для хранения данных чанков
         /// </summary>
         public readonly RegionProvider Regions;
-        /// <summary>
-        /// Объект собирает в массив группу блоков, для логики сервера
-        /// </summary>
-        public readonly GroupBlocks Group;
+        
         /// <summary>
         /// Ждать обработчик
         /// </summary>
@@ -96,7 +93,7 @@ namespace Vge.World
             Fragment = new FragmentManager(this);
             Tracker = new EntityTrackerManager(this);
             Regions = new RegionProvider(this);
-            Group = new GroupBlocks(this);
+            Group.Init();
 
             if (idWorld == 0)
             {

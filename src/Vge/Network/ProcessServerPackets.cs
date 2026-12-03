@@ -1,4 +1,5 @@
-﻿using Vge.Entity.Player;
+﻿using System.Runtime.CompilerServices;
+using Vge.Entity.Player;
 using Vge.Games;
 using Vge.Network.Packets;
 using Vge.Network.Packets.Client;
@@ -48,6 +49,7 @@ namespace Vge.Network
         /// <summary>
         /// Передача данных для сервера
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ReceiveBuffer(SocketSide socketSide, byte[] buffer)
         {
             ReadPacket readPacket = new ReadPacket();
@@ -103,6 +105,7 @@ namespace Vge.Network
                     case 0x0E: _Handle0EClickWindow(sp.Side, (PacketC0EClickWindow)sp.Packet); break;
                     case 0x14: _Handle14Message(sp.Side, (PacketC14Message)sp.Packet); break;
                     case 0x15: _Handle15PlayerSetting(sp.Side, (PacketC15PlayerSetting)sp.Packet); break;
+                    case 0x16: _Handle16Respawn(sp.Side); break;
                     case 0x20: _Handle20AcknowledgeChunks(sp.Side, (PacketC20AcknowledgeChunks)sp.Packet); break;
                 }
             }
@@ -138,6 +141,7 @@ namespace Vge.Network
         /// <summary>
         /// Очистить пакеты в двойной буферизации
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Clear() => _packets.Clear();
 
         #region Handles
@@ -145,12 +149,14 @@ namespace Vge.Network
         /// <summary>
         /// Ping-pong
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle00Ping(SocketSide socketSide, Packet00PingPong packet)
             => _server.ResponsePacket(socketSide, packet);
 
         /// <summary>
         /// Сохранить жизнь
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle01KeepAlive(SocketSide socketSide, Packet01KeepAlive packet)
         {
             if (_pingKeySend == packet.Time)
@@ -163,78 +169,98 @@ namespace Vge.Network
         /// <summary>
         /// Пакет проверки логина
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle02LoginStart(SocketSide socketSide, PacketC02LoginStart packet)
             => _server.Players.LoginStart(socketSide, packet);
 
         /// <summary>
         /// Пакет взаимодействие с сущностью
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle03UseEntity(SocketSide socketSide, PacketC03UseEntity packet)
             => _server.Players.FindPlayerBySocket(socketSide)?.PacketUseEntity(packet);
-        
+
         /// <summary>
         /// Пакет позиции игрока
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle04PlayerPosition(SocketSide socketSide, PacketC04PlayerPosition packet)
             => _server.Players.FindPlayerBySocket(socketSide)?.PacketPlayerPosition(packet);
 
         /// <summary>
         /// Пакет взаимодействие с выбранным предметом в руке без RayCast блока
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle05UseItem(SocketSide socketSide, PacketC05UseItem packet)
             => _server.Players.FindPlayerBySocket(socketSide)?.PacketUseItem(packet);
 
         /// <summary>
         /// Пакет урона предмета в руке
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle06DamageItem(SocketSide socketSide, PacketC06DamageItem packet)
             => _server.Players.FindPlayerBySocket(socketSide)?.PacketDamageItem(packet);
 
         /// <summary>
         /// Пакет игрок копает / ломает
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle07PlayerDigging(SocketSide socketSide, PacketC07PlayerDigging packet)
             => _server.Players.FindPlayerBySocket(socketSide)?.PacketPlayerDigging(packet);
 
         /// <summary>
         /// Пакет игрок устанавливает или взаимодействует с блоком
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle08PlayerBlockPlacement(SocketSide socketSide, PacketC08PlayerBlockPlacement packet)
             => _server.Players.FindPlayerBySocket(socketSide)?.PacketPlayerBlockPlacement(packet);
 
         /// <summary>
         /// Пакет игрок отправляем на сервер выбранный слот
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle09HeldItemChange(SocketSide socketSide, PacketC09HeldItemChange packet)
             => _server.Players.FindPlayerBySocket(socketSide)?.PacketHeldItemChange(packet);
 
         /// <summary>
         /// Пакет анимации игрока
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle0APlayerAnimation(SocketSide socketSide, PacketC0APlayerAnimation packet)
             => _server.Players.FindPlayerBySocket(socketSide)?.PacketPlayerAnimation(packet);
 
         /// <summary>
         /// Пакет кликов по окну и контролам
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle0EClickWindow(SocketSide socketSide, PacketC0EClickWindow packet)
             => _server.Players.FindPlayerBySocket(socketSide)?.PacketClickWindow(packet);
 
         /// <summary>
         /// Пакет передачии сообщения или команды
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle14Message(SocketSide socketSide, PacketC14Message packet)
             => _server.Players.ClientMessage(_server.Players.FindPlayerBySocket(socketSide), packet);
 
         /// <summary>
         /// Пакет настроек клиента
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle15PlayerSetting(SocketSide socketSide, PacketC15PlayerSetting packet)
             => _server.Players.FindPlayerBySocket(socketSide)?.PacketPlayerSetting(packet);
 
         /// <summary>
+        /// Пакет респавна игрока
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void _Handle16Respawn(SocketSide socketSide)
+            => _server.Players.FindPlayerBySocket(socketSide)?.Respawn();
+
+        /// <summary>
         /// Пакет подтверждение фрагментов
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle20AcknowledgeChunks(SocketSide socketSide, PacketC20AcknowledgeChunks packet)
             => _server.Players.FindPlayerBySocket(socketSide)?.PacketAcknowledgeChunks(packet);
 

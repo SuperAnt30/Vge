@@ -1,4 +1,5 @@
-﻿using Vge.Entity;
+﻿using System.Runtime.CompilerServices;
+using Vge.Entity;
 using Vge.Entity.Physics;
 using Vge.Entity.Sizes;
 using Vge.Util;
@@ -19,6 +20,11 @@ namespace Mvk2.Entity
 
         public PresenceBlocksMvk(EntityBase entity)
             => Entity = entity;
+
+        /// <summary>
+        /// Находится ли в огне или лаве
+        /// </summary>
+        public bool IsOnFire { get; private set; }
 
         /// <summary>
         /// Находится ли в воде
@@ -121,84 +127,48 @@ namespace Mvk2.Entity
         /// </summary>
         private int _numberAutoJump;
 
+        private WorldBase _world;
+
         /// <summary>
         /// Обновление перерасчёта в такте
         /// </summary>
         public void Update(WorldBase world)
         {
             _EmptyBlocks();
+            _world = world;
 
             if (Entity.Size is ISizeEntityBox sizeBox)
             {
                 // Коробка
                 AxisAlignedBB aabb = sizeBox.GetBoundingBox().Expand(-.2f, -.4f, -.2f);
 
-                Vector3i min = aabb.MinInt();
-                Vector3i max = aabb.MaxInt();
-
-                int numberBlocks = world.ChunkPr.Settings.NumberBlocks;
-
-                int minCx = min.X >> 4;
-                int minCz = min.Z >> 4;
-                int maxCx = max.X >> 4;
-                int maxCz = max.Z >> 4;
-                int minY = min.Y;
-                if (minY < 0) minY = 0; else if (minY > numberBlocks) minY = numberBlocks;
-                int maxY = max.Y;
-                if (maxY < 0) maxY = 0; else if (maxY > numberBlocks) maxY = numberBlocks;
-
-                int xb, zb, x, y, z;
-                int xc, zc;
-                BlockPos blockPos = new BlockPos();
-
-                for (xc = minCx; xc <= maxCx; xc++)
+                world.Group.StaticBoundingBoxes(aabb);
+                int count = world.Group.ListBlock.Count;
+                BlockLocation location;
+                
+                for (int i = 0; i < count; i++)
                 {
-                    for (zc = minCz; zc <= maxCz; zc++)
-                    {
-                        ChunkBase chunk = world.GetChunk(xc, zc);
-                        for (x = min.X; x <= max.X; x++)
-                        {
-                            if (x >> 4 == xc)
-                            {
-                                xb = x & 15;
-                                for (z = min.Z; z <= max.Z; z++)
-                                {
-                                    if (z >> 4 == zc)
-                                    {
-                                        zb = z & 15;
-                                        for (y = minY; y <= maxY; y++)
-                                        {
-                                            if (chunk != null)
-                                            {
-                                                blockPos.X = x;
-                                                blockPos.Y = y;
-                                                blockPos.Z = z;
-                                                _CheckBlock(world, blockPos,
-                                                    chunk.GetBlockStateNotCheckLight(xb, y, zb));
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    location = world.Group.ListBlock[i];
+                    _CheckBlock(location.Pos, location.State);
                 }
-                _CheckSurface(world);
+                
+                _CheckSurface();
             }
             else
             {
                 // Точка, проверяем по позиции
                 BlockPos blockPos = new BlockPos(Entity.PosX, Entity.PosY, Entity.PosZ);
-                _CheckBlock(world, blockPos, world.GetBlockState(blockPos));
+                _CheckBlock(blockPos, world.GetBlockState(blockPos));
                 IsJumpLiquid = IsSurface = IsInLiquid;
             }
-
+            
             Slipperiness = world.GetBlockState(new BlockPos(
                     Entity.PosX, Entity.PosY - .5f, Entity.PosZ)).GetBlock().Slipperiness;
         }
 
         private void _EmptyBlocks()
         {
+            IsOnFire = false;
             IsJumpLiquid = false;
             IsSurface = false;
             IsInLiquid = false;
@@ -218,14 +188,13 @@ namespace Mvk2.Entity
         /// <summary>
         /// Определения Статусов возможности всплыть и прыжка в жидкости
         /// </summary>
-        /// <param name="world"></param>
-        private void _CheckSurface(WorldBase world)
+        private void _CheckSurface()
         {
             if (IsInLiquid)
             {
                 BlockPos blockPos = new BlockPos(Entity.PosX,
                         Entity.PosY + Entity.Size.GetHeight() * PhysicsGround.FactorJumpLiquid, Entity.PosZ);
-                IsSurface = world.GetBlockState(blockPos).GetBlock().Material.Liquid;
+                IsSurface = _world.GetBlockState(blockPos).GetBlock().Material.Liquid;
                 if (IsSurface)
                 {
                     IsJumpLiquid = false;
@@ -234,19 +203,20 @@ namespace Mvk2.Entity
                 {
                     blockPos = new BlockPos(Entity.PosX,
                             Entity.PosY + Entity.Size.GetHeight() * PhysicsGround.FactorJumpLiquid * .5f, Entity.PosZ);
-                    IsJumpLiquid = !world.GetBlockState(blockPos).GetBlock().Material.Liquid;
+                    IsJumpLiquid = !_world.GetBlockState(blockPos).GetBlock().Material.Liquid;
                 }
             }
         }
 
-        private void _CheckBlock(WorldBase world, BlockPos blockPos, BlockState blockState)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void _CheckBlock(BlockPos blockPos, BlockState blockState)
         {
             BlockBase block = blockState.GetBlock();
             if (block.Material.Liquid)
             {
                 if (blockState.Met != 0)
                 {
-                    Vector3 vec = BlockLiquid.GetVectorFlow(world, blockPos);
+                    Vector3 vec = BlockLiquid.GetVectorFlow(_world, blockPos);
                     ImpulseX = vec.X * block.LiquidImpulse;// .026f;
                     ImpulseY = vec.Y * block.LiquidImpulse;
                     ImpulseZ = vec.Z * block.LiquidImpulse;
@@ -255,6 +225,8 @@ namespace Mvk2.Entity
                 IsInLiquid = true;
                 IsInAutoJump = true;
                 _numberAutoJump = 5;
+
+                
             }
             else if (block.Material.Climb)
             {
@@ -268,6 +240,22 @@ namespace Mvk2.Entity
                 FactorSlowY = block.FactorSlowY;
                 IsSlow = true;
             }
+
+            if (block.Material.FireHazard)
+            {
+                // TODO::2026-12-03 надо Сделать PresenceBlocksItemMvk
+                if (Entity is EntityLiving entityLiving)
+                {
+                    Vector3 vec = Glm.Ray(entityLiving.RotationYaw, entityLiving.RotationPitch);
+                    vec.Y = 0;
+                    vec *= -.4f;
+                    ImpulseX = vec.X;
+                    ImpulseY = vec.Y;
+                    ImpulseZ = vec.Z;
+                    IsImpulse = true;
+                }
+                IsOnFire = true;
+            }
         }
 
         public override string ToString()
@@ -276,6 +264,7 @@ namespace Mvk2.Entity
                 + (IsSlow ? " Slow" : "")
                 + (IsImpulse ? " Impulse" : "")
                 + (IsClimb ? " Climb" : "")
+                + (IsOnFire ? " OnFire" : "")
                 + (IsInAutoJump ? " AutoJump" : "");
         }
     }

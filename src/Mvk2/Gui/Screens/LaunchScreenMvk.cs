@@ -55,7 +55,12 @@ namespace Mvk2.Gui.Screens
         public override void YesNo(ScreenBase parent, string text)
             => window.ScreenCreate(new ScreenYesNoMvk(_windowMvk, parent, text), false);
 
-        
+        /// <summary>
+        /// Создать скрин вы умерли
+        /// </summary>
+        public override void YouDied(string text)
+            => window.ScreenCreate(new ScreenYouDiedMvk(_windowMvk, text));
+
 
         /// <summary>
         /// Создать скрин чата

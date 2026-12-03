@@ -91,5 +91,17 @@
         /// </summary>
         public virtual void YesNo(ScreenBase parent, string text) 
             => window.ScreenCreate(new ScreenYesNo(window, parent, text), false);
+
+        /// <summary>
+        /// Создать скрин вы умерли
+        /// </summary>
+        public virtual void YouDied(string text)
+            => window.ScreenCreate(new ScreenYouDied(window, text));
+
+        /// <summary>
+        /// Запущен ли скрин конца игры
+        /// </summary>
+        public bool IsYouDied() =>
+            window.Screen != null && window.Screen is ScreenYouDied;
     }
 }

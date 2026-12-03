@@ -275,7 +275,6 @@ namespace Vge.Entity
         /// Обновить наличие блоков в каких находится сущность
         /// Вода, огонь, лава, и прочее
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override void UpdatePresenceBlocks(WorldBase world)
         {
             if (PresenceBlocks != null)

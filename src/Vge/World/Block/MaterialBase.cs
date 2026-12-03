@@ -23,7 +23,12 @@ namespace Vge.World.Block
         /// Возвращает, если блоки этих материалов являются лестницей, лианой и тп
         /// </summary>
         public bool Climb { get; private set; }
-        
+
+        /// <summary>
+        /// Возвращает, если блок пожароопасный, огонь, лава
+        /// </summary>
+        public bool FireHazard { get; private set; }
+
         /// <summary>
         /// Возвращает, если блоки этих материалов являются жидкостями
         /// </summary>
@@ -118,6 +123,7 @@ namespace Vge.World.Block
             foreach (JsonKeyValue json in state.Items)
             {
                 if (json.IsKey(Ctm.Climb)) Climb = json.GetBool();
+                if (json.IsKey(Ctm.FireHazard)) FireHazard = json.GetBool();
                 if (json.IsKey(Ctm.Liquid)) Liquid = json.GetBool();
                 if (json.IsKey(Ctm.RequiresNoTool)) RequiresNoTool = json.GetBool();
                 if (json.IsKey(Ctm.Glass)) Glass = json.GetBool();

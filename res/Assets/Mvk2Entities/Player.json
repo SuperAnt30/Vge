@@ -90,7 +90,12 @@
             AnimationSpeed: 2.15,
             TriggeredBy: ["Move", "Sprint"]
         },
-
+        { 
+            Animation: "Dead",
+            AnimationSpeed: 1.0,
+            TriggeredBy: ["Dead"]
+        },
+        
         {
             Code: "AttackRight",
             Animation: "AttackRight",

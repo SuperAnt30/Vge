@@ -8,6 +8,11 @@ namespace Vge.Entity
     public interface IPresenceBlocks
     {
         /// <summary>
+        /// Находится ли в огне или лаве
+        /// </summary>
+        bool IsOnFire { get; }
+
+        /// <summary>
         /// Находится ли в воде
         /// </summary>
        // bool IsInWater { get; }

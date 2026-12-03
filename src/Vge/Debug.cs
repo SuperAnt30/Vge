@@ -278,6 +278,11 @@ namespace Vge
                 y = yc + Players[i].Y * 8;
                 vs.AddRange(RenderFigure.Rectangle(x + 1, y + 1, x + 7, y + 7, .9f, 0, 0));
             }
+            // Игрок жёлтый (типа стрелка)
+            x = xc + Player.X * 8;
+            y = yc + Player.Y * 8;
+            vs.AddRange(RenderFigure.Rectangle(x + 3, y + 3, x + 7, y + 7, 1, 1, 0));
+
             // Белый
             for (int i = 0; i < _chunksForAnchors.Length; i++)
             {
@@ -303,11 +308,6 @@ namespace Vge
                 y = yc + _chunksСlient[i].Y * 8;
                 vs.AddRange(RenderFigure.Rectangle(x + 3, y + 3, x + 5, y + 5, 0, 0, .6f));
             }
-            
-            // Игрок
-            x = xc + Player.X * 8;
-            y = yc + Player.Y * 8;
-            vs.AddRange(RenderFigure.Rectangle(x + 3, y + 3, x + 6, y + 6, .5f, 0, .5f));
             return true;
         }
 

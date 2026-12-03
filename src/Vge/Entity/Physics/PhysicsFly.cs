@@ -70,7 +70,6 @@ namespace Vge.Entity.Physics
                 Entity.PosZ += MotionZ;
                 MotionHorizon = Glm.Distance(new Vector3(MotionX, 0, MotionZ));
                 MotionVertical = Mth.Abs(MotionY);
-                Debug.Player = Entity.GetChunkPosition();
             }
             else
             {

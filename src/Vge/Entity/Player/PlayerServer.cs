@@ -346,7 +346,6 @@ namespace Vge.Entity.Player
         /// Обновить наличие блоков в каких находится сущность
         /// Вода, огонь, лава, и прочее
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override void UpdatePresenceBlocks(WorldBase world)
         {
             bool inLiquid = PresenceBlocks.IsInLiquid;
@@ -360,6 +359,15 @@ namespace Vge.Entity.Player
             {
                 SetClimb(PresenceBlocks.IsClimb);
             }
+            if (PresenceBlocks.IsOnFire)
+            {
+                // В огне,
+
+                Damage.OnAttack((byte)EnumDamageSource.InFire, -1, 1);
+
+
+            }
+            //SetInFire(true);
         }
 
         #endregion
@@ -675,7 +683,7 @@ namespace Vge.Entity.Player
                 _flagOverviewChunkChanged = true;
             }
         }
-        
+
         /// <summary>
         /// Пакет: Подтверждение фрагментов
         /// </summary>
@@ -722,9 +730,6 @@ namespace Vge.Entity.Player
             // Атрибуты игрока
             SendPlayerAbilities();
 
-            // И другие пакеты, такие как позиция и инвентарь и прочее
-
-
             // Вносим в менеджер фрагментов игрока
             GetWorldServer().Fragment.AddAnchor(this);
 
@@ -735,6 +740,7 @@ namespace Vge.Entity.Player
         /// <summary>
         /// Игрок покидает игру
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void LeftGame()
         {
             GetWorldServer().Fragment.RemoveAnchor(this);
@@ -749,41 +755,38 @@ namespace Vge.Entity.Player
         /// <summary>
         /// Объект сетевого мира, существует только у сущностей на сервере
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public override WorldServer GetWorldServer()
-        {
-            //if (_worldServer == null)
-            //{
-            //    _worldServer = _server.Worlds.GetWorld(IdWorld);
-            //}
-            return _worldServer;
-        }
+        public override WorldServer GetWorldServer() => _worldServer;
 
         /// <summary>
         /// Определить мир, при старте сингл
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void DefineWorld()
         {
             _worldServer = _server.Worlds.GetWorld(IdWorld);
         }
 
         /// <summary>
+        /// Выход из мира, с пометкой, потом на какой зайти
+        /// </summary>
+        private void _ExitingWorld(byte newIdWorld)
+        {
+            // Выходим с мира
+            GetWorldServer().RemovePlayerInWorldForNextWorld(this);
+            // Устанавливаем флаги для нового мира
+            _flagChangeWorld = true;
+            _idChangeWorld = newIdWorld;
+            // Количество тактов до перехода в другой мир,
+            // нужны для выгрузки из старого. Причина разных потоков
+            _changeWorldCounter = 10;
+        }
+
+        /// <summary>
         /// Начало смены мира, передаём новый id мира
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ChangeWorldBegin(byte newIdWorld)
-        {
-            if (IdWorld != newIdWorld)
-            {
-                // Выходим с мира
-                GetWorldServer().RemovePlayerInWorldForNextWorld(this);
-                // Устанавливаем флаги для нового мира
-                _flagChangeWorld = true;
-                _idChangeWorld = newIdWorld;
-                // Количество тактов до перехода в другой мир,
-                // нужны для выгрузки из старого. Причина разных потоков
-                _changeWorldCounter = 10;
-            }
-        }
+            => _ExitingWorld(newIdWorld);
 
         /// <summary>
         /// Провера окончании смены мира, если имеется, переходим
@@ -799,8 +802,20 @@ namespace Vge.Entity.Player
                     IdWorld = _idChangeWorld;
                     _worldServer = _server.Worlds.GetWorld(IdWorld);
                     SendPacket(new PacketS07RespawnInWorld(IdWorld, GetWorldServer().Settings));
+                    
                     // Отправить пакет данных погоды
                     GetWorldServer().Settings.Environment.JoinWorld(this);
+
+                    // Местоположение игрока
+                    if (IdWorld == 0)
+                    {
+                        SetPositionServer(-312, 60, 130);
+                    }
+                    else
+                    {
+                        SetPositionServer(-20, 100, 35);
+                    }
+
                     // Вносим в менеджер фрагментов игрока
                     IsDead = false;
                     GetWorldServer().PlayerForNextWorld(this);
@@ -808,6 +823,28 @@ namespace Vge.Entity.Player
                     MountedMovedAnchor();
                 }
             }
+        }
+
+        /// <summary>
+        /// Респавна игрока
+        /// </summary>
+        public void Respawn()
+        {
+            if (IdWorld != 0)
+            {
+                // Не основной мир, то выходим с мира
+                _ExitingWorld(0);
+            }
+            else
+            {
+                // Просто ТП к месту спавна
+                SetPositionServer(-312, 60, 130);
+            }
+            // 2. Фиксим все параметры
+            SetHealth(_GetHelathMax());
+            // тут сбросить все активные блоки, открытие инвентари
+            //isActionBlock = false;
+            //IsOpenInventory = false;
         }
 
         #endregion
@@ -1063,6 +1100,33 @@ namespace Vge.Entity.Player
 
         #endregion
 
+        #region Death
+
+        /// <summary>
+        /// Сгенерировать строку смерти, на основании причины смерти
+        /// </summary>
+        protected virtual string _GetMessageDeath(byte source, EntityLiving entityAttacks)
+            => "Death " + Login;
+
+        /// <summary>
+        /// Вызывается на сервере, когда здоровье игрока достигает 0 или удаляли командой
+        /// </summary>
+        public void OnDeathPlayerServer(byte source, EntityLiving entityAttacks = null)
+        {
+            if (GetHealth() > 0) SetHealth(0);
+            string message = _GetMessageDeath(source, entityAttacks);
+
+            // Начало смерти
+            SendPacket(new PacketS19DeathOrFinish(message, true));
+
+            // Всем сообщение
+            _worldServer.Tracker.SendToAllMessage(message);
+            // В лог сообщение
+            _worldServer.Server.Log.Log(message);
+        }
+
+        #endregion
+
         /// <summary>
         /// Получить время в милисекундах с сервера
         /// </summary>
@@ -1071,7 +1135,6 @@ namespace Vge.Entity.Player
         /// <summary>
         /// Получить объект мира
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override WorldBase GetWorld() => _worldServer;
 
         /// <summary>

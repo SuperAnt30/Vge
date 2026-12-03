@@ -67,7 +67,6 @@ namespace Vge.World
             ChunkPr = ChunkPrClient = new ChunkProviderClient(this);
             Filer = new Profiler(game.Log, "[Client] ");
             ChunkPrClient.ChunkMappingChanged += _ChunkPrClient_ChunkMappingChanged;
-
             WorldRender.Starting();
         }
 
@@ -137,6 +136,7 @@ namespace Vge.World
             Game.WorldRender.WorldRenderInitSetting();
             Settings.PacketRespawnInWorld(packet);
             Collision.Init();
+            Group.Init();
         }
 
         #region Mark

@@ -3,5 +3,6 @@
     Ignites: true,
     RequiresNoTool: true,
     RootGrowing: true,
+    FireHazard: true,
     SamplesBreak: [ "FireFizz" ]
 }

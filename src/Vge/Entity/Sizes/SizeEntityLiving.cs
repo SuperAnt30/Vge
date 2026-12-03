@@ -100,7 +100,19 @@ namespace Vge.Entity.Sizes
         /// Получить размер ввиде вектора
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Vector3 ToSize() => new Vector3(_width * 2f, _height, _width * 2f);
+        public Vector3 GetSize() => new Vector3(_width * 2f, _height, _width * 2f);
+
+        /// <summary>
+        /// Количество для частичек зависит от объёма.
+        /// Не меньше 2
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int GetCountVolume()
+        {
+            int count = (int)(_width * _width * _height * 4);
+            if (count < 2) count = 2;
+            return count;
+        }
 
         /// <summary>
         /// Рассчитать точку пересечения Hitbox и отрезка, в виде вектора от pos1 до pos2

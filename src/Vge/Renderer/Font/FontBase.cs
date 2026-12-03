@@ -80,6 +80,10 @@ namespace Vge.Renderer.Font
         /// Индест текстурки
         /// </summary>
         private uint _texture;
+        /// <summary>
+        /// Масштаб
+        /// </summary>
+        private int _scale = 1;
 
         /// <summary>
         /// Класс шрифта
@@ -515,14 +519,25 @@ namespace Vge.Renderer.Font
         private float[] _Rectangle(int x1, int y1, int x2, int y2, float u1, float v1, float u2, float v2,
             float r, float g, float b, float a = 1f)
         {
+            if (_scale != 1)
+            {
+                x1 *= _scale;
+                y1 *= _scale;
+                x2 *= _scale;
+                y2 *= _scale;
+            }
+
             if (_style.IsItalic())
             {
+                float f = 1.8f;
+                if (_scale != 1) f *= _scale;
+
                 return new float[]
                 {
-                    x1 + 1.8f, y1, u1, v1, r, g, b, a,
-                    x1 - 1.8f, y2, u1, v2, r, g, b, a,
-                    x2 - 1.8f, y2, u2, v2, r, g, b, a,
-                    x2 + 1.8f, y1, u2, v1, r, g, b, a
+                    x1 + f, y1, u1, v1, r, g, b, a,
+                    x1 - f, y2, u1, v2, r, g, b, a,
+                    x2 - f, y2, u2, v2, r, g, b, a,
+                    x2 + f, y1, u2, v1, r, g, b, a
                 };
             }
             return RenderFigure.Rectangle(x1, y1, x2, y2, u1, v1, u2, v2, r, g, b, a);
@@ -575,6 +590,7 @@ namespace Vge.Renderer.Font
         /// </summary>
         public void Clear(bool isColorDefault = true, bool isWhite = false)
         {
+            _scale = 1;
             _buffer.Clear();
             _style.Reset();
             if (isColorDefault)
@@ -605,6 +621,14 @@ namespace Vge.Renderer.Font
             _colorText = color;
             return this;
         }
+        /// <summary>
+        /// Задать масштаб
+        /// </summary>
+        public FontBase SetScale(int scale)
+        {
+            _scale = scale; return this;
+        }
+
         /// <summary>
         /// Задать цвет тени по умолчпнию, если не будет выбран стилем
         /// </summary>

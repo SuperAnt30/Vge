@@ -80,6 +80,11 @@ namespace Vge.Entity.Player
         public MovementInput Movement => Physics.Movement;
 
         /// <summary>
+        /// Текст причины смерти или окончании игры
+        /// </summary>
+        public string TextDeathOrFinish { get; private set; } = "";
+
+        /// <summary>
         /// Позиция камеры в чанке для альфа, в зависимости от вида (с глаз, с зади, спереди)
         /// </summary>
         private Vector3i _positionAlphaChunk;
@@ -141,6 +146,11 @@ namespace Vge.Entity.Player
         /// Последнее время в мс запуска проигрывания семпла не удачной установки
         /// </summary>
         private long _lastTimePlaySampleNotCanPlacement;
+
+        /// <summary>
+        /// Запускать ли экран Вы умерли
+        /// </summary>
+        private bool _flagYouDiedScreen;
 
         /// <summary>
         /// Менеджер действий рук игрока 
@@ -698,6 +708,7 @@ namespace Vge.Entity.Player
                             IsSneaking(), IsSprinting(), OnGround));
                     }
                     Physics.ResetPose();
+                    Debug.Player = GetChunkPosition();
                 }
                 else if (Physics.IsMotionChange)
                 {
@@ -705,6 +716,7 @@ namespace Vge.Entity.Player
                     _game.TrancivePacket(new PacketC04PlayerPosition(PosX, PosY, PosZ, 
                         IsSneaking(), IsSprinting(), OnGround));
                     Physics.ResetPose();
+                    Debug.Player = GetChunkPosition();
                 }
                 else if (Physics.IsPoseChange)
                 {
@@ -991,6 +1003,7 @@ namespace Vge.Entity.Player
             // 16 блока = -2,049618
             Console.WriteLine("FallDetection " + distance + " " + motionY);
 
+            //_game.Player.Damage.OnAttack
             //ClientWorld.ClientMain.TrancivePacket(new PacketC0CPlayerAction(PacketC0CPlayerAction.EnumAction.Fall, fallDistanceResult));
             _game.World.ParticleDiggingBlock(_game.World.GetBlockState(
                 new BlockPos(PosX, PosY - .125f, PosZ)).GetBlock(),
@@ -1012,6 +1025,20 @@ namespace Vge.Entity.Player
             _game.World.PacketRespawnInWorld(packet);
             _game.WorldRender.RespawnInWorld();
             _heightChinkFrustumCulling = _game.World.ChunkPrClient.Settings.NumberBlocks;
+        }
+
+        /// <summary>
+        /// Пакет статуса игрока, умирает или конец игры
+        /// </summary>
+        public void PacketDeathOrFinish(PacketS19DeathOrFinish packet)
+        {
+            TextDeathOrFinish = packet.Text;
+
+            if (packet.Die)
+            {
+                SetHealth(0);
+                _flagYouDiedScreen = true;
+            }
         }
 
         /// <summary>
@@ -1070,6 +1097,26 @@ namespace Vge.Entity.Player
             }
         }
 
+        /// <summary>
+        /// Запускать ли экран конца игры
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool IsYouDiedScreen()
+        {
+            if (_flagYouDiedScreen)
+            {
+                _flagYouDiedScreen = false;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Респавна игрока
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void Respawn() => _game.TrancivePacket(new PacketC16Respawn());
+
         #endregion
 
         /// <summary>
@@ -1089,13 +1136,13 @@ namespace Vge.Entity.Player
         /// <summary>
         /// Получить объект мира
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override WorldBase GetWorld() => _game.World;
+
+        
 
         /// <summary>
         /// Для определения параметров блока чанк и локальные координаты блока
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected virtual string _ToBlockInfo(ChunkBase chunk, Vector3i pos) => "";
 
         /// <summary>
@@ -1171,6 +1218,7 @@ namespace Vge.Entity.Player
                 Physics.ToDebugString()
                 );
 
+            
             string render = Render.ToString();
 
             string chunkStorage = "";
@@ -1184,7 +1232,7 @@ namespace Vge.Entity.Player
                 + (OnGround ? " OnGround" : "")
                 + " batch:" + _batchChunksQuantity + "|" + _batchChunksTime + "mc "
                 + Movement + PresenceBlocks + "\r\n"
-                + "IsSpectator: " + IsSpectator() + "\r\n"
+                + "IsSpectator: " + IsSpectator() + " Health:" + GetHealth() + (IsDying() ? " Dying" : "") + "\r\n"
                 + "Render: " + render + "\r\n"
                 + motion  
                 + chunkStorage;

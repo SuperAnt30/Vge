@@ -449,13 +449,11 @@ namespace Vge.Entity
         /// <summary>
         /// Максимальное значение здоровья сущности
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected virtual float _GetHelathMax() => 10;
 
         /// <summary>
         /// Мертвые и спящие существа не могут двигаться
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected virtual bool _IsMovementBlocked() => GetHealth() <= 0f;
 
         /// <summary>
@@ -463,6 +461,7 @@ namespace Vge.Entity
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsHealthMax() => GetHealth() == _GetHelathMax();
+
         /// <summary>
         /// Умирает
         /// </summary>

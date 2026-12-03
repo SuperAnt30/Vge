@@ -77,9 +77,9 @@ namespace Vge.Entity
         /// </summary>
         public void SetDead(bool value)
         {
-            if (value && !Dead)
+            if (Dead != value)
             {
-                Dead = true;
+                Dead = value;
                 Changed = true;
             }
         }

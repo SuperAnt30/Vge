@@ -60,11 +60,16 @@ namespace Vge.World
         /// Объект проверки коллизии
         /// </summary>
         public readonly CollisionBase Collision;
+        /// <summary>
+        /// Объект собирает в массив группу блоков, для логики сервера
+        /// </summary>
+        public readonly GroupBlocks Group;
 
         public WorldBase(int numberBlocksToLight)
         {
             Light = new WorldLight(this, numberBlocksToLight);
             Collision = new CollisionBase(this);
+            Group = new GroupBlocks(this);
         }
 
         /// <summary>

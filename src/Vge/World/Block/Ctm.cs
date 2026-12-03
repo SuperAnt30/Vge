@@ -8,7 +8,12 @@
         /// <summary>
         /// Отмечает, если блоки этих материалов являются лестнице, лианой и тп. (bool)
         /// </summary>
-        public const string Climb = "Climb"; 
+        public const string Climb = "Climb";
+        /// <summary>
+        /// Отмечает, если блок пожароопасный, огонь, лава. (bool)
+        /// </summary>
+        public const string FireHazard = "FireHazard";
+        
         /// <summary>
         /// Отмечает, если блоки этих материалов являются жидкостями. (bool)
         /// </summary>

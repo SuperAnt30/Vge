@@ -1,4 +1,5 @@
-﻿using Vge.Util;
+﻿using System.Runtime.CompilerServices;
+using Vge.Util;
 using Vge.World.Block;
 using Vge.World.Chunk;
 using WinGL.Util;
@@ -18,23 +19,31 @@ namespace Vge.World
         /// <summary>
         /// Сылка на объект мира
         /// </summary>
-        public readonly WorldServer World;
+        public readonly WorldBase World;
 
         /// <summary>
         /// Количество блоков в чанке. NumberChunkSections * 16 - 1 (old COUNT_HEIGHT_BLOCK)
         /// </summary>
-        private readonly int _numberBlocks;
+        private int _numberBlocks;
 
-        public GroupBlocks(WorldServer world)
+        public GroupBlocks(WorldBase world) => World = world;
+
+        public void Init() => _numberBlocks = World.ChunkPr.Settings.NumberBlocks;
+
+        /// <summary>
+        /// Возвращает список статических (блоков) ограничивающих рамок, которые сталкиваются с aabb
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void StaticBoundingBoxes(AxisAlignedBB axis)
         {
-            World = world;
-            _numberBlocks = World.ChunkPr.Settings.NumberBlocks;
+            Vector3i min = axis.MinInt();
+            Vector3i max = axis.MaxInt();
+            StaticBoundingBoxes(min.X, min.Y, min.Z, max.X, max.Y, max.Z);
         }
 
         /// <summary>
         /// Возвращает список статических (блоков) ограничивающих рамок, которые сталкиваются с aabb
         /// </summary>
-        /// <param name="aabb">проверяемая рамка</param>
         public void StaticBoundingBoxes(int minX, int minY, int minZ, int maxX, int maxY, int maxZ)
         {
             ListBlock.Clear();
@@ -52,15 +61,15 @@ namespace Vge.World
                 xcb = minCx << 4;
                 zcb = minCz << 4;
                 ChunkBase chunk = World.GetChunk(minCx, minCz);
-                for (x = minX; x <= maxX; x++)
+                if (chunk != null)
                 {
-                    xb = x & 15;
-                    for (z = minZ; z <= maxZ; z++)
+                    for (x = minX; x <= maxX; x++)
                     {
-                        zb = z & 15;
-                        for (y = minY; y <= maxY; y++)
+                        xb = x & 15;
+                        for (z = minZ; z <= maxZ; z++)
                         {
-                            if (chunk != null)
+                            zb = z & 15;
+                            for (y = minY; y <= maxY; y++)
                             {
                                 ListBlock.Add(new BlockLocation(
                                     chunk.GetBlockStateNotCheckLight(xb, y, zb),

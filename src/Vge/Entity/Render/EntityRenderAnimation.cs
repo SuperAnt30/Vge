@@ -541,7 +541,6 @@ namespace Vge.Entity.Render
         /// Получить параметр для шейдора, на состояния глаз и рта
         /// Значение 1 это открыты глаза, закрыт рот.
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected virtual int GetEyeMouth() => 1;
 
         #region Skeletion Matrix

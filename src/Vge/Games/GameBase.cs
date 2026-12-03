@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using System.Threading;
 using Vge.Actions;
 using Vge.Entity.Player;
@@ -388,6 +387,11 @@ namespace Vge.Games
                 WorldRender.OnTick(deltaTime);
                 
                 // Filer.EndSection(5);
+
+                if (Player.IsYouDiedScreen())
+                {
+                    window.LScreen.YouDied(Player.TextDeathOrFinish);
+                }
 
                 // Тут индикация если имеется
                 Hud?.OnTick(deltaTime);

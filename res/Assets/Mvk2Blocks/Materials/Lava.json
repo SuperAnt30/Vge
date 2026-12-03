@@ -2,5 +2,6 @@
     Parent: "_Stone",
     MoveMob: false,
     Ignites: true,
+    FireHazard: true,
     Liquid: true
 }

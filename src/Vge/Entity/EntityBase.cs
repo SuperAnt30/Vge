@@ -693,8 +693,8 @@ namespace Vge.Entity
         /// Обновить наличие блоков в каких находится сущность
         /// Вода, огонь, лава, и прочее
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public virtual void UpdatePresenceBlocks(WorldBase world) => PresenceBlocks?.Update(world);
+        public virtual void UpdatePresenceBlocks(WorldBase world) 
+            => PresenceBlocks?.Update(world);
 
         /// <summary>
         /// Вызывается, когда быстрая сущность сталкивается с блоком или сущностью.

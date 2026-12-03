@@ -1,8 +1,8 @@
 ﻿using Mvk2.Entity.Particle;
 using System;
-using System.Runtime.CompilerServices;
 using Vge.Entity;
 using Vge.Entity.Particle;
+using Vge.Entity.Player;
 using Vge.World;
 using WinGL.Util;
 
@@ -40,25 +40,33 @@ namespace Mvk2.Entity.Damage
         /// <summary>
         /// Обновление в игровом такте
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override void Update()
         {
-            // если нет хп обновлям смертельную картинку
-            if (DeathTime != -1 && _entity.GetHealth() <= 0)
+            if (_entity.IsDying())
             {
-                DeathTime++;
-                if (DeathTime >= _tiktOfDeath)
+                if (_entity is EntityMob)
                 {
-                    WorldServer worldServer = _entity.GetWorldServer();
-                    // Исчизновение сущности после смерти
-                    worldServer.SpawnParticle(EntitiesFXReg.PartColorId, 50,
-                        _entity.GetPositionCenterVec(), new Vector3(2f, .5f, 2f), 25, 0x882222);
-                    worldServer.SpawnParticle(EntitiesFXReg.PartColorId, 50,
-                        _entity.GetPositionCenterVec(), new Vector3(2f, .5f, 2f), 25, 0x1000000);
+                    // если нет хп обновлям смертельную картинку
+                    if (DeathTime != -1)
+                    {
+                        DeathTime++;
+                        if (DeathTime >= _tiktOfDeath)
+                        {
+                            WorldServer worldServer = _entity.GetWorldServer();
+                            // Исчизновение сущности после смерти
+                            Vector3 size = _entity.SizeLiving.GetSize();
+                            int count = _entity.SizeLiving.GetCountVolume() * 20;
 
-                    //World.SpawnParticle(EnumParticle.Test, 100, Position, new vec3(Width, .25f, Width), 0);
-                    DeathTime = -1;
-                    _entity.SetDead();
+                            worldServer.SpawnParticle(EntitiesFXReg.PartColorId, count,
+                                _entity.GetPositionCenterVec(), size, 10, 0x882222);
+                            worldServer.SpawnParticle(EntitiesFXReg.PartColorId, count,
+                                _entity.GetPositionCenterVec(), size * 2, 10, 0x1000000);
+
+                            //World.SpawnParticle(EnumParticle.Test, 100, Position, new vec3(Width, .25f, Width), 0);
+                            DeathTime = -1;
+                            _entity.SetDead();
+                        }
+                    }
                 }
 
                 //DeathUpdate();
@@ -68,11 +76,11 @@ namespace Mvk2.Entity.Damage
                 if (_entity.InFire() && ++_fire > 5)
                 {
                     _fire = 0;
-                    Vector3 size = _entity.SizeLiving.ToSize();
-                    int count = (int)(size.X * size.Y * size.Z);
-                    if (count < 2) count = 2;
-                    _entity.GetWorldServer().SpawnParticle(EntitiesFXRegMvk.FlameSmokeId, count,
-                       _entity.GetPositionCenterVec(), size, 1, 0);
+                    // Вынести на клиент!!! Это сервер
+                    _entity.GetWorldServer().SpawnParticle(EntitiesFXRegMvk.FlameSmokeId,
+                        _entity.SizeLiving.GetCountVolume(),
+                        _entity.GetPositionCenterVec(), 
+                        _entity.SizeLiving.GetSize(), 1, 0);
                 }
             }
         }
@@ -104,11 +112,12 @@ namespace Mvk2.Entity.Damage
 
             Console.WriteLine("GetHealth" + _entity.GetHealth());
             // Анимация урона
-            _entity.GetWorldServer().SpawnParticle(EntitiesFXReg.PartColorId, 5, 
-                _entity.GetPositionCenterVec(), new Vector3(.5f), 1, 0x1000000);
+            _entity.GetWorldServer().SpawnParticle(EntitiesFXReg.PartColorId,
+                _entity.SizeLiving.GetCountVolume() * 10, 
+                _entity.GetPositionCenterVec(), _entity.SizeLiving.GetSize(), 10, 0x882222);
             //worldServer.Tracker.SendToAllTrackingEntityCurrent(this, new PacketS0BAnimation(Id,
             //        PacketS0BAnimation.EnumAnimation.Hurt, (byte)enumBody));
-
+            
             if (health <= 0)
             {
                 // Звук смерти
@@ -116,7 +125,10 @@ namespace Mvk2.Entity.Damage
                 //World.PlaySound(GetDeathSound(), Position, 1, (rand.NextFloat() - rand.NextFloat()) * .2f + 1f);
                // _entity.OnDeath(source, entityAttack == null ? -1 : entityAttack.IndexEntity);
 
-                //entityPlayerServer.OnDeathPlayerServer(worldServer, source, entityAttacks);
+                if (_entity is PlayerServer playerServer)
+                {
+                    playerServer.OnDeathPlayerServer(source, entityAttack);
+                }
             }
             else
             {
