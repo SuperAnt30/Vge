@@ -28,17 +28,18 @@ namespace Mvk2.Entity.Damage
 
         /// <summary>
         /// Сущность получает урон, только на сервере.
-        /// hitY = -1 удар по всему телу, 
-        /// hitY = -2 = удар повсему телу без урона по одежде
+        /// parts = 0-n Высота удара по сущности. 
+        /// parts = -1 удар по всему телу, 
+        /// parts = -2 удар повсему телу без урона по одежде
         /// </summary>
         /// <returns>true - урон был нанесён</returns>
-        public override bool OnAttack(byte source, float hitY, float damage,
+        public override bool OnAttack(byte source, int parts, float damage,
             EntityLiving entityAttack = null)
         {
             if (_health <= 0) return false;
             if (entityAttack != null) damage *= .1f;
 
-            return base.OnAttack(source, hitY, damage, entityAttack);
+            return base.OnAttack(source, parts, damage, entityAttack);
         }
 
         /// <summary>

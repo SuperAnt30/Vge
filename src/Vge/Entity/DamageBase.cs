@@ -15,6 +15,10 @@ namespace Vge.Entity
         /// Интервал в тактох для Огня
         /// </summary>
         private const int _invulnerableFire = 5;
+        /// <summary>
+        /// Стартавая неуязвимость при уроне в атаках огня, лавы, кактуса и подобного
+        /// </summary>
+        private const int _invulnerableBeginDefault = 2;
 
         /// <summary>
         /// Стартавая неуязвимость при уроне в атаках огня, лавы, кактуса и подобного
@@ -24,6 +28,10 @@ namespace Vge.Entity
         /// Неуязвимость при уроне в тиках огня, лавы, кактуса и подобного
         /// </summary>
         private int _invulnerable;
+        /// <summary>
+        /// Параметр долголетия сущности в огне в тактах
+        /// </summary>
+        private int _fireTakt;
 
         /// <summary>
         /// Имеется ли у сущности иммунитет от горения в огне и лаве
@@ -43,6 +51,15 @@ namespace Vge.Entity
         public virtual bool IsImmuneToAll() => false;
 
         /// <summary>
+        /// Респавн сущности, сбросить все уронные параметры, и запустить доп иммунитет
+        /// </summary>
+        public virtual void Respawn()
+        {
+            _invulnerable = 100;
+            _fireTakt = 0;
+        }
+
+        /// <summary>
         /// Обновление в игровом такте
         /// </summary>
         public virtual void Update()
@@ -52,27 +69,37 @@ namespace Vge.Entity
 
         /// <summary>
         /// Сущность получает урон, только на сервере.
-        /// hiyY = 0-n Высота удара по сущности. 
-        /// hitY = -1 удар по всему телу, 
-        /// hitY = -2 = удар повсему телу без урона по одежде
+        /// low - high = 0-n Высота удара по сущности. 
+        /// high = -1 удар по всему телу, 
+        /// high = -2 удар повсему телу без урона по одежде
         /// </summary>
         /// <returns>true - урон был нанесён</returns>
-        public virtual bool OnAttack(byte source, float hitY, float damage,
+        public bool OnAttack(byte source, float low, float high, float damage, EntityLiving entityAttack = null)
+            => OnAttack(source, GetBodyParts(low, high), damage, entityAttack);
+
+        /// <summary>
+        /// Сущность получает урон, только на сервере.
+        /// parts = 0 удар повсему телу без урона по одежде
+        /// parts = N удар по всему телу
+        /// </summary>
+        /// <returns>true - урон был нанесён</returns>
+        public virtual bool OnAttack(byte source, int parts, float damage,
             EntityLiving entityAttack = null)
         {
-            //Console.Write("OnAttack " + damage);
+            //Console.WriteLine("OnAttack " + damage + " p:" + parts);
             if (IsImmuneToAll() && source != (byte)EnumDamageSource.OutOfWorld) return false;
             if (IsImmuneToFall() && source == (byte)EnumDamageSource.Fall) return false;
             if (IsImmuneToLackOfAir() && source == (byte)EnumDamageSource.Drown) return false;
 
             bool isLavaOrFire = source == (byte)EnumDamageSource.InFire
-                || source == (byte)EnumDamageSource.OnFire
                 || source == (byte)EnumDamageSource.Lava;
 
-            if (IsImmuneToFire() && isLavaOrFire) return false;
-            
-            damage = _GetDamageFromBody(source, hitY, damage);
-           // Console.WriteLine(" => " + damage);
+            if (IsImmuneToFire() && (isLavaOrFire || source == (byte)EnumDamageSource.OnFire)) return false;
+
+            damage *= _GetBodyMultiplier(parts);
+
+            //Console.WriteLine("BodyMultiplier " + damage);
+
             if (damage > 0)
             {
                 bool result;
@@ -86,6 +113,8 @@ namespace Vge.Entity
                 else
                 {
                     result = true;
+                    // броня уменьшает урон и изнашивается
+                    damage = _ApplyArmor(source, parts, damage);
                 }
                 _OnAttack(source, damage, entityAttack);
                 return result;
@@ -100,13 +129,11 @@ namespace Vge.Entity
         protected virtual void _OnAttack(byte source, float damage, EntityLiving entityAttack) { }
 
         /// <summary>
-        /// Получить урон от расположения по телу.
-        /// 1. Коэффицент в голову или другую чась тиела
-        /// 2. Защита от брони
-        /// 3. Защита от магии
+        /// Броня на задетых частях: уменьшить урон и износить одежду
         /// </summary>
-        /// <param name="hitY">Высота удара по сущности. если -1 = удар по всему телу, если -2 = удар повсему телу без урона по одежде</param>
-        protected virtual float _GetDamageFromBody(byte source, float hitY, float damage) => damage;
+        protected virtual float _ApplyArmor(byte source, int parts, float damage) => damage;
+
+        #region Fire
 
         /// <summary>
         /// Проверка, когда попали в огонь, на защиту, чтоб урон в каждом такте не наносился
@@ -132,18 +159,40 @@ namespace Vge.Entity
         /// Активировать стартувую неуязвимость
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void InvulnerableBeginReset() => _invulnerableBegin = 2;
+        protected void _InvulnerableBeginReset() 
+            => _invulnerableBegin = _invulnerableBeginDefault;
 
+
+        /// <summary>
+        /// После обнавления наличие блоков в каких находится сущность
+        /// Вода, огонь, лава, и прочее
+        /// </summary>
+        public virtual void AvailabilityBlocksAfterUpdate(GroupBlocks group, EntityLiving entity)
+        {
+            // Проверяем огонь, лаву и прочее
+            if (entity.PresenceBlocks.IsOnFire)
+            {
+                _CheckAttackInFire(group, entity);
+            }
+            else
+            {
+                _InvulnerableBeginReset();
+            }
+        }
 
         /// <summary>
         /// Проверка атаки и импулса в огне только на сервере
         /// </summary>
-        public void CheckAttackInFire(GroupBlocks group, EntityLiving entity)
+        protected void _CheckAttackInFire(GroupBlocks group, EntityLiving entity)
         {
             if (!IsImmuneToFire() && CheckAttackInFire())
             {
                 int count = group.ListBlock.Count;
                 BlockLocation location;
+                float height = entity.Size.GetHeight();
+                int parts = 0;
+                bool found = false;
+                BlockLocation fire = default;
 
                 for (int i = 0; i < count; i++)
                 {
@@ -152,23 +201,104 @@ namespace Vge.Entity
                     {
                         // Атака
                         // В огне,
-                        float hitY = location.Pos.Y + .5f - entity.PosY;
 
-                        Console.WriteLine("Fire " + hitY);
-                        OnAttack((byte)EnumDamageSource.InFire,
-                            hitY, .5f);
+                        float lo = Mth.Max(location.Pos.Y, entity.PosY) - entity.PosY;
+                        float hi = Mth.Min(location.Pos.Y + 1f, entity.PosY + height) - entity.PosY;
 
-                        // Импульс 
-                        if (entity.Physics != null)
-                        {
-                            // Для сущностей где физика на сервере (Mob)
-                            Vector2 vec = Glm.Ray2d(entity.RotationYaw);
-                            entity.Physics.ImpulseX += vec.X * -.2f;
-                            entity.Physics.ImpulseZ += vec.Y * -.2f;
+                        parts |= GetBodyParts(lo, hi);
+                        if (!found || location.Pos.Y < fire.Pos.Y)
+                        { 
+                            fire = location; 
+                            found = true;
                         }
+
+                        
+                    }
+                }
+
+                if (found)
+                {
+                    Console.WriteLine("Fire " + parts);
+                    if (OnAttack((byte)EnumDamageSource.InFire, parts, .5f))
+                    {
+                        // Поджигаем сущность
+                        _SetFire(160); // огонь
+                        //_SetFire(300); // лава
+                    }
+
+                    // Импульс 
+                    if (entity.Physics != null)
+                    {
+                        Vector2 vec = GetImpulseFire(entity, fire.Pos);
+                        entity.Physics.ImpulseX += vec.X;
+                        entity.Physics.ImpulseZ += vec.Y;
                     }
                 }
             }
         }
+
+        public Vector2 GetImpulseFire(EntityLiving entity, BlockPos pos)
+        {
+            float dx = entity.PosX - (pos.X + .5f);
+            float dz = entity.PosZ - (pos.Z + .5f);
+            float len = (float)Math.Sqrt(dx * dx + dz * dz);
+            if (len > .01f)
+            {
+                return new Vector2(dx / len * .2f, dz / len * .2f);
+            }
+            // Стоим точно в центре блока — назад от взгляда, как было
+            return Glm.Ray2d(entity.RotationYaw) * -.2f;
+        }
+
+        /// <summary>
+        /// Части тела, которых касается отрезок высоты (от ног сущности, в блоках)
+        /// hight = -1 удар по всему телу, 
+        /// hight = -2 удар по всему телу без урона по одежде
+        /// </summary>
+        public virtual int GetBodyParts(float low, float hight) => -1;
+
+        /// <summary>
+        /// Множитель урона по самой уязвимой из задетых частей
+        /// </summary>
+        protected virtual float _GetBodyMultiplier(int parts) => 1;
+
+        /// <summary>
+        /// Задать время сколько будет горет сущность в тактах
+        /// </summary>
+        private void _SetFire(int takt)
+        {
+            if (_fireTakt < takt)
+            {
+                // Сколько тактов до конца текущей секунды горения (0, если не горит)
+                int phase = _fireTakt % 20;
+                // Целые секунды от takt + сохранённая фаза
+                int f = takt - takt % 20 + phase;
+                // Но не меньше запрошенного
+                _fireTakt = f < takt ? f + 20 : f;
+            }
+        }
+
+        /// <summary>
+        /// Оневой счётчик, когда сущность горит.
+        /// Раз в секунду возвращает true если горит. При последнем горении тоже возвращает true
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        protected bool _UpdateFire()
+        {
+            if (_fireTakt > 0)
+            {
+                _fireTakt--;
+                return _fireTakt % 20 == 0;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Сущность ещё находится ли в огне, по счётчику тактов огня
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        protected bool _IsFire() => _fireTakt > 0;
+
+        #endregion
     }
 }

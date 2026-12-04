@@ -30,11 +30,20 @@ namespace Mvk2.Entity.Damage
         /// <summary>
         /// Счётчик огня, для частичек
         /// </summary>
-        private int _fire;
+        private int _fireParticles;
 
         public DamageLiving(EntityLiving entity)
         {
             _entity = entity;
+        }
+
+        /// <summary>
+        /// Респавн сущности, сбросить все уронные параметры, и запустить доп иммунитет
+        /// </summary>
+        public override void Respawn()
+        {
+            base.Respawn();
+            _entity.SetInFire(false);
         }
 
         /// <summary>
@@ -43,6 +52,15 @@ namespace Mvk2.Entity.Damage
         public override void Update()
         {
             _UpdateInvulnerable();
+
+            if (_UpdateFire())
+            {
+                _entity.SetInFire(_IsFire());
+                // Урон огня и звук
+                OnAttack((byte)EnumDamageSource.OnFire, BodyDamage.All, .5f);
+
+                //World.PlaySound(World.SampleSoundDamageFireHurt(), Position, 1, (rand.NextFloat() - rand.NextFloat()) * .2f + 1f);
+            }
 
             if (_entity.IsDying())
             {
@@ -75,9 +93,9 @@ namespace Mvk2.Entity.Damage
             }
             else
             {
-                if (_entity.InFire() && ++_fire > 5)
+                if (_entity.InFire() && ++_fireParticles > 5)
                 {
-                    _fire = 0;
+                    _fireParticles = 0;
                     // Вынести на клиент!!! Это сервер
                     _entity.GetWorldServer().SpawnParticle(EntitiesFXRegMvk.FlameSmokeId,
                         _entity.SizeLiving.GetCountVolume(),
@@ -87,21 +105,19 @@ namespace Mvk2.Entity.Damage
             }
         }
 
-        
-
         /// <summary>
         /// Сущность получает урон, только на сервере.
-        /// hitY = -1 удар по всему телу, 
-        /// hitY = -2 = удар повсему телу без урона по одежде
+        /// parts = 0 удар повсему телу без урона по одежде
+        /// parts = N удар по всему телу
         /// </summary>
         /// <returns>true - урон был нанесён</returns>
-        public override bool OnAttack(byte source, float hitY, float damage,
+        public override bool OnAttack(byte source, int parts, float damage,
             EntityLiving entityAttack = null)
         {
             if (_entity is EntityMob entityMob) entityMob.EntityAge = 0;
             if (_entity.GetHealth() <= 0) return false;
 
-            return base.OnAttack(source, hitY, damage, entityAttack);
+            return base.OnAttack(source, parts, damage, entityAttack);
         }
 
         /// <summary>
@@ -149,40 +165,35 @@ namespace Mvk2.Entity.Damage
         }
 
         /// <summary>
-        /// Получить урон от расположения по телу.
-        /// 1. Коэффицент в голову или другую чась тиела
-        /// 2. Защита от брони
-        /// 3. Защита от магии
+        /// Части тела, которых касается отрезок высоты (от ног сущности, в блоках)
+        /// BodyDamage
+        /// hight = -1 удар по всему телу, 
+        /// hight = -2 удар по всему телу без урона по одежде
         /// </summary>
-        /// <param name="hitY">Высота удара по сущности. Если -1 = удар по всему телу, если -2 = удар повсему телу без урона по одежде</param>
-        protected override float _GetDamageFromBody(byte source, float hitY, float damage)
+        public override int GetBodyParts(float low, float hight)
         {
-            // Определяем куда попали
-            EnumBodyDamage enumBody;
+            if (hight == -1) return BodyDamage.All;
+            if (hight == -2) return BodyDamage.Null;
+            float h = _entity.Size.GetHeight();
+            int parts = BodyDamage.Null;
+            if (low < .1f) parts |= BodyDamage.Feet;
+            if (low < h * .375f && hight >= .1f) parts |= BodyDamage.Legs;
+            if (low < h * .75f && hight >= h * .375f) parts |= BodyDamage.Body;
+            if (hight >= h * .75f) parts |= BodyDamage.Head;
+            return parts;
+        }
 
-            if (hitY == -1) enumBody = EnumBodyDamage.All;
-            else if (hitY == -2) enumBody = EnumBodyDamage.Null;
-            else
-            {
-                float height = _entity.Size.GetHeight();
-
-                if (hitY < .1f) enumBody = EnumBodyDamage.Feet; // Стопы
-                else if (hitY >= height * .75f)
-                {
-                    enumBody = EnumBodyDamage.Head; // Голова
-                    damage *= 1.25f; // в голову урон на 25% больше
-                }
-                else if (hitY < height * .375f)
-                {
-                    enumBody = EnumBodyDamage.Legs; // Ноги
-                    damage *= .85f; // в ноги на 15% меньше
-                }
-                else enumBody = EnumBodyDamage.Body; // Тело
-            }
-
-            Console.WriteLine("DamageFromBody " + enumBody);
-
-            return damage;
+        /// <summary>
+        /// Множитель урона по самой уязвимой из задетых частей
+        /// </summary>
+        protected override float _GetBodyMultiplier(int parts)
+        {
+            // По всему телу или без указания места — обычный урон
+            if (parts == BodyDamage.All || parts == BodyDamage.Null) return 1f;
+            if ((parts & BodyDamage.Head) != 0) return 1.25f;
+            if ((parts & BodyDamage.Body) != 0) return 1f;
+            if ((parts & BodyDamage.Legs) != 0) return .85f;
+            return 1f;
         }
     }
 }

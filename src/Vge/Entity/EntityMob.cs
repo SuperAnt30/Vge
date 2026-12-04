@@ -292,15 +292,7 @@ namespace Vge.Entity
                 }
 
                 // Доп проверки, список в каких блоках сущность.
-                // Проверяем огонь, лаву и прочее
-                if (PresenceBlocks.IsOnFire)
-                {
-                    Damage.CheckAttackInFire(_worldServer.Group, this);
-                }
-                else
-                {
-                    Damage.InvulnerableBeginReset();
-                }
+                Damage.AvailabilityBlocksAfterUpdate(_worldServer.Group, this);
             }
         }
     }

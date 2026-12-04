@@ -365,14 +365,7 @@ namespace Vge.Entity.Player
             // Проверяем огонь, лаву и прочее
             if (!CreativeMode)
             {
-                if (PresenceBlocks.IsOnFire)
-                {
-                    Damage.CheckAttackInFire(_worldServer.Group, this);
-                }
-                else
-                {
-                    Damage.InvulnerableBeginReset();
-                }
+                Damage.AvailabilityBlocksAfterUpdate(_worldServer.Group, this);
             }
         }
 
@@ -470,7 +463,7 @@ namespace Vge.Entity.Player
                         else if (!OnGround) damage *= 1.1f;
 
                         if (entity.Damage.OnAttack((byte)EnumDamageSource.Player, 
-                            packet.HitY, damage, this))
+                            packet.HitY, packet.HitY, damage, this))
                         {
                             // Если урон сработал добавляем импулс
                             entity.SetPhysicsImpulse(packet.X, packet.Y, packet.Z);
@@ -848,6 +841,7 @@ namespace Vge.Entity.Player
             }
             // 2. Фиксим все параметры
             SetHealth(_GetHelathMax());
+            Damage.Respawn();
             // тут сбросить все активные блоки, открытие инвентари
             //isActionBlock = false;
             //IsOpenInventory = false;

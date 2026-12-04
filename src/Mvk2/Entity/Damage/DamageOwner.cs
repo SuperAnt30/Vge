@@ -20,11 +20,11 @@ namespace Mvk2.Entity.Damage
 
         /// <summary>
         /// Сущность получает урон, только на сервере.
-        /// hitY = -1 удар по всему телу, 
-        /// hitY = -2 = удар повсему телу без урона по одежде
+        /// parts = 0 удар повсему телу без урона по одежде
+        /// parts = N удар по всему телу
         /// </summary>
         /// <returns>true - урон был нанесён</returns>
-        public override bool OnAttack(byte source, float hitY, float damage,
+        public override bool OnAttack(byte source, int parts, float damage,
             EntityLiving entityAttack = null) => false;
 
         /// <summary>

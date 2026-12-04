@@ -1,33 +1,33 @@
 ﻿namespace Mvk2.Entity.Damage
 {
     /// <summary>
-    /// Перечень расположения урона по телу
+    /// Константы расположения урона по телу
     /// </summary>
-    public enum EnumBodyDamage
+    public static class BodyDamage
     {
         /// <summary>
         /// Удар по всему телу, но без урона по одежде
         /// </summary>
-        Null = 0,
-        /// <summary>
-        /// Голова
-        /// </summary>
-        Head = 1,
-        /// <summary>
-        /// Тело
-        /// </summary>
-        Body = 2,
-        /// <summary>
-        /// Ноги
-        /// </summary>
-        Legs = 3,
+        public const int Null = 0;
         /// <summary>
         /// Стопы
         /// </summary>
-        Feet = 4,
+        public const int Feet = 1;
+        /// <summary>
+        /// Ноги
+        /// </summary>
+        public const int Legs = 2;
+        /// <summary>
+        /// Тело
+        /// </summary>
+        public const int Body = 4;
+        /// <summary>
+        /// Голова
+        /// </summary>
+        public const int Head = 8;
         /// <summary>
         /// Все
         /// </summary>
-        All = 5
+        public const int All = Feet | Legs | Body | Head;
     }
 }

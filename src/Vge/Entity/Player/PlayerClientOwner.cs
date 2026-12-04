@@ -1221,10 +1221,22 @@ namespace Vge.Entity.Player
             if (!CreativeMode && PresenceBlocks.IsOnFire
                 && !Damage.IsImmuneToFire() && Damage.CheckAttackInFire())
             {
-                // В огне, делаем отскок
-                Vector2 vec = Glm.Ray2d(RotationYaw);
-                Physics.MotionX -= vec.X * .2f;
-                Physics.MotionZ -= vec.Y * .2f;
+                // В огне, ищем блок огня, для отскока
+                int count = world.Group.ListBlock.Count;
+                BlockLocation location;
+                for (int i = 0; i < count; i++)
+                {
+                    location = world.Group.ListBlock[i];
+                    if (location.State.GetBlock().Material.FireHazard)
+                    {
+                        // Атака
+                        // В огне,
+                        Vector2 vec = Damage.GetImpulseFire(this, location.Pos);
+                        Physics.ImpulseX += vec.X;
+                        Physics.ImpulseZ += vec.Y;
+                        break;
+                    }
+                }
             }
         }
 

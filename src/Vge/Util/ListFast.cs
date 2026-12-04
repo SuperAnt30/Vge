@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 
 namespace Vge.Util
@@ -67,11 +68,17 @@ namespace Vge.Util
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Contains(T item)
         {
+            EqualityComparer<T> comparer = EqualityComparer<T>.Default;
             for (int i = 0; i < Count; i++)
             {
-                if (_buffer[i].Equals(item)) return true;
+                if (comparer.Equals(_buffer[i], item)) return true;
             }
             return false;
+            //for (int i = 0; i < Count; i++)
+            //{
+            //    if (_buffer[i].Equals(item)) return true;
+            //}
+            //return false;
         }
 
         /// <summary>

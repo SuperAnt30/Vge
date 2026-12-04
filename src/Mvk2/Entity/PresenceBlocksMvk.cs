@@ -28,7 +28,7 @@ namespace Mvk2.Entity
         /// <summary>
         /// Находится ли в воде
         /// </summary>
-       // public bool IsInWater { get; private set; }
+      //  public bool IsInWater { get; private set; }
 
         /// <summary>
         /// Можно ли всплыть
@@ -167,6 +167,7 @@ namespace Mvk2.Entity
 
         private void _EmptyBlocks()
         {
+            //IsInWater = false;
             IsOnFire = false;
             IsJumpLiquid = false;
             IsSurface = false;
@@ -211,7 +212,8 @@ namespace Mvk2.Entity
         private void _CheckBlock(BlockPos blockPos, BlockState blockState)
         {
             BlockBase block = blockState.GetBlock();
-            if (block.Material.Liquid)
+            MaterialBase material = block.Material;
+            if (material.Liquid)
             {
                 if (blockState.Met != 0)
                 {
@@ -227,7 +229,7 @@ namespace Mvk2.Entity
 
                 
             }
-            else if (block.Material.Climb)
+            else if (material.Climb)
             {
                 IsClimb = true;
                 IsInAutoJump = true;
@@ -240,7 +242,7 @@ namespace Mvk2.Entity
                 IsSlow = true;
             }
 
-            if (block.Material.FireHazard)
+            if (material.FireHazard)
             {
                 IsOnFire = true;
             }
@@ -252,7 +254,7 @@ namespace Mvk2.Entity
                 + (IsSlow ? " Slow" : "")
                 + (IsImpulse ? " Impulse" : "")
                 + (IsClimb ? " Climb" : "")
-                + (IsOnFire ? " OnFire" : "")
+              //  + (IsOnFire ? " OnFire" : "")
                 + (IsInAutoJump ? " AutoJump" : "");
         }
     }
