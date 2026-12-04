@@ -127,5 +127,11 @@ namespace WinGL.Util
             float pitchxz = Cos(pitch);
             return new Vector3(Sin(yaw) * pitchxz, Sin(pitch), -Cos(yaw) * pitchxz);
         }
+
+        /// <summary>
+        /// Получить вектор направления по поворотам
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Vector2 Ray2d(float yaw) => new Vector2(Sin(yaw), -Cos(yaw));
     }
 }

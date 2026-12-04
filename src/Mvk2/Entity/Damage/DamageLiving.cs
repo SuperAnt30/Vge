@@ -42,6 +42,8 @@ namespace Mvk2.Entity.Damage
         /// </summary>
         public override void Update()
         {
+            _UpdateInvulnerable();
+
             if (_entity.IsDying())
             {
                 if (_entity is EntityMob)
@@ -110,7 +112,7 @@ namespace Mvk2.Entity.Damage
             float health = _entity.GetHealth() - damage;
             _entity.SetHealth(health);
 
-            Console.WriteLine("GetHealth" + _entity.GetHealth());
+            //Console.WriteLine("GetHealth" + _entity.GetHealth());
             // Анимация урона
             _entity.GetWorldServer().SpawnParticle(EntitiesFXReg.PartColorId,
                 _entity.SizeLiving.GetCountVolume() * 10, 
@@ -152,7 +154,7 @@ namespace Mvk2.Entity.Damage
         /// 2. Защита от брони
         /// 3. Защита от магии
         /// </summary>
-        /// <param name="hitY">если -1 = удар по всему телу, если -2 = удар повсему телу без урона по одежде</param>
+        /// <param name="hitY">Высота удара по сущности. Если -1 = удар по всему телу, если -2 = удар повсему телу без урона по одежде</param>
         protected override float _GetDamageFromBody(byte source, float hitY, float damage)
         {
             // Определяем куда попали
@@ -178,7 +180,7 @@ namespace Mvk2.Entity.Damage
                 else enumBody = EnumBodyDamage.Body; // Тело
             }
 
-            Console.Write(" " + enumBody);
+            Console.WriteLine("DamageFromBody " + enumBody);
 
             return damage;
         }

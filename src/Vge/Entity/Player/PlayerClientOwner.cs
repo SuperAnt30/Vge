@@ -666,6 +666,9 @@ namespace Vge.Entity.Player
             Eye.Update();
             Fov.Update();
 
+            // Обновление урона
+            Damage?.Update();
+
             // Обновить активное действие рук
             _handManager.Update();
 
@@ -1208,6 +1211,23 @@ namespace Vge.Entity.Player
             }
         }
 
+        /// <summary>
+        /// Обновить наличие блоков в каких находится сущность
+        /// Вода, огонь, лава, и прочее
+        /// </summary>
+        public override void UpdatePresenceBlocks(WorldBase world)
+        {
+            PresenceBlocks.Update(world);
+            if (!CreativeMode && PresenceBlocks.IsOnFire
+                && !Damage.IsImmuneToFire() && Damage.CheckAttackInFire())
+            {
+                // В огне, делаем отскок
+                Vector2 vec = Glm.Ray2d(RotationYaw);
+                Physics.MotionX -= vec.X * .2f;
+                Physics.MotionZ -= vec.Y * .2f;
+            }
+        }
+
         public override string ToString()
         {
             if (Physics == null) return "null";
@@ -1217,7 +1237,6 @@ namespace Vge.Entity.Player
                 new Vector3(Physics.MotionX, Physics.MotionY, Physics.MotionZ),
                 Physics.ToDebugString()
                 );
-
             
             string render = Render.ToString();
 

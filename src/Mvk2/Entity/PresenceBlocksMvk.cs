@@ -6,7 +6,6 @@ using Vge.Util;
 using Vge.World;
 using Vge.World.Block;
 using Vge.World.Block.List;
-using Vge.World.Chunk;
 using WinGL.Util;
 
 namespace Mvk2.Entity
@@ -243,17 +242,6 @@ namespace Mvk2.Entity
 
             if (block.Material.FireHazard)
             {
-                // TODO::2026-12-03 надо Сделать PresenceBlocksItemMvk
-                if (Entity is EntityLiving entityLiving)
-                {
-                    Vector3 vec = Glm.Ray(entityLiving.RotationYaw, entityLiving.RotationPitch);
-                    vec.Y = 0;
-                    vec *= -.4f;
-                    ImpulseX = vec.X;
-                    ImpulseY = vec.Y;
-                    ImpulseZ = vec.Z;
-                    IsImpulse = true;
-                }
                 IsOnFire = true;
             }
         }

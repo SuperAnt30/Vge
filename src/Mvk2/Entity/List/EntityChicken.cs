@@ -47,14 +47,12 @@ namespace Mvk2.Entity.List
         /// <summary>
         /// Инициализация навигации
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override PathNavigate _InitNavigate(WorldServer world) 
             => new PathNavigateGround(this, world);
 
         /// <summary>
         /// Инициализация на сервере, после всех инициализаций
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void _InitServer()
         {
             base._InitServer();

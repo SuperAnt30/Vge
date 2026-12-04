@@ -147,7 +147,7 @@ namespace Vge.Entity
         /// </summary>
         public IPresenceBlocks PresenceBlocks { get; protected set; }
         /// <summary>
-        /// Объект урона
+        /// Объект урона только для сервера и OwnerPlay
         /// </summary>
         public DamageBase Damage { get; protected set; }
 

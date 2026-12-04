@@ -4,6 +4,7 @@ using Mvk2.Item;
 using Mvk2.Packets;
 using Mvk2.World;
 using System.Runtime.CompilerServices;
+using Vge.Entity;
 using Vge.Entity.Inventory;
 using Vge.Entity.Player;
 using Vge.Games;
@@ -67,6 +68,16 @@ namespace Mvk2.Entity.List
             InvPlayer.CheckingClothes(false); // иметируем клиента, чтоб не дропнуть предметы с рюкзака
         }
 
+        /// <summary>
+        /// Сгенерировать строку смерти, на основании причины смерти
+        /// </summary>
+        protected override string _GetMessageDeath(byte source, EntityLiving entityAttacks)
+        {
+            EnumDamageSource damageSource = (EnumDamageSource)source;
+            return "Death " + damageSource.ToString() + (entityAttacks != null
+                ? " " + entityAttacks.GetName() : "");
+        }
+
         #region NBT
 
         protected override void _WriteToNBT(TagCompound nbt)
@@ -86,7 +97,6 @@ namespace Mvk2.Entity.List
         /// <summary>
         /// Инициализация инвенторя
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void _CreateInventory()
         {
             Inventory = InvPlayer = new InventoryPlayerMvk(this);

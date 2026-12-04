@@ -1,4 +1,5 @@
-﻿using Mvk2.Entity.Inventory;
+﻿using Mvk2.Entity.Damage;
+using Mvk2.Entity.Inventory;
 using Mvk2.Entity.Player;
 using Mvk2.Entity.Render;
 using System;
@@ -26,6 +27,7 @@ namespace Mvk2.Entity.List
         public PlayerClientOwnerMvk(GameBase game) : base(game)
         {
             _handManager = new HandManagerMvk(game, this);
+            Damage = new DamageOwner(this);
         }
 
         /// <summary>

@@ -351,6 +351,7 @@ namespace Vge.Entity.Player
             bool inLiquid = PresenceBlocks.IsInLiquid;
             bool climb = PresenceBlocks.IsClimb;
             PresenceBlocks.Update(world);
+
             if (inLiquid != PresenceBlocks.IsInLiquid)
             {
                 SetInLiquid(PresenceBlocks.IsInLiquid);
@@ -359,15 +360,20 @@ namespace Vge.Entity.Player
             {
                 SetClimb(PresenceBlocks.IsClimb);
             }
-            if (PresenceBlocks.IsOnFire)
+
+            // Доп проверки, список в каких блоках сущность.
+            // Проверяем огонь, лаву и прочее
+            if (!CreativeMode)
             {
-                // В огне,
-
-                Damage.OnAttack((byte)EnumDamageSource.InFire, -1, 1);
-
-
+                if (PresenceBlocks.IsOnFire)
+                {
+                    Damage.CheckAttackInFire(_worldServer.Group, this);
+                }
+                else
+                {
+                    Damage.InvulnerableBeginReset();
+                }
             }
-            //SetInFire(true);
         }
 
         #endregion
