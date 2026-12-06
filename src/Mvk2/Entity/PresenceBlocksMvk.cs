@@ -15,10 +15,7 @@ namespace Mvk2.Entity
     /// </summary>
     public class PresenceBlocksMvk : IPresenceBlocks
     {
-        public readonly EntityBase Entity;
-
-        public PresenceBlocksMvk(EntityBase entity)
-            => Entity = entity;
+        private readonly EntityBase _entity;
 
         /// <summary>
         /// Находится ли в огне или лаве
@@ -42,6 +39,10 @@ namespace Mvk2.Entity
         /// Находится ли в любой из жидкостей
         /// </summary>
         public bool IsInLiquid { get; private set; }
+        /// <summary>
+        /// Нет воздуха, задыхаемся
+        /// </summary>
+        public bool IsNoAir { get; private set; }
         /// <summary>
         /// Можно ли совершить авто прыжок
         /// </summary>
@@ -128,6 +129,8 @@ namespace Mvk2.Entity
 
         private WorldBase _world;
 
+        public PresenceBlocksMvk(EntityBase entity) => _entity = entity;
+
         /// <summary>
         /// Обновление перерасчёта в такте
         /// </summary>
@@ -136,33 +139,66 @@ namespace Mvk2.Entity
             _EmptyBlocks();
             _world = world;
 
-            if (Entity.Size is ISizeEntityBox sizeBox)
+            if (_entity.Size is ISizeEntityBox sizeBox 
+                && _entity is EntityLiving entityLiving)
             {
                 // Коробка
                 AxisAlignedBB aabb = sizeBox.GetBoundingBox().Expand(-.2f, -.4f, -.2f);
-
+                int x = Mth.Floor(_entity.PosX);
+                int z = Mth.Floor(_entity.PosZ);
+                int jumpLiquidY = Mth.Floor(_entity.Size.GetHeight() * PhysicsGround.FactorJumpLiquid + _entity.PosY);
+                int jumpLiquid2Y = Mth.Floor(_entity.Size.GetHeight() * PhysicsGround.FactorJumpLiquid * .5f + _entity.PosY);
+                int eyeY = Mth.Floor(entityLiving.GetEyeHeight() + _entity.PosY);
                 world.Group.StaticBoundingBoxes(aabb);
                 int count = world.Group.ListBlock.Count;
                 BlockLocation location;
-                
+
+                bool eyeFound = false;
+                bool jumpLiquidFound = false;
+
                 for (int i = 0; i < count; i++)
                 {
                     location = world.Group.ListBlock[i];
                     _CheckBlock(location.Pos, location.State);
+
+                    if (!eyeFound && location.Pos.Y == eyeY && location.Pos.X == x && location.Pos.Z == z)
+                    {
+                        IsNoAir = location.State.GetBlock().Material.Liquid;
+                        eyeFound = true;
+                    }
+                    if (!jumpLiquidFound && location.Pos.Y == jumpLiquidY && location.Pos.X == x && location.Pos.Z == z)
+                    {
+                        jumpLiquidFound = true;
+                        IsSurface = location.State.GetBlock().Material.Liquid;
+
+                        if (IsSurface)
+                        {
+                            IsJumpLiquid = false;
+                        }
+                        else
+                        {
+                            for (int j = 0; j < count; j++)
+                            {
+                                BlockLocation location2 = world.Group.ListBlock[j];
+                                if (location2.Pos.Y == jumpLiquid2Y && location2.Pos.X == x && location2.Pos.Z == z)
+                                {
+                                    IsJumpLiquid = !location2.State.GetBlock().Material.Liquid;
+                                }
+                            }
+                        }
+                    }
                 }
-                
-                _CheckSurface();
             }
             else
             {
                 // Точка, проверяем по позиции
-                BlockPos blockPos = new BlockPos(Entity.PosX, Entity.PosY, Entity.PosZ);
+                BlockPos blockPos = new BlockPos(_entity.PosX, _entity.PosY, _entity.PosZ);
                 _CheckBlock(blockPos, world.GetBlockState(blockPos));
-                IsJumpLiquid = IsSurface = IsInLiquid;
+                IsNoAir = IsJumpLiquid = IsSurface = IsInLiquid;
             }
             
             Slipperiness = world.GetBlockState(new BlockPos(
-                    Entity.PosX, Entity.PosY - .5f, Entity.PosZ)).GetBlock().Slipperiness;
+                    _entity.PosX, _entity.PosY - .5f, _entity.PosZ)).GetBlock().Slipperiness;
         }
 
         private void _EmptyBlocks()
@@ -172,6 +208,7 @@ namespace Mvk2.Entity
             IsJumpLiquid = false;
             IsSurface = false;
             IsInLiquid = false;
+            IsNoAir = false;
             IsImpulse = false;
             IsSlow = false;
             IsClimb = false;
@@ -181,29 +218,6 @@ namespace Mvk2.Entity
                 if (_numberAutoJump == 0)
                 {
                     IsInAutoJump = false;
-                }
-            }
-        }
-
-        /// <summary>
-        /// Определения Статусов возможности всплыть и прыжка в жидкости
-        /// </summary>
-        private void _CheckSurface()
-        {
-            if (IsInLiquid)
-            {
-                BlockPos blockPos = new BlockPos(Entity.PosX,
-                        Entity.PosY + Entity.Size.GetHeight() * PhysicsGround.FactorJumpLiquid, Entity.PosZ);
-                IsSurface = _world.GetBlockState(blockPos).GetBlock().Material.Liquid;
-                if (IsSurface)
-                {
-                    IsJumpLiquid = false;
-                }
-                else
-                {
-                    blockPos = new BlockPos(Entity.PosX,
-                            Entity.PosY + Entity.Size.GetHeight() * PhysicsGround.FactorJumpLiquid * .5f, Entity.PosZ);
-                    IsJumpLiquid = !_world.GetBlockState(blockPos).GetBlock().Material.Liquid;
                 }
             }
         }
@@ -254,7 +268,9 @@ namespace Mvk2.Entity
                 + (IsSlow ? " Slow" : "")
                 + (IsImpulse ? " Impulse" : "")
                 + (IsClimb ? " Climb" : "")
-              //  + (IsOnFire ? " OnFire" : "")
+                //+ (IsSurface ? " Surface" : "")
+                //+ (IsJumpLiquid ? " JumpLiquid" : "")
+                //  + (IsOnFire ? " OnFire" : "")
                 + (IsInAutoJump ? " AutoJump" : "");
         }
     }

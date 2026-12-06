@@ -26,9 +26,13 @@ namespace Vge.Entity
         /// </summary>
         bool IsJumpLiquid { get; }
         /// <summary>
-        /// Находится ли в любой из жидкостей
+        /// Находится ли глаза в любой из жидкостей
         /// </summary>
         bool IsInLiquid { get; }
+        /// <summary>
+        /// Нет воздуха, задыхаемся
+        /// </summary>
+        bool IsNoAir { get; }
         /// <summary>
         /// Можно ли совершить авто прыжок
         /// </summary>

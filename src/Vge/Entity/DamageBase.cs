@@ -144,6 +144,8 @@ namespace Vge.Entity
         /// </summary>
         public virtual void AvailabilityBlocksAfterUpdate(GroupBlocks group, EntityLiving entity)
         {
+            if (entity.IsDying()) return;
+
             // Проверяем огонь, лаву и прочее
             if (entity.PresenceBlocks.IsOnFire)
             {
@@ -321,7 +323,7 @@ namespace Vge.Entity
         /// </summary>
         protected void _DrownServer(EntityLiving entity)
         {
-            if (entity.PresenceBlocks.IsInLiquid) //TODO::2026-12-06 Air изменить
+            if (entity.PresenceBlocks.IsNoAir) 
             {
                 // В Воде
                 if (!IsImmuneToLackOfAir())
