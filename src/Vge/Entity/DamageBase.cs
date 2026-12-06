@@ -12,6 +12,11 @@ namespace Vge.Entity
     public abstract class DamageBase
     {
         /// <summary>
+        /// Стартовое положение кислорода
+        /// </summary>
+        public static short AirDefault = 300;
+
+        /// <summary>
         /// Интервал в тактох для Огня
         /// </summary>
         private const int _invulnerableFire = 5;
@@ -87,14 +92,14 @@ namespace Vge.Entity
             EntityLiving entityAttack = null)
         {
             //Console.WriteLine("OnAttack " + damage + " p:" + parts);
-            if (IsImmuneToAll() && source != (byte)EnumDamageSource.OutOfWorld) return false;
-            if (IsImmuneToFall() && source == (byte)EnumDamageSource.Fall) return false;
-            if (IsImmuneToLackOfAir() && source == (byte)EnumDamageSource.Drown) return false;
+            if (IsImmuneToAll() && source != DamageSource.OutOfWorld) return false;
+            if (IsImmuneToFall() && source == DamageSource.Fall) return false;
+            if (IsImmuneToLackOfAir() && source == DamageSource.Drown) return false;
 
-            bool isLavaOrFire = source == (byte)EnumDamageSource.InFire
-                || source == (byte)EnumDamageSource.Lava;
+            bool isLavaOrFire = source == DamageSource.InFire
+                || source == DamageSource.Lava;
 
-            if (IsImmuneToFire() && (isLavaOrFire || source == (byte)EnumDamageSource.OnFire)) return false;
+            if (IsImmuneToFire() && (isLavaOrFire || source == DamageSource.OnFire)) return false;
 
             damage *= _GetBodyMultiplier(parts);
 
@@ -133,6 +138,34 @@ namespace Vge.Entity
         /// </summary>
         protected virtual float _ApplyArmor(byte source, int parts, float damage) => damage;
 
+        /// <summary>
+        /// После обнавления наличие блоков в каких находится сущность
+        /// Вода, огонь, лава, и прочее
+        /// </summary>
+        public virtual void AvailabilityBlocksAfterUpdate(GroupBlocks group, EntityLiving entity)
+        {
+            // Проверяем огонь, лаву и прочее
+            if (entity.PresenceBlocks.IsOnFire)
+            {
+                _CheckAttackInFire(group, entity);
+            }
+            else
+            {
+                // Активировать стартувую неуязвимость
+                _invulnerableBegin = _invulnerableBeginDefault;
+
+                if (entity.PresenceBlocks.IsInLiquid && entity.InFire())
+                {
+                    // Нахожусь в воде, это не лава надо тушить
+                    entity.SetInFire(false);
+                    _fireTakt = 0;
+                    _ExtinguishFX(entity);
+                }
+            }
+
+            _DrownServer(entity);
+        }
+
         #region Fire
 
         /// <summary>
@@ -156,29 +189,9 @@ namespace Vge.Entity
         }
 
         /// <summary>
-        /// Активировать стартувую неуязвимость
+        /// Погасить, звук, эффекты
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        protected void _InvulnerableBeginReset() 
-            => _invulnerableBegin = _invulnerableBeginDefault;
-
-
-        /// <summary>
-        /// После обнавления наличие блоков в каких находится сущность
-        /// Вода, огонь, лава, и прочее
-        /// </summary>
-        public virtual void AvailabilityBlocksAfterUpdate(GroupBlocks group, EntityLiving entity)
-        {
-            // Проверяем огонь, лаву и прочее
-            if (entity.PresenceBlocks.IsOnFire)
-            {
-                _CheckAttackInFire(group, entity);
-            }
-            else
-            {
-                _InvulnerableBeginReset();
-            }
-        }
+        protected virtual void _ExtinguishFX(EntityLiving entity) { }
 
         /// <summary>
         /// Проверка атаки и импулса в огне только на сервере
@@ -219,7 +232,7 @@ namespace Vge.Entity
                 if (found)
                 {
                     Console.WriteLine("Fire " + parts);
-                    if (OnAttack((byte)EnumDamageSource.InFire, parts, .5f))
+                    if (OnAttack(DamageSource.InFire, parts, .5f))
                     {
                         // Поджигаем сущность
                         _SetFire(160); // огонь
@@ -298,6 +311,53 @@ namespace Vge.Entity
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected bool _IsFire() => _fireTakt > 0;
+
+        #endregion
+
+        #region Air
+
+        /// <summary>
+        /// Определяем тонем ли мы
+        /// </summary>
+        protected void _DrownServer(EntityLiving entity)
+        {
+            if (entity.PresenceBlocks.IsInLiquid) //TODO::2026-12-06 Air изменить
+            {
+                // В Воде
+                if (!IsImmuneToLackOfAir())
+                {
+                    entity.SetAir(_DecreaseAirSupply(entity));
+                    if (entity.GetAir() == -20)
+                    {
+                        entity.SetAir(0);
+                        OnAttack(DamageSource.Drown, 0, 1f);
+                        // эффект раз в секунду, и урон
+                        _ImDrowningFX();
+                    }
+                }
+            }
+            else
+            {
+                int air = entity.GetAir();
+                if (air < AirDefault)
+                {
+                    // Воссстановление кислорода в 2 раза быстрее
+                    air += 2;
+                    if (air > AirDefault) air = AirDefault;
+                    entity.SetAir(air);
+                }
+            }   
+        }
+
+        /// <summary>
+        /// Уменьшает подачу воздуха сущности под водой
+        /// </summary>
+        protected virtual int _DecreaseAirSupply(EntityLiving entity) => entity.GetAir() - 1;
+
+        /// <summary>
+        /// Я тону эффекты, раз в секунду
+        /// </summary>
+        protected virtual void _ImDrowningFX() { }
 
         #endregion
     }

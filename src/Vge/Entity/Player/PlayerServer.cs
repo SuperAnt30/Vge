@@ -462,7 +462,7 @@ namespace Vge.Entity.Player
                         if (PresenceBlocks.IsInLiquid) damage *= .75f;
                         else if (!OnGround) damage *= 1.1f;
 
-                        if (entity.Damage.OnAttack((byte)EnumDamageSource.Player, 
+                        if (entity.Damage.OnAttack(DamageSource.Player, 
                             packet.HitY, packet.HitY, damage, this))
                         {
                             // Если урон сработал добавляем импулс
@@ -841,6 +841,7 @@ namespace Vge.Entity.Player
             }
             // 2. Фиксим все параметры
             SetHealth(_GetHelathMax());
+            SetAir(DamageBase.AirDefault);
             Damage.Respawn();
             // тут сбросить все активные блоки, открытие инвентари
             //isActionBlock = false;

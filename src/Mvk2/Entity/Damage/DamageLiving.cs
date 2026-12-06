@@ -57,7 +57,7 @@ namespace Mvk2.Entity.Damage
             {
                 _entity.SetInFire(_IsFire());
                 // Урон огня и звук
-                OnAttack((byte)EnumDamageSource.OnFire, BodyDamage.All, .5f);
+                OnAttack(DamageSource.OnFire, BodyDamage.All, .5f);
 
                 //World.PlaySound(World.SampleSoundDamageFireHurt(), Position, 1, (rand.NextFloat() - rand.NextFloat()) * .2f + 1f);
             }
@@ -194,6 +194,19 @@ namespace Mvk2.Entity.Damage
             if ((parts & BodyDamage.Body) != 0) return 1f;
             if ((parts & BodyDamage.Legs) != 0) return .85f;
             return 1f;
+        }
+
+        /// <summary>
+        /// Я тону эффекты, раз в секунду
+        /// </summary>
+        protected override void _ImDrowningFX()
+        {
+            float health = _entity.GetHealth();
+            _entity.GetWorldServer().SpawnParticle(EntitiesFXReg.PartColorId, 20,
+                _entity.GetPositionCenterVec() + new Vector3(0, _entity.Size.GetHeight() / 2f, 0), 
+                _entity.SizeLiving.GetSize() * 2, 10, 0x222288);
+            
+            //World.PlaySound(World.SampleSoundDamageDrown(), Position, 1, (rand.NextFloat() - rand.NextFloat()) * .2f + 1f);
         }
     }
 }

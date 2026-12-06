@@ -269,8 +269,13 @@ namespace Vge.Entity
         /// <summary>
         /// Инициализация доп данных
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        protected virtual void _InitMetaData() => MetaData = new DataWatcher(0);
+        protected virtual void _InitMetaData() 
+            => MetaData = new DataWatcher(_MetaDataCount());
+
+        /// <summary>
+        /// Количество данных для синхронизации клиент-сервер
+        /// </summary>
+        protected virtual int _MetaDataCount() => 0;
 
         /// <summary>
         /// Инициализация на сервере кроме игроков, после всех инициализаций

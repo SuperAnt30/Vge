@@ -73,8 +73,7 @@ namespace Mvk2.Entity.List
         /// </summary>
         protected override string _GetMessageDeath(byte source, EntityLiving entityAttacks)
         {
-            EnumDamageSource damageSource = (EnumDamageSource)source;
-            return "Death " + damageSource.ToString() + (entityAttacks != null
+            return "Death " + DamageSource.Names[source] + (entityAttacks != null
                 ? " " + entityAttacks.GetName() : "");
         }
 

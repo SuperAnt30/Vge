@@ -1263,7 +1263,7 @@ namespace Vge.Entity.Player
                 + (OnGround ? " OnGround" : "")
                 + " batch:" + _batchChunksQuantity + "|" + _batchChunksTime + "mc "
                 + Movement + PresenceBlocks + "\r\n"
-                + "IsSpectator: " + IsSpectator() + " Health:" + GetHealth() + (IsDying() ? " Dying" : "") + "\r\n"
+                + "IsSpectator: " + IsSpectator() + " Health:" + GetHealth() + " Air:" + GetAir() + (IsDying() ? " Dying" : "") + "\r\n"
                 + "Render: " + render + "\r\n"
                 + motion  
                 + chunkStorage;

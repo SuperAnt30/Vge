@@ -309,11 +309,16 @@ namespace Vge.Entity
         /// </summary>
         protected override void _InitMetaData()
         {
-            MetaData = new DataWatcher(2);
+            base._InitMetaData();
             // флаги 0-горит; 1-крадется; 2-едет на чем-то; 3-бегает; 4-ест; 5-невидимый
             MetaData.Set(0, (byte)0);
             MetaData.Set(1, _GetHelathMax()); // здоровье
         }
+
+        /// <summary>
+        /// Количество данных для синхронизации клиент-сервер
+        /// </summary>
+        protected override int _MetaDataCount() => 2;
 
         /// <summary>
         /// Обновить данные со списка в дополнительных данных
@@ -417,6 +422,16 @@ namespace Vge.Entity
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetSleep(bool sleep) => SetFlag(5, sleep);
+
+        /// <summary>
+        /// Задать параметр кислорода
+        /// </summary>
+        public virtual void SetAir(int air) { }
+
+        /// <summary>
+        /// Получить параметр кислорода
+        /// </summary>
+        public virtual int GetAir() => 0;
 
         /// <summary>
         /// Положение стоя

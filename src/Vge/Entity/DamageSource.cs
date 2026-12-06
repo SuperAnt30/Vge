@@ -3,36 +3,46 @@
     /// <summary>
     /// Перечень базовых источников урона
     /// </summary>
-    public enum EnumDamageSource
+    public static class DamageSource
     {
         /// <summary>
         /// Вне мира
         /// </summary>
-        OutOfWorld = 0,
+        public const byte OutOfWorld = 0;
         /// <summary>
         /// Падение
         /// </summary>
-        Fall = 1,
+        public const byte Fall = 1;
         /// <summary>
         /// В огне, когда зашёл в него
         /// </summary>
-        InFire = 2,
+        public const byte InFire = 2;
         /// <summary>
         /// От огня, когда долго горел из-за огня
         /// </summary>
-        OnFire = 3,
+        public const byte OnFire = 3;
         /// <summary>
         /// Лава
         /// </summary>
-        Lava = 4,
+        public const byte Lava = 4;
         /// <summary>
         /// Тонем
         /// </summary>
-        Drown = 5,
+        public const byte Drown = 5;
         /// <summary>
         /// Игрок
         /// </summary>
-        Player = 6,
+        public const byte Player = 6;
+
+        public readonly static string[] Names = new string[] {
+            "OutOfWorld",
+            "Fall",
+            "InFire",
+            "OnFire",
+            "Lava",
+            "Drown",
+            "Player"
+        };
 
 
         ///// <summary>

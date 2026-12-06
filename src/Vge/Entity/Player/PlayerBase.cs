@@ -53,6 +53,20 @@ namespace Vge.Entity.Player
         #region MetaData
 
         /// <summary>
+        /// Инициализация
+        /// </summary>
+        protected override void _InitMetaData()
+        {
+            base._InitMetaData(); // 2 шт
+            MetaData.Set(2, DamageBase.AirDefault); // кислород
+        }
+
+        /// <summary>
+        /// Количество данных для синхронизации клиент-сервер
+        /// </summary>
+        protected override int _MetaDataCount() => 3;
+
+        /// <summary>
         /// Наблюдение
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -62,6 +76,16 @@ namespace Vge.Entity.Player
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetSpectator(bool invisible) => SetFlag(6, invisible);
+
+        /// <summary>
+        /// Задать параметр кислорода
+        /// </summary>
+        public override void SetAir(int air) => MetaData.UpdateObject(2, (short)air);
+
+        /// <summary>
+        /// Получить параметр кислорода
+        /// </summary>
+        public override int GetAir() => MetaData.GetShort(2);
 
         #endregion
 
