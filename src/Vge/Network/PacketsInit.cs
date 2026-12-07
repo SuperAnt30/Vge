@@ -67,6 +67,7 @@ namespace Vge.Network
                 case 0x08: return new PacketC08PlayerBlockPlacement();
                 case 0x09: return new PacketC09HeldItemChange();
                 case 0x0A: return new PacketC0APlayerAnimation();
+                case 0x0C: return new PacketC0CPlayerFall();
                 case 0x0E: return new PacketC0EClickWindow();
                 case 0x14: return new PacketC14Message();
                 case 0x15: return new PacketC15PlayerSetting();

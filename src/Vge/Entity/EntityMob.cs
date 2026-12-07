@@ -115,14 +115,12 @@ namespace Vge.Entity
         /// <summary>
         /// Возвращает true, если другие Сущности не должны проходить через эту Сущность
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override bool CanBeCollidedWith() => true;
 
         /// <summary>
         /// Определяет, может ли объект исчезнуть, использовать его на бездействующих удаленных объектах.
         /// К примеру монстр с предметом уже не исчезнет
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected virtual bool _CanDespawn() => true;
 
         /// <summary>
@@ -173,10 +171,12 @@ namespace Vge.Entity
 
             if (!Physics.IsPhysicSleep())
             {
-                // Обновить наличие блоков в каких находится игрок
-                UpdatePresenceBlocks(_worldServer);
                 // Расчитать перемещение в объекте физика
                 Physics.LivingUpdate();
+                // Обновить наличие блоков в каких находится игрок
+                UpdatePresenceBlocks(_worldServer);
+                // Если зафиксированно падение то применяем
+                Physics.Fall();
 
                 //if (Physics.CaughtInBlock > 2 || Physics.CaughtInEntity > 30)
                 //{

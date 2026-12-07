@@ -683,11 +683,12 @@ namespace Vge.Entity.Player
             
             if (!Physics.IsPhysicSleep())
             {
-                // Обновить наличие блоков в каких находится игрок
-                UpdatePresenceBlocks(world);
-
                 // Расчитать перемещение в объекте физика
                 Physics.LivingUpdate();
+                // Обновить наличие блоков в каких находится игрок
+                UpdatePresenceBlocks(world);
+                // Если зафиксированно падение то применяем
+                Physics.Fall();
 
                 if (Physics.IsPoseChange)
                 {
@@ -973,29 +974,27 @@ namespace Vge.Entity.Player
         /// <summary>
         /// Задать импульс сущности с ID
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void _SetEntityPhysicsImpulse(int id, float x, float y, float z)
             => _game.TrancivePacket(new PacketC03UseEntity(id, x, y, z));
 
         /// <summary>
         /// Пробудить сущность с ID
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void _AwakenPhysicSleep(int id)
             => _game.TrancivePacket(new PacketC03UseEntity(id, PacketC03UseEntity.EnumAction.Awaken));
 
         /// <summary>
         /// Имеются ли ограничения по скорости, в воде и на блоках
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override bool IsSpeed​​Limit() => Physics is PhysicsPlayer;
 
         /// <summary>
-        /// Падение, соприкосновение с земёй
+        /// Финалный этап падения, соприкосновение с землёй вызывается в Fall
         /// </summary>
+        /// <param name="rate">Скорость падения, отрицательное значение</param>
         /// <param name="distance">Расстояние падения в блоках</param>
-        /// <param name="motionY">Скорость падения, отрицательное значение</param>
-        public override void Fall(float distance, float motionY)
+        /// <param name="softness">Мягкость под ногами</param>
+        protected override void _FallDamage(float rate, float distance, float softness)
         {
             // 4 блока = -1,033896
             // 5 блока = -1,170018
@@ -1006,15 +1005,14 @@ namespace Vge.Entity.Player
             // 12-13 блока = -1,810864
             // 14-15 блока = -1,931447
             // 16 блока = -2,049618
-            Console.WriteLine("FallDetection " + distance + " " + motionY);
+
+            _game.TrancivePacket(new PacketC0CPlayerFall(rate, distance, softness));
 
             //_game.Player.Damage.OnAttack
             //ClientWorld.ClientMain.TrancivePacket(new PacketC0CPlayerAction(PacketC0CPlayerAction.EnumAction.Fall, fallDistanceResult));
             _game.World.ParticleDiggingBlock(_game.World.GetBlockState(
                 new BlockPos(PosX, PosY - .125f, PosZ)).GetBlock(),
                 new Vector3(PosX, PosY + .25f, PosZ), (int)(distance * 4), false);
-
-
         }
 
         #endregion

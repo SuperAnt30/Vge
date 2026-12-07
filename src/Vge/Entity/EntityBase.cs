@@ -591,12 +591,10 @@ namespace Vge.Entity
         /// <summary>
         /// Возвращает true, если другие Сущности не должны проходить через эту Сущность
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual bool CanBeCollidedWith() => false;
         /// <summary>
         /// Возвращает true, если этот объект можно толкать и толкает другие объекты при столкновении
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual bool CanBePushed() => true;
 
         /// <summary>
@@ -615,16 +613,23 @@ namespace Vge.Entity
         /// <summary>
         /// Имеются ли ограничения по скорости, в воде и на блоках
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual bool IsSpeed​​Limit() => true;
 
         /// <summary>
-        /// Падение, соприкосновение с земёй
+        /// Падение, соприкосновение с землёй 
         /// </summary>
+        /// <param name="rate">Скорость падения, отрицательное значение</param>
         /// <param name="distance">Расстояние падения в блоках</param>
-        /// <param name="motionY">Скорость падения, отрицательное значение</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public virtual void Fall(float distance, float motionY) { }
+        public virtual void Fall(float rate, float distance)
+            => _FallDamage(rate, distance, Cp.DefaultSoftness);
+
+        /// <summary>
+        /// Урон падения
+        /// </summary>
+        /// <param name="rate">Скорость падения, отрицательное значение</param>
+        /// <param name="distance">Расстояние падения в блоках</param>
+        /// <param name="softness">Мягкость под ногами</param>
+        protected virtual void _FallDamage(float rate, float distance, float softness) { }
 
         #endregion
 
@@ -651,25 +656,21 @@ namespace Vge.Entity
         /// <summary>
         /// Будет уничтожен следующим тиком
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual void SetDead() => IsDead = true;
 
         /// <summary>
         /// Объявить сущности о смерте тикущей сущности
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual void AboutToDead(EntityMob entityMob) { }
 
         /// <summary>
         /// Получить название для рендеринга
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual string GetName() => "";
 
         /// <summary>
         /// Объект сетевого мира, существует только у сущностей на сервере
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual WorldServer GetWorldServer() => _worldServer;
 
         /// <summary>

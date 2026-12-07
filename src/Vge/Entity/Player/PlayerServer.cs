@@ -645,14 +645,20 @@ namespace Vge.Entity.Player
                 _server.Log.Server(Srl.UnacceptablePortableItem, UUID, Login);
             }
         }
-            //=> GetWorld().Tracker.SendToAllTrackingEntity(this, new PacketS0BAnimation(Id, packet.Animation));
-
 
         /// <summary>
         /// Пакет: анимации игрока
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void PacketPlayerAnimation(PacketC0APlayerAnimation packet)
             => GetWorldServer().Tracker.SendToAllTrackingEntity(Id, new PacketS0BAnimation(Id, packet));
+
+        /// <summary>
+        /// Пакет: падения игрока
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void PacketPlayerFall(PacketC0CPlayerFall packet)
+            => _FallDamage(packet.Rate, packet.Distance, packet.Softness);
 
         /// <summary>
         /// Пакет: кликов по окну и контролам

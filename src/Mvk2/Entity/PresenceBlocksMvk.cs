@@ -92,6 +92,11 @@ namespace Mvk2.Entity
         /// 0.989 синий лёд f=0.900 t=10% / 10
         /// </summary>
         public float Slipperiness { get; private set; } = Cp.DefaultSlipperiness;
+        /// <summary>
+        /// Мягкость, по умоляанию 1.0 жёсткий
+        /// 0.0 очень мягкий, урона от падения не будет
+        /// </summary>
+        public float Softness { get; private set; } = Cp.DefaultSoftness;
 
         /// <summary>
         /// Имеются ли замедления
@@ -164,7 +169,6 @@ namespace Mvk2.Entity
 
                     if (!eyeFound && location.Pos.Y == eyeY && location.Pos.X == x && location.Pos.Z == z)
                     {
-                        
                         IsNoAir = location.State.GetBlock().IsLiquidEye(location.State, eye, location.Pos, world);
                         eyeFound = true;
                     }
@@ -198,9 +202,11 @@ namespace Mvk2.Entity
                 _CheckBlock(blockPos, world.GetBlockState(blockPos));
                 IsNoAir = IsJumpLiquid = IsSurface = IsInLiquid;
             }
-            
-            Slipperiness = world.GetBlockState(new BlockPos(
-                    _entity.PosX, _entity.PosY - .5f, _entity.PosZ)).GetBlock().Slipperiness;
+
+            BlockBase block = world.GetBlockState(new BlockPos(
+                    _entity.PosX, _entity.PosY - .5f, _entity.PosZ)).GetBlock();
+            Slipperiness = block.Slipperiness;
+            Softness = block.Softness;
         }
 
         private void _EmptyBlocks()

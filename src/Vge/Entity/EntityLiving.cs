@@ -290,6 +290,64 @@ namespace Vge.Entity
 
         #endregion
 
+        #region Physic
+
+        /// <summary>
+        /// Падение, соприкосновение с землёй 
+        /// </summary>
+        /// <param name="rate">Скорость падения, отрицательное значение</param>
+        /// <param name="distance">Расстояние падения в блоках</param>
+        public override void Fall(float rate, float distance)
+            => _FallDamage(rate, distance, PresenceBlocks.IsInLiquid ? 0 : PresenceBlocks.Softness);
+
+        /// <summary>
+        /// Финалный этап падения, соприкосновение с землёй вызывается в Fall
+        /// </summary>
+        /// <param name="rate">Скорость падения, отрицательное значение</param>
+        /// <param name="distance">Расстояние падения в блоках</param>
+        /// <param name="softness">Мягкость под ногами</param>
+        protected override void _FallDamage(float rate, float distance, float softness)
+        {
+            if (softness > 0)
+            {
+                // 4 блока = -1,033896
+                // 5 блока = -1,170018
+                // 6 блока = -1,303418
+                // 7-8 блока = -1,434149
+                // 9 блока = -1,562266
+                // 10-11 блока = -1,687821
+                // 12-13 блока = -1,810864
+                // 14-15 блока = -1,931447
+                // 16 блока = -2,049618
+
+                if (rate < -1.4f)
+                {
+                    //Fall - 1,434149 6,999998 d: 1
+                    //Fall - 1,434149 7,999998 d: 1
+                    //Fall - 1,562266 8,999996 d: 2
+                    //Fall - 1,687821 9,999995 d: 3,5
+                    //Fall - 1,687821 11 d: 3,5
+                    //Fall - 1,810864 12 d: 5
+                    //Fall - 1,931447 15 d: 6
+                    //Fall - 2,049618 17,00001 d: 7,5
+                    //Fall - 2,16106 17,5044 d: 9
+                    //Fall - 2,165426 19 d: 9
+                    //Fall - 2,278918 20 d: 11
+
+                    float damage = -rate;
+                    // 2.33f падение с 25 блоков = 10 ХП
+                    // Для 20 блоков поставьте 3.1, для 30 блоков — 1.86.
+                    damage = 3.1f * (damage * damage - 1.96f); // 1.96 = 1.4 * 1.4
+                    damage = Mth.Floor(damage * 2f) / 2f + 1;
+                    damage *= softness;
+                    //Console.WriteLine("Fall " + rate + " " + distance + " d:" + damage);
+                    Damage.OnAttack(DamageSource.Fall, 0, 0, damage);
+                }
+            }
+        }
+
+        #endregion
+
         #region Gets
 
         /// <summary>

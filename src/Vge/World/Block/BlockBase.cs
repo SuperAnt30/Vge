@@ -248,6 +248,11 @@ namespace Vge.World.Block
         /// </summary>
         public float Slipperiness { get; private set; } = Cp.DefaultSlipperiness;
         /// <summary>
+        /// Мягкость, по умоляанию 1.0 жёсткий
+        /// 0.0 очень мягкий, урона от падения не будет
+        /// </summary>
+        public float Softness { get; private set; } = Cp.DefaultSoftness;
+        /// <summary>
         /// Горючесть материала
         /// </summary>
         public bool Combustibility { get; private set; }
@@ -380,6 +385,7 @@ namespace Vge.World.Block
                     if (json.IsKey(Ctb.Passable)) Passable = json.GetBool();
                     if (json.IsKey(Ctb.Resistance)) Resistance = json.GetFloat();
                     if (json.IsKey(Ctb.Slipperiness)) Slipperiness = json.GetFloat();
+                    if (json.IsKey(Ctb.Softness)) Softness = json.GetFloat();
                     if (json.IsKey(Ctb.Combustibility)) Combustibility = json.GetBool();
                     if (json.IsKey(Ctb.IgniteOddsSunbathing)) IgniteOddsSunbathing = (byte)json.GetInt();
                     if (json.IsKey(Ctb.BurnOdds)) BurnOdds = (byte)json.GetInt();

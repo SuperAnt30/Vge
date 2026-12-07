@@ -192,6 +192,10 @@ namespace Vge.Entity.Physics
         /// </summary>
         public const float DefaultSlipperiness = .6f;
         /// <summary>
+        /// Мягкость по умолчанию
+        /// </summary>
+        public const float DefaultSoftness = 1f;
+        /// <summary>
         /// Скорость бега
         /// </summary>
         public const float SprintSpeed = .3f;

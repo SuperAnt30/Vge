@@ -72,11 +72,11 @@ namespace Vge.Entity.Physics
         /// <summary>
         /// Было ли перемещение
         /// </summary>
-        public bool IsMotionChange { get; protected set; } = false;
+        public bool IsMotionChange { get; protected set; }
         /// <summary>
         /// Было ли смена позы или ускорение
         /// </summary>
-        public bool IsPoseChange { get; protected set; } = false;
+        public bool IsPoseChange { get; protected set; }
         /// <summary>
         /// Сколько тактов сущность зажата в блоке
         /// </summary>
@@ -198,6 +198,11 @@ namespace Vge.Entity.Physics
         /// Обновить данные в такте игры
         /// </summary>
         public virtual void LivingUpdate() { }
+
+        /// <summary>
+        /// Фиксация падения только после LivingUpdate
+        /// </summary>
+        public virtual void Fall() { }
 
         /// <summary>
         /// Сбросить изменение состоянии позы

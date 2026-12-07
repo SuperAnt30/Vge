@@ -102,6 +102,7 @@ namespace Vge.Network
                     case 0x08: _Handle08PlayerBlockPlacement(sp.Side, (PacketC08PlayerBlockPlacement)sp.Packet); break;
                     case 0x09: _Handle09HeldItemChange(sp.Side, (PacketC09HeldItemChange)sp.Packet); break;
                     case 0x0A: _Handle0APlayerAnimation(sp.Side, (PacketC0APlayerAnimation)sp.Packet); break;
+                    case 0x0C: _HandleC0CPlayerFall(sp.Side, (PacketC0CPlayerFall)sp.Packet); break;
                     case 0x0E: _Handle0EClickWindow(sp.Side, (PacketC0EClickWindow)sp.Packet); break;
                     case 0x14: _Handle14Message(sp.Side, (PacketC14Message)sp.Packet); break;
                     case 0x15: _Handle15PlayerSetting(sp.Side, (PacketC15PlayerSetting)sp.Packet); break;
@@ -228,6 +229,13 @@ namespace Vge.Network
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle0APlayerAnimation(SocketSide socketSide, PacketC0APlayerAnimation packet)
             => _server.Players.FindPlayerBySocket(socketSide)?.PacketPlayerAnimation(packet);
+
+        /// <summary>
+        /// Пакет падения игрока
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void _HandleC0CPlayerFall(SocketSide socketSide, PacketC0CPlayerFall packet)
+            => _server.Players.FindPlayerBySocket(socketSide)?.PacketPlayerFall(packet);
 
         /// <summary>
         /// Пакет кликов по окну и контролам

@@ -113,7 +113,7 @@ namespace Vge.Entity
                     _invulnerableBegin--;
                     result = false;
                     damage = 0;
-                    Console.WriteLine("Zero");
+                    //Console.WriteLine("Zero");
                 }
                 else
                 {
@@ -233,7 +233,7 @@ namespace Vge.Entity
 
                 if (found)
                 {
-                    Console.WriteLine("Fire " + parts);
+                    //Console.WriteLine("Fire " + parts);
                     if (OnAttack(DamageSource.InFire, parts, .5f))
                     {
                         // Поджигаем сущность

@@ -26,7 +26,7 @@ namespace Vge.Entity
         /// </summary>
         bool IsJumpLiquid { get; }
         /// <summary>
-        /// Находится ли глаза в любой из жидкостей
+        /// Находится ли в любой из жидкостей
         /// </summary>
         bool IsInLiquid { get; }
         /// <summary>
@@ -77,6 +77,11 @@ namespace Vge.Entity
         /// 0.98 по льду, скользко
         /// </summary>
         float Slipperiness { get; }
+        /// <summary>
+        /// Мягкость, по умоляанию 1.0 жёсткий
+        /// 0.0 очень мягкий, урона от падения не будет
+        /// </summary>
+        float Softness { get; }
 
         /// <summary>
         /// Имеются ли замедления

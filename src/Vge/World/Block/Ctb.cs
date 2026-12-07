@@ -98,6 +98,11 @@
         /// </summary>
         public const string Slipperiness = "Slipperiness";
         /// <summary>
+        /// Мягкость, по умоляанию 1.0 жёсткий
+        /// 0.0 очень мягкий, урона от падения не будет
+        /// </summary>
+        public const string Softness = "Softness";
+        /// <summary>
         /// Горючесть материала (bool)
         /// </summary>
         public const string Combustibility = "Combustibility";

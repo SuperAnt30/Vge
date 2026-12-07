@@ -37,9 +37,22 @@ namespace Vge.Entity.Physics
         /// </summary>
         private readonly bool _hasPowerMove;
         /// <summary>
-        /// Счётчик дистанции падения
+        /// Счётчик расстояния падения
+        /// </summary>
+        private float _counterFallDistance;
+
+        /// <summary>
+        /// Расстояние падения
         /// </summary>
         private float _fallDistance;
+        /// <summary>
+        /// Скорость падения
+        /// </summary>
+        private float _fallRate;
+        /// <summary>
+        /// Было ли смена позы или ускорение
+        /// </summary>
+        private bool _isFall;
 
         /// <summary>
         /// Физика для сущности которая имеет силу для перемещения
@@ -217,14 +230,16 @@ namespace Vge.Entity.Physics
             // Фиксация падения
             if (!onGround && Entity.OnGround && motionY0 < -.1f)
             {
-                if (MotionY < 0) _fallDistance += MotionVertical;
-                Entity.Fall(_fallDistance, motionY0);
-                _fallDistance = 0;
+                if (MotionY < 0) _counterFallDistance += MotionVertical;
+                _fallDistance = _counterFallDistance;
+                _fallRate = motionY0;
+                _isFall = true;
+                _counterFallDistance = 0;
             }
             else
             {
-                if (MotionY < 0) _fallDistance += MotionVertical;
-                else if (_fallDistance != 0) _fallDistance = 0;
+                if (MotionY < 0) _counterFallDistance += MotionVertical;
+                else if (_counterFallDistance != 0) _counterFallDistance = 0;
             }
 
             if (_hasPowerMove)
@@ -241,6 +256,18 @@ namespace Vge.Entity.Physics
             MotionX *= inertiaXZ;
             MotionY *= inertiaY;
             MotionZ *= inertiaXZ;
+        }
+
+        /// <summary>
+        /// Фиксация падения только после LivingUpdate
+        /// </summary>
+        public override void Fall()
+        {
+            if (_isFall)
+            {
+                Entity.Fall(_fallRate, _fallDistance);
+                _isFall = false;
+            }
         }
 
         /// <summary>

@@ -163,7 +163,7 @@ namespace Mvk2.World.Block.List
                         && blockEntityTree.FindBlock(blockPos))
                     {
                         // Это блок возможно принадлежит этому дереву. Откусить
-                        Console.WriteLine(blockEntity.Position);
+                        //Console.WriteLine(blockEntity.Position);
                         //blockEntityTree.RemoveBlock(worldServer, chunk, blockPos);
                     }
                 }
