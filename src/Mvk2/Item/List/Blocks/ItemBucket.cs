@@ -66,8 +66,7 @@ namespace Mvk2.Item.List.Blocks
                 else if (moving.IsBlock())
                 {
                     // Надо проверить наличие воды
-                    if (LiquidMet.IsAddLiquid(moving.Block.Met)
-                        && OnItemOnBlockPlacement(preview, stack, player, moving.BlockPosition, moving.Side,
+                    if (OnItemOnBlockPlacement(preview, stack, player, moving.BlockPosition, moving.Side,
                         moving.Facing, true, player.RotationYaw))
                     {
                         return new ResultHandSecond(HandManager.PauseUseItem, true)
@@ -94,55 +93,78 @@ namespace Mvk2.Item.List.Blocks
         public override bool OnItemOnBlockPlacement(bool preview, ItemStack stack, PlayerBase player,
             BlockPos blockPos, Pole side, Vector3 facing, bool flagReplaceable, float playerYaw)
         {
-            if (!preview)
+            if (preview) return true;
+
+            WorldBase world = player.GetWorld();
+            BlockState blockState = world.GetBlockState(blockPos);
+            BlockBase block = blockState.GetBlock();
+            int water = 0;
+            int idBlockLiquid = -1;
+
+            if (block.Material.Liquid)
             {
-                WorldBase world = player.GetWorld();
+                water = blockState.Met & 0xF;
+                idBlockLiquid = block.IndexBlock;
+            }
+            else if(LiquidMet.IsAddLiquid(blockState.Met))
+            {
+                water = LiquidMet.GetAddLiquidMet(blockState.Met);
+                idBlockLiquid = LiquidMet.GetAddLiquid(blockState.Met).IndexBlock;
+            }
 
+            if (water == 0 || water > 7) water = 7;
 
-                BlockState blockState = player.GetWorld().GetBlockState(blockPos);
-                BlockBase block = blockState.GetBlock();
-                int water;
-                int idBlockLiquid;
+            // Доп проверка, если в бок, нужен соседний блок
+            if (idBlockLiquid == -1 && flagReplaceable && !block.IsReplaceable)
+            {
+                // Делаем смещение и повторяем всю процедуру с флагом о запрете смещения, защита от рекурсии
+                blockPos = blockPos.Offset(side);
+                return OnItemOnBlockPlacement(preview, stack, player, blockPos, side, facing, false, playerYaw);
+            }
 
-                if (block.Material.Liquid)
+            //  Console.WriteLine((world.IsRemote ? "C" : "S") + " Water " + water);
+
+            if (!player.CreativeMode && stack != null)
+            {
+                ItemLiquid item = BlocksRegMvk.Lava.IndexBlock == idBlockLiquid
+                    ? ItemsRegMvk.BucketLava : ItemsRegMvk.BucketWater;
+
+                ItemStack stackLiquit = new ItemStack(item, 1,
+                    stack.ItemDamaged, (byte)water);
+                //stack.DamageItemTool(player, water, true);
+
+                if (stack.Amount > 1)
                 {
-                    water = blockState.Met & 0xF;
-                    idBlockLiquid = block.IndexBlock;
+                    // Много ведёр, будет добавлять
+                    player.Inventory.DecrCurrentItem(1);
+                    player.AddItemStackToInventory(stackLiquit);
                 }
                 else
                 {
-                    water = LiquidMet.GetAddLiquidMet(blockState.Met);
-                    idBlockLiquid = LiquidMet.GetAddLiquid(blockState.Met).IndexBlock;
+                    // Одно ведро меняем этот же стак
+                    player.Inventory.SetCurrentItem(stackLiquit);
                 }
-
-                if (water == 0 || water > 7) water = 7;
-
-                //  Console.WriteLine((world.IsRemote ? "C" : "S") + " Water " + water);
-
-                if (!player.CreativeMode && stack != null)
-                {
-                    ItemLiquid item = BlocksRegMvk.Lava.IndexBlock == idBlockLiquid
-                        ? ItemsRegMvk.BucketLava : ItemsRegMvk.BucketWater;
-
-                    ItemStack stackLiquit = new ItemStack(item, 1,
-                        stack.ItemDamaged, (byte)water);
-                    //stack.DamageItemTool(player, water, true);
-
-                    if (stack.Amount > 1)
-                    {
-                        // Много ведёр, будет добавлять
-                        player.Inventory.DecrCurrentItem(1);
-                        player.AddItemStackToInventory(stackLiquit);
-                    }
-                    else
-                    {
-                        // Одно ведро меняем этот же стак
-                        player.Inventory.SetCurrentItem(stackLiquit);
-                    }
-                }
-                world.SetLiquidBlockToAir(blockPos);
             }
+            world.SetLiquidBlockToAir(blockPos);
+
             return true;
         }
+
+        /// <summary>
+        /// Проверка равенства старого и нового блока, при установке
+        /// </summary>
+        protected override bool _CheckEqualsBlockPlace(BlockBase block, BlockBase blockOld)
+            => false; // Из-за доп житкости в блоке, блоки могут не меняться
+
+        /// <summary>
+        /// Имеется ли сетка контура для предмета
+        /// </summary>
+        public override bool CanOutlineBlock() => false;
+
+        /// <summary>
+        /// Получить сетку контура предмета
+        /// </summary>
+        public override YouCanPlaceIt GetOutlineBlock(ItemStack stack, PlayerBase player,
+            BlockPos blockPos, Pole side, Vector3 facing) => new YouCanPlaceIt();
     }
 }

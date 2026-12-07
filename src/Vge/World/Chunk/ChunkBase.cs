@@ -177,6 +177,11 @@ namespace Vge.World.Chunk
         #region Block
 
         /// <summary>
+        /// Задать тик блока с локальной позицие и время через сколько тактов надо тикнуть
+        /// </summary>
+        public virtual void SetBlockTick(int x, int y, int z, bool liquid, uint timeTick, bool priority = false) { }
+
+        /// <summary>
         /// Получить блок данных, по глобальным координатам
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -389,6 +394,8 @@ namespace Vge.World.Chunk
                             | (blockState.Met << 12)
                             | (blockStateOld.GetMetBlock());
                         block = blockOld;
+                        // Активация тика блока
+                        SetBlockTick(blockPos.X & 15, blockPos.Y, blockPos.Z & 15, true, 4, false);
                     }
                 }
                 else if (blockOld.Liquid)

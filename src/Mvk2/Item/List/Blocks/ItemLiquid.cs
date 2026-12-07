@@ -72,13 +72,6 @@ namespace Mvk2.Item.List.Blocks
         }
 
         /// <summary>
-        /// Проверка равенства старого и нового блока, при установке
-        /// </summary>
-        protected override bool _CheckEqualsBlockPlace(BlockBase block, BlockBase blockOld) 
-            => false; // Из-за доп житкости в блоке, блоки могут не меняться
-
-
-        /// <summary>
         /// Вспомогательное действие предмета ПКМ.
         /// Для клиента.
         /// </summary>
@@ -112,7 +105,7 @@ namespace Mvk2.Item.List.Blocks
             else if (moving.IsBlock())
             {
                 // Надо проверить наличие воды
-                if (OnItemOnBlockPlacement(preview,stack, player, moving.BlockPosition, moving.Side,
+                if (OnItemOnBlockPlacement(preview, stack, player, moving.BlockPosition, moving.Side,
                     moving.Facing, true, player.RotationYaw))
                 {
                     _flagBegin = false;
@@ -140,6 +133,8 @@ namespace Mvk2.Item.List.Blocks
         public override bool OnItemOnBlockPlacement(bool preview, ItemStack stack, PlayerBase player,
             BlockPos blockPos, Pole side, Vector3 facing, bool flagReplaceable, float playerYaw)
         {
+            if (preview) return true;
+
             if (_flagFull)
             {
                 // Установка блока воды
@@ -147,7 +142,7 @@ namespace Mvk2.Item.List.Blocks
             }
 
             WorldBase world = player.GetWorld();
-            BlockState blockState = player.GetWorld().GetBlockState(blockPos);
+            BlockState blockState = world.GetBlockState(blockPos);
             BlockBase block = blockState.GetBlock();
             int water = 0;
             int idBlockLiquid = -1;
@@ -225,6 +220,12 @@ namespace Mvk2.Item.List.Blocks
                     u, 0, u + .03125f, 0.0625f,
                     1f, 1f, 1f);
         }
+
+        /// <summary>
+        /// Проверка равенства старого и нового блока, при установке
+        /// </summary>
+        protected override bool _CheckEqualsBlockPlace(BlockBase block, BlockBase blockOld)
+            => false; // Из-за доп житкости в блоке, блоки могут не меняться
 
         /// <summary>
         /// Имеется ли сетка контура для предмета

@@ -323,7 +323,7 @@ namespace Vge.World.Chunk
         /// <summary>
         /// Задать тик блока с локальной позицие и время через сколько тактов надо тикнуть
         /// </summary>
-        public void SetBlockTick(int x, int y, int z, bool liquid, uint timeTick, bool priority = false)
+        public override void SetBlockTick(int x, int y, int z, bool liquid, uint timeTick, bool priority = false)
         {
             BlockTick tickBlock;
             bool empty = true;
