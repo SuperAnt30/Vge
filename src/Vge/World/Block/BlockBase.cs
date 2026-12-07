@@ -464,8 +464,53 @@ namespace Vge.World.Block
         /// <summary>
         /// Может ли быть дополнительная жидкость в этом блоке
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual bool CanAddLiquid() => !FullBlock && !Liquid;
+
+        /// <summary>
+        /// Имеется ли жидкость в текущем блоке
+        /// </summary>
+        public bool IsLiquid(BlockState blockState)
+        {
+            if (Material.Liquid) return true;
+            return LiquidMet.IsAddLiquid(blockState.Met);
+        }
+
+        /// <summary>
+        /// Имеется ли жидкость в текущем блоке
+        /// </summary>
+        public bool IsLiquidEye(BlockState blockState, float eyeY, BlockPos blockPos, WorldBase world)
+        {
+            int met;
+            if (Material.Liquid)
+            {
+                met = blockState.Met & 0xF;
+            }
+            else if (LiquidMet.IsAddLiquid(blockState.Met))
+            {
+                met = LiquidMet.GetAddLiquidMet(blockState.Met);
+            }
+            else
+            {
+                // Жидкости нет
+                return false;
+            }
+
+            if (met == 0)
+            {
+                // Цельный блок, значит точно закроет глаза
+                return true;
+            }
+
+            if (eyeY - (int)eyeY < met / 16f)
+            {
+                return true;
+            }
+            // Надо проверить блок сверху, если жидкость, то блок может быть растекающий но зарисовон полностью
+            blockPos.Y++;
+            blockState = world.GetBlockState(blockPos);
+            BlockBase block = blockState.GetBlock();
+            return (block.Material.Liquid || LiquidMet.IsAddLiquid(blockState.Met));
+        }
 
         #endregion
 

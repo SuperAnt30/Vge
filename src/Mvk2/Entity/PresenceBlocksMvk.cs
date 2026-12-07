@@ -148,7 +148,8 @@ namespace Mvk2.Entity
                 int z = Mth.Floor(_entity.PosZ);
                 int jumpLiquidY = Mth.Floor(_entity.Size.GetHeight() * PhysicsGround.FactorJumpLiquid + _entity.PosY);
                 int jumpLiquid2Y = Mth.Floor(_entity.Size.GetHeight() * PhysicsGround.FactorJumpLiquid * .5f + _entity.PosY);
-                int eyeY = Mth.Floor(entityLiving.GetEyeHeight() + _entity.PosY);
+                float eye = entityLiving.GetEyeHeight() + _entity.PosY;
+                int eyeY = Mth.Floor(eye);
                 world.Group.StaticBoundingBoxes(aabb);
                 int count = world.Group.ListBlock.Count;
                 BlockLocation location;
@@ -163,13 +164,14 @@ namespace Mvk2.Entity
 
                     if (!eyeFound && location.Pos.Y == eyeY && location.Pos.X == x && location.Pos.Z == z)
                     {
-                        IsNoAir = location.State.GetBlock().Material.Liquid;
+                        
+                        IsNoAir = location.State.GetBlock().IsLiquidEye(location.State, eye, location.Pos, world);
                         eyeFound = true;
                     }
                     if (!jumpLiquidFound && location.Pos.Y == jumpLiquidY && location.Pos.X == x && location.Pos.Z == z)
                     {
                         jumpLiquidFound = true;
-                        IsSurface = location.State.GetBlock().Material.Liquid;
+                        IsSurface = location.State.GetBlock().IsLiquid(location.State);
 
                         if (IsSurface)
                         {
@@ -227,7 +229,7 @@ namespace Mvk2.Entity
         {
             BlockBase block = blockState.GetBlock();
             MaterialBase material = block.Material;
-            if (material.Liquid)
+            if (block.IsLiquid(blockState))
             {
                 if (blockState.Met != 0)
                 {
@@ -240,8 +242,6 @@ namespace Mvk2.Entity
                 IsInLiquid = true;
                 IsInAutoJump = true;
                 _numberAutoJump = 5;
-
-                
             }
             else if (material.Climb)
             {

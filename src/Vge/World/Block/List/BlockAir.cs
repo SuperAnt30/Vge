@@ -36,7 +36,6 @@ namespace Vge.World.Block.List
         /// <summary>
         /// Может ли быть дополнительная жидкость в этом блоке
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override bool CanAddLiquid() => false;
     }
 }

@@ -25,6 +25,14 @@ namespace Mvk2.Renderer.World
     public class SkyIslandRender : SkyRender
     {
         /// <summary>
+        /// Расстояние блоков дождя, при минимальных опциях
+        /// </summary>
+        private static int _distanceBlockRainMin = 6;
+        /// <summary>
+        /// Расстояние блоков дождя, при максимальных опциях
+        /// </summary>
+        private static int _distanceBlockRainMax = 14;
+        /// <summary>
         /// Объект календаря
         /// </summary>
         private Environment32 _environment;
@@ -875,7 +883,7 @@ namespace Mvk2.Renderer.World
                 int by = blockPos.Y;
                 int bz = blockPos.Z;
 
-                int step = Options.ParticlesMany ? 14 : 6; // Максималка 10 минималка 5
+                int step = Options.ParticlesMany ? _distanceBlockRainMax : _distanceBlockRainMin; 
                 int x, z, index;
 
                 float x1, x2, y1, y2, z1, z2;

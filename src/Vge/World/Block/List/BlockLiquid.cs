@@ -13,6 +13,12 @@ namespace Vge.World.Block.List
     /// </summary>
     public class BlockLiquid : BlockBase
     {
+        /***
+         * Met
+         * 0 - Цельный блок стоячей жидкости
+         * 1..15 - Не полный блок жидкости, где 1 это минимум, 15 почти максимум
+         */
+
         /// <summary>
         /// Стороны для прорисовки жидкого блока
         /// </summary>

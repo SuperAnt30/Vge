@@ -83,6 +83,10 @@ namespace Vge.Entity.Player
         /// Текст причины смерти или окончании игры
         /// </summary>
         public string TextDeathOrFinish { get; private set; } = "";
+        /// <summary>
+        /// Находяться ли глаза в воде
+        /// </summary>
+        public bool InEyeWater { get; private set; }
 
         /// <summary>
         /// Позиция камеры в чанке для альфа, в зависимости от вида (с глаз, с зади, спереди)
@@ -425,13 +429,11 @@ namespace Vge.Entity.Player
 
             if (GetWorld() is WorldBase world)
             {
-                // TODO::2026-11-27 доработать, определение где находяться глаза
-                // учесть что жидкость в блоке может быть
                 BlockPos blockPos = new BlockPos(PosX + pos.X, PosY + pos.Y, PosZ + pos.Z);
                 BlockState blockState = world.GetBlockState(blockPos);
                 BlockBase block = blockState.GetBlock();
 
-                InEyeWater = block.Material.Liquid;
+                InEyeWater = block.IsLiquidEye(blockState, PosY + pos.Y, blockPos, world);
             }
 
             // Матрица солнца, для тени
@@ -440,7 +442,7 @@ namespace Vge.Entity.Player
             //matrix.Multiply(Glm.LookAt(PosLight, new Vector3(0, 0, 0), new Vector3(-1, 0, 0)));
         }
 
-        public bool InEyeWater;
+       
 
         /// <summary>
         /// Определить положение камеры, при виде сзади и спереди, проверка RayCast
