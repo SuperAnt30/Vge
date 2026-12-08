@@ -75,6 +75,8 @@ namespace Vge.Entity.Player
 
             // Обновить звуки шагов
             if (!IsSpectator()) _UpdateSoundSteps(world);
+
+            _UpdateFire(world);
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Mvk2.Entity.AI;
 using Mvk2.Entity.AI.PathFinding;
 using Mvk2.Entity.Damage;
+using Mvk2.Entity.Particle;
 using System.Runtime.CompilerServices;
 using Vge.Entity;
 using Vge.Entity.AI;
@@ -20,6 +21,17 @@ namespace Mvk2.Entity.List
         {
             SolidHeadWithBody = true;// false;
            // _persistenceRequired = true;
+        }
+
+        /// <summary>
+        /// Эффект горения, каждые 250 мс
+        /// </summary>
+        protected override void _SpawnParticlesFire(WorldClient world)
+        {
+            world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId,
+                SizeLiving.GetCountVolume(),
+                GetPositionCenterVec(),
+                SizeLiving.GetSize(), 1, 0);
         }
 
         /// <summary>

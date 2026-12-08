@@ -89,12 +89,16 @@ namespace Vge.Entity
         /// </summary>
         private float _distanceWalkedOnStepModified = 0;
 
+        /// <summary>
+        /// Счётчик огня, для частичек
+        /// </summary>
+        private int _fireParticles;
+
         #region Init
 
         /// <summary>
         /// Создать объект реднедра
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override EntityRenderBase _CreateEnityRender(EntitiesRenderer entities, ResourcesEntity resourcesEntity)
         {
             return resourcesEntity.IsAnimation 
@@ -105,6 +109,33 @@ namespace Vge.Entity
         }
 
         #endregion
+
+        /// <summary>
+        /// Игровой такт на клиенте
+        /// </summary>
+        /// <param name="deltaTime">Дельта последнего тика в mc</param>
+        public override void UpdateClient(WorldClient world, float deltaTime)
+        {
+            _UpdateFire(world);
+        }
+
+        /// <summary>
+        /// Обновить счётчик активации эффектов горении сущности
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        protected void _UpdateFire(WorldClient world)
+        {
+            if (InFire() && ++_fireParticles > 5)
+            {
+                _fireParticles = 0;
+                _SpawnParticlesFire(world);
+            }
+        }
+
+        /// <summary>
+        /// Эффект горения, каждые 250 мс
+        /// </summary>
+        protected virtual void _SpawnParticlesFire(WorldClient world) { }
 
         #region Методы для Position и Rotation
 

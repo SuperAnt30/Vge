@@ -4,7 +4,6 @@ using Vge.Entity.Player;
 using Vge.Item;
 using Vge.Item.List;
 using Vge.World.BlockEntity;
-using WinGL.Util;
 
 namespace Vge.Entity.Inventory
 {
@@ -83,7 +82,6 @@ namespace Vge.Entity.Inventory
         /// <summary>
         /// Сместить слот правой руки в большую сторону
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override void SlotMore()
         {
             if (_currentIndex < LimitPocket - 1) _currentIndex++;
@@ -95,7 +93,6 @@ namespace Vge.Entity.Inventory
         /// <summary>
         /// Сместить слот правой руки в меньшую сторону
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override void SlotLess()
         {
             if (_currentIndex > 0) _currentIndex--;
@@ -136,12 +133,12 @@ namespace Vge.Entity.Inventory
         /// <summary>
         /// Получить активный блок хранилища, если нет вернёт null
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override IBlockStorage GetBlockStorage() => _blockStorage;
 
         /// <summary>
         /// Открыли инвентарь, для сервера
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ServerOpenInventory(IBlockStorage blockStorage)
         {
             _blockStorage = blockStorage;
@@ -151,6 +148,7 @@ namespace Vge.Entity.Inventory
         /// <summary>
         /// Закрыли инвентарь, для сервера
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ServerCloseInventory()
         {
             _blockStorage = null;
@@ -160,6 +158,7 @@ namespace Vge.Entity.Inventory
         /// <summary>
         /// Открыть креативный инвентарь, флаг
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void OpenCreativeInventory(int tab, int page)
         {
             _isCreative = true;
@@ -649,7 +648,6 @@ namespace Vge.Entity.Inventory
         /// Задать полный список всего инвентаря
         /// Mvk было SetMainAndCloth
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override void SetAll(ItemStack[] stacks)
         {
             base.SetAll(stacks);

@@ -45,7 +45,7 @@ namespace Vge.Entity
         /// <summary>
         /// Имеется ли у сущности иммунитет к отсутствии воздуха
         /// </summary>
-        public virtual bool IsImmuneToLackOfAir() => false;
+        public virtual bool IsImmuneToNoAir() => false;
         /// <summary>
         /// Имеется ли у сущности иммунитет к падению
         /// </summary>
@@ -94,7 +94,7 @@ namespace Vge.Entity
             //Console.WriteLine("OnAttack " + damage + " p:" + parts);
             if (IsImmuneToAll() && source != DamageSource.OutOfWorld) return false;
             if (IsImmuneToFall() && source == DamageSource.Fall) return false;
-            if (IsImmuneToLackOfAir() && source == DamageSource.Drown) return false;
+            if (IsImmuneToNoAir() && source == DamageSource.Drown) return false;
 
             bool isLavaOrFire = source == DamageSource.InFire
                 || source == DamageSource.Lava;
@@ -120,6 +120,7 @@ namespace Vge.Entity
                     result = true;
                     // броня уменьшает урон и изнашивается
                     damage = _ApplyArmor(source, parts, damage);
+                    if (damage < 0) damage = 0;
                 }
                 _OnAttack(source, damage, entityAttack);
                 return result;
@@ -326,7 +327,7 @@ namespace Vge.Entity
             if (entity.PresenceBlocks.IsNoAir) 
             {
                 // В Воде
-                if (!IsImmuneToLackOfAir())
+                if (!IsImmuneToNoAir())
                 {
                     entity.SetAir(_DecreaseAirSupply(entity));
                     if (entity.GetAir() == -20)

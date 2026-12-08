@@ -686,13 +686,11 @@ namespace Vge.Entity
         /// <summary>
         /// Игровой такт на сервере
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual void Update() { }
         /// <summary>
         /// Игровой такт на клиенте
         /// </summary>
         /// <param name="deltaTime">Дельта последнего тика в mc</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual void UpdateClient(WorldClient world, float deltaTime) { }
 
         /// <summary>
@@ -705,13 +703,11 @@ namespace Vge.Entity
         /// <summary>
         /// Вызывается, когда быстрая сущность сталкивается с блоком или сущностью.
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual void OnImpact(WorldBase world, MovingObjectPosition moving) { }
 
         /// <summary>
         /// Данный игрок взаимодействует с этой сущностью, т.е. нажал ПКМ
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual void OnInteract(PlayerServer player) { }
 
        

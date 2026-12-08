@@ -1,7 +1,9 @@
 ﻿using Mvk2.Entity.Inventory;
+using Mvk2.Entity.Particle;
 using System;
 using Vge.Entity.Player;
 using Vge.Games;
+using Vge.World;
 
 namespace Mvk2.Entity.List
 {
@@ -24,5 +26,16 @@ namespace Mvk2.Entity.List
 
         private void Inventory_OutsideChanged(object sender, EventArgs e)
             => Render.OutsideItemChanged();
+
+        /// <summary>
+        /// Эффект горения, каждые 250 мс
+        /// </summary>
+        protected override void _SpawnParticlesFire(WorldClient world)
+        {
+            world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId,
+                SizeLiving.GetCountVolume(),
+                GetPositionCenterVec(),
+                SizeLiving.GetSize(), 1, 0);
+        }
     }
 }

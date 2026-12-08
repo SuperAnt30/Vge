@@ -663,6 +663,8 @@ namespace Vge.Entity.Player
         /// <param name="deltaTime">Дельта последнего тика в mc</param>
         public override void UpdateClient(WorldClient world, float deltaTime)
         {
+            
+
             // Такты изминения глаз при присидании, и угол обзора при ускорении.
             // Должны быть до base.Update()
             Eye.Update();
@@ -786,6 +788,8 @@ namespace Vge.Entity.Player
 
             // Обновить звуки шагов
             if (!IsSpectator()) _UpdateSoundSteps(world);
+
+            _UpdateFire(world);
         }
 
         /// <summary>

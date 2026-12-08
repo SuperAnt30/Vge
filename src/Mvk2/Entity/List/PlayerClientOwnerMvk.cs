@@ -1,5 +1,6 @@
 ﻿using Mvk2.Entity.Damage;
 using Mvk2.Entity.Inventory;
+using Mvk2.Entity.Particle;
 using Mvk2.Entity.Player;
 using Mvk2.Entity.Render;
 using System;
@@ -9,6 +10,7 @@ using Vge.Entity.Player;
 using Vge.Games;
 using Vge.Network.Packets.Server;
 using Vge.Renderer.World.Entity;
+using Vge.World;
 using Vge.World.Chunk;
 using WinGL.Util;
 
@@ -63,7 +65,6 @@ namespace Mvk2.Entity.List
         /// <summary>
         /// Инициализация инвенторя
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void _CreateInventory()
         {
             Inventory = InvPlayer = new InventoryPlayerMvk(null);
@@ -80,9 +81,20 @@ namespace Mvk2.Entity.List
         }
 
         /// <summary>
+        /// Эффект горения, каждые 250 мс
+        /// </summary>
+        protected override void _SpawnParticlesFire(WorldClient world)
+        {
+            world.SpawnParticle(EntitiesFXRegMvk.FlameSmokeId,
+                SizeLiving.GetCountVolume(),
+                GetPositionCenterVec(),
+                SizeLiving.GetSize(), 1, 0);
+        }
+
+        /// <summary>
         /// Для определения параметров блока чанк и локальные координаты блока
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        
         protected override string _ToBlockInfo(ChunkBase chunk, Vector3i pos) 
             => DebugMvk.ToBlockInfo(chunk, pos);
 
