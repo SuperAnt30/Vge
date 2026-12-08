@@ -94,15 +94,18 @@ namespace Mvk2.Entity.Inventory
         /// </summary>
         protected override void _DamageCaregory(int category, int amount)
         {
-            if (category == 1)
+            if (!_playerServer.CreativeMode)
             {
-                // Рюкзак
-                DamageItemCloth((int)EnumCloth.Backpack);
-            }
-            else if (category == 2)
-            {
-                // Пояс
-                DamageItemCloth((int)EnumCloth.Belt);
+                if (category == 1)
+                {
+                    // Рюкзак
+                    DamageItemCloth((int)EnumCloth.Backpack);
+                }
+                else if (category == 2)
+                {
+                    // Пояс
+                    DamageItemCloth((int)EnumCloth.Belt);
+                }
             }
         }
     }

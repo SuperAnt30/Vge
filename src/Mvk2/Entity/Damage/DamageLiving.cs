@@ -1,7 +1,4 @@
-﻿using Mvk2.Entity.Inventory;
-using Mvk2.Entity.List;
-using Mvk2.Item;
-using Vge.Entity;
+﻿using Vge.Entity;
 using Vge.Entity.Particle;
 using Vge.Entity.Player;
 using Vge.World;
