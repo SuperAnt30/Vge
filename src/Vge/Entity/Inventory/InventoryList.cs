@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Runtime.CompilerServices;
 using Vge.Item;
 using Vge.Network.Packets.Server;
 using Vge.World;
@@ -101,13 +100,11 @@ namespace Vge.Entity.Inventory
         /// <summary>
         /// Получить выбранный слот правой руки
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override byte GetCurrentIndex() => _currentIndex;
 
         /// <summary>
         /// Задать активный слот правой руки
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override bool SetCurrentIndex(byte slotIn)
         {
             if (slotIn < _pocketCount && slotIn >= 0 && slotIn != _currentIndex)
@@ -123,7 +120,6 @@ namespace Vge.Entity.Inventory
         /// <summary>
         /// Получить текущий стак правой руки
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override ItemStack GetCurrentItem() => _pocketCount > 0 ? _items[_currentIndex] : null;
 
         /// <summary>
@@ -143,14 +139,12 @@ namespace Vge.Entity.Inventory
         /// <summary>
         /// Возвращает стaк в слоте slotIn
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override ItemStack GetStackInSlot(int slotIn)
             => slotIn < _allCount ? _items[slotIn] : null;
 
         /// <summary>
         /// Устанавливает стaк в слоте slotIn, без событий!!!, для загрузки
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override void SetStackInSlot(int slotIn, ItemStack stack)
         {
             if (slotIn < _allCount) _items[slotIn] = stack;
@@ -191,7 +185,6 @@ namespace Vge.Entity.Inventory
         /// Получить стак по слоту внешности (что в руках и одежда)
         /// для рендера
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override ItemStack GetOutside(int slotIn)
             => _items[_pocketCount > 0 ? slotIn == 0 ? _currentIndex : _pocketCount + slotIn - 1 : slotIn];
 
@@ -236,7 +229,6 @@ namespace Vge.Entity.Inventory
         /// Получить ключи слота одежды, для ограничения установки предмета. Если слот не одежды вернёт 0
         /// Если =0, то можно любой устанавливать.
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override byte GetSlotClothKey(int slotIn) 
             => (_clothCount > 0 && slotIn >= _pocketCount && slotIn < _pocketCount + _clothCount)
             ? _slotClothKeys[slotIn - _pocketCount] : (byte)0;
@@ -245,7 +237,6 @@ namespace Vge.Entity.Inventory
         /// Получить ключи слота внешности, для ограничения установки предмета.
         /// для рендера
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override byte GetOutsideSlotKey(int slotIn)
             => _pocketCount > 0 && slotIn != 0 ? _slotClothKeys[slotIn - 1] : (byte)0;
 
@@ -253,7 +244,6 @@ namespace Vge.Entity.Inventory
         /// Получить полный список всего инвентаря
         /// Mvk было GetMainAndCloth
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override ItemStack[] GetAll() => _items;
 
         /// <summary>
@@ -290,7 +280,6 @@ namespace Vge.Entity.Inventory
             }
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void _Clear()
         {
             for (int i = 0; i < _allCount; i++)

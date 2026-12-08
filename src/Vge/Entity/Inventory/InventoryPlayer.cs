@@ -38,7 +38,7 @@ namespace Vge.Entity.Inventory
         /// <summary>
         /// Игрок сервера
         /// </summary>
-        private readonly PlayerServer _playerServer;
+        protected readonly PlayerServer _playerServer;
         /// <summary>
         /// Управление контейнером для передачи пачками
         /// </summary>
@@ -658,15 +658,9 @@ namespace Vge.Entity.Inventory
         /// <summary>
         /// Надламываем предмет одежды, к примеру рюкзак если прилетел предмет stack в слот рюкзака
         /// </summary>
-        private void _DamageCaregory(int category, int amount)
+        protected virtual void _DamageCaregory(int category, int amount)
         {
-            Console.WriteLine("Damage [" + category + "] " + amount);
-            //if (clothInventory[ID_SLOT_BACKPACK] != null)
-            //{
-            //    // Урон рюкзаку
-            //    clothInventory[ID_SLOT_BACKPACK].DamageItemCloth(Player.World, amount, ID_SLOT_BACKPACK, Player);
-            //    OnChanged(IdSlotBackpackAll);
-            //}
+            //Console.WriteLine("Damage [" + category + "] " + amount);
         }
 
         #region Event

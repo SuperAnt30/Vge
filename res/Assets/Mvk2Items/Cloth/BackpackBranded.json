@@ -1,5 +1,6 @@
 {
     MaxStackSize: 1,
+    MaxDamage: 30,
     CellsBackpack: 21,
     SlotClothIndex: [5, 1],
     Sprite: "Items/Cloth/BackpackBranded",

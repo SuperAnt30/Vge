@@ -219,12 +219,28 @@ namespace Vge.Item
             entityPlayer.Inventory.SetCurrentItem(this);
         }
 
+        #region Damage
+
+        /// <summary>
+        /// Наносим урон предмету (инструменту), вернёт новый урон
+        /// </summary>
+        /// <param name="damage">Сила урона</param>
+        /// <param name="isLeft">Левая ли рука</param>
+        public int DamageItemTool(PlayerBase entityPlayer, int damage, bool isLeft)
+        {
+            damage = _AttemptDamageItem(entityPlayer, damage);
+            if (damage > 0)
+            {
+                DamageItemToolNotAttempt(entityPlayer, damage, isLeft);
+            }
+            return damage;
+        }
+
         /// <summary>
         /// Попытки повредить ItemStack с количеством повреждений damage. 
         /// Вернёт урон
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public int AttemptDamageItem(PlayerBase entityPlayer, int damage)
+        private int _AttemptDamageItem(PlayerBase entityPlayer, int damage)
         {
             if (!IsItemStackDamageable())
             {
@@ -237,22 +253,6 @@ namespace Vge.Item
                 return damage;
             }
         }
-
-        /// <summary>
-        /// Наносим урон предмету (инструменту), вернёт новый урон
-        /// </summary>
-        /// <param name="damage">Сила урона</param>
-        /// <param name="isLeft">Левая ли рука</param>
-        public int DamageItemTool(PlayerBase entityPlayer, int damage, bool isLeft)
-        {
-            damage = AttemptDamageItem(entityPlayer, damage);
-            if (damage > 0)
-            {
-                DamageItemToolNotAttempt(entityPlayer, damage, isLeft);
-            }
-            return damage;
-        }
-
 
         /// <summary>
         /// Наносим урон предмету (инструменту) без попытки проверки магии и прочего
@@ -302,6 +302,54 @@ namespace Vge.Item
                 //    + " ItemDamage:" + ItemDamage);
             }
         }
+
+        /// <summary>
+        /// Наносим урон одежде, вернёт новый урон
+        /// </summary>
+        /// <param name="damage">Сила урона</param>
+        public int DamageItemCloth(PlayerServer entityPlayer, int damage, int slotId)
+        {
+            damage = _AttemptDamageItem(entityPlayer, damage);
+            if (damage > 0)
+            {
+                DamageItemClothNotAttempt(entityPlayer, damage, slotId);
+            }
+            return damage;
+        }
+
+        /// <summary>
+        /// Наносим урон одежде без попытки проверки магии и прочего
+        /// </summary>
+        /// <param name="damage">Сила урона</param>
+        public void DamageItemClothNotAttempt(PlayerServer entityPlayer, int damage, int slotId)
+        {
+            ItemDamaged += damage;
+            if (ItemDamaged >= Item.MaxDamage)
+            {
+                // Сломался
+                ItemDamaged = 0;
+                Zero();
+                entityPlayer.Inventory.SetInventorySlotContents(slotId, null);
+
+                if (!entityPlayer.GetWorld().IsRemote
+                    && entityPlayer.GetWorld() is WorldServer worldServer)
+                {
+                    // Звук ломаного инструмента,
+                    // всем звуковой эффект поломки из сервера, так-как на клиенте этот метод работает через тик,
+                    // и сервер раньше может обнулить и звука не будет
+                    worldServer.PlaySoundCurrent(Item.SampleBreak,
+                        entityPlayer.GetPositionCenterVec(), 1,
+                        worldServer.Rnd.NextFloat() * .4f + .8f,
+                        entityPlayer.Id);
+                }
+            }
+            else
+            {
+                entityPlayer.Inventory.SetInventorySlotContents(slotId, this);
+            }
+        }
+
+        #endregion
 
         /// <summary>
         /// Записать стак в буффер пакета

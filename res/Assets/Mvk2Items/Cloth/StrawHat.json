@@ -1,5 +1,6 @@
 {
     MaxStackSize: 1,
+    MaxDamage: 3000,
     CellsBackpack: 1,
     SlotClothIndex: [2, 1],
     Sprite: "Items/Cloth/StrawHat",

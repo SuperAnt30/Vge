@@ -1,5 +1,6 @@
 {
     MaxStackSize: 1,
+    MaxDamage: 17000,
     SlotClothIndex:  [3, 1],
     Sprite: "Items/Cloth/Tie",
     SpriteGui: "Items/Cloth/Tie",

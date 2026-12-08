@@ -1,5 +1,6 @@
 {
     MaxStackSize: 1,
+    MaxDamage: 30,
     CellsPocket: 2,
     SlotClothIndex: [7, 1],
     Sprite: "Items/Cloth/BeltBranded",

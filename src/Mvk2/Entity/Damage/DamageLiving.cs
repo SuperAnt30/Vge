@@ -1,5 +1,6 @@
-﻿using Mvk2.Entity.Particle;
-using System;
+﻿using Mvk2.Entity.Inventory;
+using Mvk2.Entity.List;
+using Mvk2.Item;
 using Vge.Entity;
 using Vge.Entity.Particle;
 using Vge.Entity.Player;
@@ -190,16 +191,6 @@ namespace Mvk2.Entity.Damage
                 _entity.SizeLiving.GetSize() * 2, 10, 0x222288);
             
             //World.PlaySound(World.SampleSoundDamageDrown(), Position, 1, (rand.NextFloat() - rand.NextFloat()) * .2f + 1f);
-        }
-
-        /// <summary>
-        /// Броня на задетых частях: уменьшить урон и износить одежду
-        /// </summary>
-        protected override float _ApplyArmor(byte source, int parts, float damage)
-        {
-            //_entity.Inventory.Get
-
-            return damage;
         }
     }
 }

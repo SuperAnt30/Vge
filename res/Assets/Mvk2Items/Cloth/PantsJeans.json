@@ -1,5 +1,6 @@
 {
     MaxStackSize: 1,
+    MaxDamage: 3000,
     CellsPocket: 4,
     SlotClothIndex:  [6, 1],
     Sprite: "Items/Cloth/PantsJeans",
