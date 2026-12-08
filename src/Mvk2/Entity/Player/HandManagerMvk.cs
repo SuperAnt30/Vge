@@ -103,15 +103,13 @@ namespace Mvk2.Entity.Player
         /// <summary>
         /// Вспомогательное действие анимации правой руки в момент окончании
         /// </summary>
-        protected override void _SecondAnimationRightEnd()
+        protected override void _SecondAnimationRightEnd(ItemStack itemStack)
         {
             if (_clipSwing != "")
             {
                 _player.Render.StoppingClip(_clipSwing);
                 _SendPlayerAnimationStopping();
                 _clipSwing = "";
-
-                ItemStack itemStack = _player.Inventory.GetCurrentItem();
                 _player.Render.SetAnimationCodeAdd(itemStack.Item.Second != "" 
                     ? itemStack.Item.Second : _secondDefault, itemStack.Item.HitSpeed);
                 _SendPlayerAnimation();

@@ -304,7 +304,7 @@ namespace Vge.Entity.Player
         /// <summary>
         /// Вспомогательное действие анимации правой руки в момент окончании
         /// </summary>
-        protected virtual void _SecondAnimationRightEnd() { }
+        protected virtual void _SecondAnimationRightEnd(ItemStack itemStack) { }
 
         /// <summary>
         /// Получить индекс предмета, если предмета нет, вернёт -1
@@ -716,9 +716,9 @@ namespace Vge.Entity.Player
                         _game.TrancivePacket(new PacketC05UseItem(number));
                     }
                     //Console.WriteLine("Second kind");
+                    _SecondAnimationRightEnd(itemStack); // Second End
                 }
             }
-            _SecondAnimationRightEnd(); // Second End
         }
 
         /// <summary>
