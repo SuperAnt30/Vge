@@ -1,4 +1,5 @@
 ﻿using Mvk2.Entity;
+using Mvk2.Entity.Damage;
 using Mvk2.Entity.List;
 using Mvk2.Entity.Particle;
 using Mvk2.Gui;
@@ -37,6 +38,7 @@ namespace Mvk2.Games
             _windowMvk = window;
             Colors.CreateGrass(Biomes.ColorsGrass);
             Colors.CreateWater(Biomes.ColorsWater);
+            DamageSourceMvk.Initialize();
 #if DEBUG
             Console.WriteLine("_construct GameModClientMvk");
 #endif

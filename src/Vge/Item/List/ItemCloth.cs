@@ -18,7 +18,19 @@ namespace Vge.Item.List
         /// Ячейки рюкзака
         /// </summary>
         public byte CellsBackpack { get; protected set; }
-        
+        /// <summary>
+        /// Защита, от 0 до 0.8
+        /// 0 нет защиты, 0.8 сильно защищает
+        /// K = 10
+        /// Одежда         Защита Удар 0.5    Удар 2      Удар 3.5    Удар 4.5    Удар 6
+        /// Рубашка          0.05 0.48 (−5%)  1.92 (−4%)  3.37 (−4%)  4.34 (−3%)  5.81 (−3%)
+        /// Кожаная куртка   0.15 0.43 (−14%) 1.75 (−12%) 3.11 (−11%) 4.03 (−10%) 5.44 (−9%)
+        /// Плотная рабочая  0.25 0.38 (−24%) 1.58 (−21%) 2.85 (−19%) 3.72 (−17%) 5.06 (−16%)
+        /// Военная куртка   0.35 0.33 (−33%) 1.42 (−29%) 2.59 (−26%) 3.41 (−24%) 4.69 (−22%)
+        /// Бронежилет(тело) 0.6  0.21 (−57%) 1.00 (−50%) 1.94 (−44%) 2.64 (−41%) 3.75 (−38%)
+        /// </summary>
+        public float Protection { get; protected set; } = 0;
+
         /// <summary>
         /// Имя на что надеть на тело, указываем на какую часть тело может одеваться предмет
         /// </summary>
@@ -84,10 +96,13 @@ namespace Vge.Item.List
                 {
                     CellsBackpack = (byte)state.GetInt(Cti.CellsBackpack);
                 }
-
-                if (state.IsKey(Cti.CellsPocket))
+                else if (state.IsKey(Cti.CellsPocket))
                 {
                     CellsPocket = (byte)state.GetInt(Cti.CellsPocket);
+                }
+                else if (state.IsKey(Cti.Protection))
+                {
+                    Protection = state.GetFloat(Cti.Protection);
                 }
             }
         }
@@ -103,7 +118,8 @@ namespace Vge.Item.List
                 + L.T("Cloth" + PutOnBody) + ChatStyle.Br
                 + "CellsPocket {0}" + ChatStyle.Br
                 + "CellsBackpack {1}" + ChatStyle.Br
-                + "Damage {2}";
+                + "Protection {2}%" + ChatStyle.Br
+                + "Damage {3}";
         }
 
         /// <summary>
@@ -112,6 +128,6 @@ namespace Vge.Item.List
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override string GetToolTip(ItemStack stack) 
             => string.Format(_toolTip, 
-            CellsPocket, CellsBackpack, stack.ToStringDamaged());
+            CellsPocket, CellsBackpack, (int)(Protection * 100), stack.ToStringDamaged());
     }
 }

@@ -51,6 +51,10 @@
         /// </summary>
         public const string CellsBackpack = "CellsBackpack";
         /// <summary>
+        /// Защита, от 0 до 0.8. (float)
+        /// </summary>
+        public const string Protection = "Protection";
+        /// <summary>
         /// Надеть на тело, указываем на какую часть тело может одеваться предмет. (string)
         /// </summary>
         public const string PutOnBody = "PutOnBody";

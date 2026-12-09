@@ -1,6 +1,7 @@
 {
     MaxStackSize: 1,
     MaxDamage: 300,
+    Protection: 0.8,
     SlotClothIndex: [8, 1],
     Sprite: "Items/Cloth/BootsBranded",
     SpriteGui: "Items/Cloth/BootsBranded",

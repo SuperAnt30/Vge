@@ -1,5 +1,6 @@
 ﻿using Mvk2.Command;
 using Mvk2.Entity;
+using Mvk2.Entity.Damage;
 using Mvk2.Entity.List;
 using Mvk2.Entity.Particle;
 using Mvk2.World.BlockEntity;
@@ -18,6 +19,7 @@ namespace Mvk2.Games
     {
         public GameModServerMvk() : base()
         {
+            DamageSourceMvk.Initialize();
 #if DEBUG
             Console.WriteLine("_construct GameModServerMvk");
 #endif

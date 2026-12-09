@@ -69,15 +69,6 @@ namespace Mvk2.Entity.List
             InvPlayer.CheckingClothes(false); // иметируем клиента, чтоб не дропнуть предметы с рюкзака
         }
 
-        /// <summary>
-        /// Сгенерировать строку смерти, на основании причины смерти
-        /// </summary>
-        protected override string _GetMessageDeath(byte source, EntityLiving entityAttacks)
-        {
-            return "Death " + DamageSource.Names[source] + (entityAttacks != null
-                ? " " + entityAttacks.GetName() : "");
-        }
-
         #region NBT
 
         protected override void _WriteToNBT(TagCompound nbt)

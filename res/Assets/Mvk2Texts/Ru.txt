@@ -67,6 +67,8 @@ Warning:Предупреждение
 Connection:Соединение
 LoadingTheWorld:Загрузка мира
 
+DamageFall:Погиб от падения
+
 SlotHandLeft:Слот для левой руки
 SlotHat:Слот для головного убора
 SlotNeck:Слот для шеи

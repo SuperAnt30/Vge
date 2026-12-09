@@ -92,7 +92,7 @@ namespace Mvk2.Entity.Damage
         /// parts = N удар по всему телу
         /// </summary>
         /// <returns>true - урон был нанесён</returns>
-        public override bool OnAttack(byte source, int parts, float damage,
+        public override bool OnAttack(DamageSource source, int parts, float damage,
             EntityLiving entityAttack = null)
         {
             if (_entity is EntityMob entityMob) entityMob.EntityAge = 0;
@@ -104,7 +104,7 @@ namespace Mvk2.Entity.Damage
         /// <summary>
         /// Атака уже после проверок имунитетов
         /// </summary>
-        protected override void _OnAttack(byte source, float damage, EntityLiving entityAttack)
+        protected override void _OnAttack(DamageSource source, float damage, EntityLiving entityAttack)
         {
             float health = _entity.GetHealth() - damage;
             _entity.SetHealth(health);

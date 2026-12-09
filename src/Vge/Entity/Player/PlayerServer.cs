@@ -1112,15 +1112,17 @@ namespace Vge.Entity.Player
         /// <summary>
         /// Сгенерировать строку смерти, на основании причины смерти
         /// </summary>
-        protected virtual string _GetMessageDeath(byte source, EntityLiving entityAttacks)
-            => "Death " + Login;
+        private string _GetMessageDeath(DamageSource source, EntityLiving entityAttacks)
+            => string.Format(source.Name, 
+                entityAttacks != null ? entityAttacks.GetName() : "");
 
         /// <summary>
         /// Вызывается на сервере, когда здоровье игрока достигает 0 или удаляли командой
         /// </summary>
-        public void OnDeathPlayerServer(byte source, EntityLiving entityAttacks = null)
+        public void OnDeathPlayerServer(DamageSource source, EntityLiving entityAttacks = null)
         {
             if (GetHealth() > 0) SetHealth(0);
+            
             string message = _GetMessageDeath(source, entityAttacks);
 
             // Начало смерти

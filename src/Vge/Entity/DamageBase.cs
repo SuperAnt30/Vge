@@ -79,7 +79,7 @@ namespace Vge.Entity
         /// high = -2 удар повсему телу без урона по одежде
         /// </summary>
         /// <returns>true - урон был нанесён</returns>
-        public bool OnAttack(byte source, float low, float high, float damage, EntityLiving entityAttack = null)
+        public bool OnAttack(DamageSource source, float low, float high, float damage, EntityLiving entityAttack = null)
             => OnAttack(source, GetBodyParts(low, high), damage, entityAttack);
 
         /// <summary>
@@ -88,18 +88,17 @@ namespace Vge.Entity
         /// parts = N удар по всему телу
         /// </summary>
         /// <returns>true - урон был нанесён</returns>
-        public virtual bool OnAttack(byte source, int parts, float damage,
+        public virtual bool OnAttack(DamageSource source, int parts, float damage,
             EntityLiving entityAttack = null)
         {
             //Console.WriteLine("OnAttack " + damage + " p:" + parts);
-            if (IsImmuneToAll() && source != DamageSource.OutOfWorld) return false;
+            if (IsImmuneToAll() && !source.IsIgnoreImmunity) return false;
             if (IsImmuneToFall() && source == DamageSource.Fall) return false;
             if (IsImmuneToNoAir() && source == DamageSource.Drown) return false;
+            if (IsImmuneToFire() && source.IsFire) return false;
 
             bool isLavaOrFire = source == DamageSource.InFire
                 || source == DamageSource.Lava;
-
-            if (IsImmuneToFire() && (isLavaOrFire || source == DamageSource.OnFire)) return false;
 
             damage *= _GetBodyMultiplier(parts);
 
@@ -132,12 +131,12 @@ namespace Vge.Entity
         /// Атака уже после проверок имунитетов
         /// </summary>
         /// <returns>true - урон был нанесён</returns>
-        protected virtual void _OnAttack(byte source, float damage, EntityLiving entityAttack) { }
+        protected virtual void _OnAttack(DamageSource source, float damage, EntityLiving entityAttack) { }
 
         /// <summary>
         /// Броня на задетых частях: уменьшить урон и износить одежду
         /// </summary>
-        protected virtual float _ApplyArmor(byte source, int parts, float damage) => damage;
+        protected virtual float _ApplyArmor(DamageSource source, int parts, float damage) => damage;
 
         /// <summary>
         /// После обнавления наличие блоков в каких находится сущность
