@@ -13,7 +13,11 @@ namespace Mvk2.Entity
         /// Индекс курочки
         /// </summary>
         public static ushort ChickenId { get; private set; }
-
+        /// <summary>
+        /// Индекс браконьера
+        /// </summary>
+        public static ushort PoacherId { get; private set; }
+        
         /// <summary>
         /// Инициализация Id
         /// </summary>
@@ -24,6 +28,7 @@ namespace Mvk2.Entity
             {
                 alias = Ce.Entities.EntitiesAlias[i];
                 if (alias == "Chicken") ChickenId = i;
+                else if (alias == "Poacher") PoacherId = i;
                 //else if (alias == "Droplet") DropletId = i;
             }
         }
@@ -32,6 +37,7 @@ namespace Mvk2.Entity
         {
             EntitiesReg.RegisterEntityClass("Item", typeof(EntityItemMvk), true);
             EntitiesReg.RegisterEntityClass("Chicken", typeof(EntityChicken));
+            EntitiesReg.RegisterEntityClass("Poacher", typeof(EntityPoacher));
 
             //ModelEntitiesReg.RegisterModelEntityClass("Chick");
             //EntitiesReg.RegisterEntityClass("Robinson", typeof(EntityThrowable));

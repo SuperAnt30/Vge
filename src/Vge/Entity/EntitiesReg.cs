@@ -52,6 +52,10 @@ namespace Vge.Entity
         /// Справочник всех моделей
         /// </summary>
         private static readonly Dictionary<string, ShapeEntity> _shapes = new Dictionary<string, ShapeEntity>();
+        /// <summary>
+        /// Справочник родлителей
+        /// </summary>
+        private static Dictionary<string, JsonCompound> _parentStats = new Dictionary<string, JsonCompound>();
 
         /// <summary>
         /// Инициализация моделей сущности, если window не указывать, прорисовки о статусе не будет (для сервера)
@@ -135,6 +139,7 @@ namespace Vge.Entity
         {
             // Очистить массивы регистрации
             Table.Clear();
+            _parentStats.Clear();
             _jsonModels.Clear();
             _shapes.Clear();
         }
@@ -246,10 +251,12 @@ namespace Vge.Entity
 
                 if (jsonRead.IsThereFile)
                 {
+                    JsonCompound state = _ParentState(jsonRead.Compound);
+
                     ShapeEntity shape = null;
                     if (FlagRender)
                     {
-                        string modelFile = jsonRead.Compound.GetString(Cte.Model);
+                        string modelFile = state.GetString(Cte.Model);
                         if (modelFile == "")
                         {
                             // Отсутствует модель в файле json сущности
@@ -268,10 +275,10 @@ namespace Vge.Entity
                     }
 
                     ResourcesEntity modelEntity = new ResourcesEntity(alias, entityType, shape.Index);
-                    modelEntity.ReadStateFromJson(jsonRead.Compound);
+                    modelEntity.ReadStateFromJson(state);
                     if (FlagRender)
                     {
-                        modelEntity.ReadStateClientFromJson(jsonRead.Compound, shape);
+                        modelEntity.ReadStateClientFromJson(state, shape);
                     }
 
                     Table.Add(alias, modelEntity);
@@ -282,6 +289,68 @@ namespace Vge.Entity
                     throw new Exception(Sr.GetString(Sr.FileMissingJsonEntity, alias));
                 }
             }
+        }
+
+        /// <summary>
+        /// Проверяем наличие парента для стат, если имеется то корректируем JsonCompound и возвращаем с его учётом
+        /// </summary>
+        private static JsonCompound _ParentState(JsonCompound compound)
+        {
+            string parent = compound.GetString("Parent");
+            if (parent != "")
+            {
+                // Имеется родитель
+                if (_parentStats.ContainsKey(parent))
+                {
+                    // Имеется в справочнике
+                    return _SetChildState(_parentStats[parent], compound);
+                }
+                else
+                {
+                    JsonRead jsonRead = new JsonRead(Options.PathEntities + parent + ".json");
+                    if (jsonRead.IsThereFile)
+                    {
+                        JsonCompound state = _ParentState(jsonRead.Compound);
+                        _parentStats.Add(parent, state);
+                        return _SetChildState(state, compound);
+                    }
+                }
+            }
+            return compound;
+        }
+
+        /// <summary>
+        /// Склеить ребёнка к основе для стат блока
+        /// </summary>
+        private static JsonCompound _SetChildState(JsonCompound main, JsonCompound child)
+        {
+            bool add = true;
+            int i, count;
+            List<JsonKeyValue> list = new List<JsonKeyValue>(main.Items);
+
+            foreach (JsonKeyValue json in child.Items)
+            {
+                count = main.Items.Length;
+                for (i = 0; i < count; i++)
+                {
+                    if (main.Items[i].IsKey(json.Key))
+                    {
+                        list[i] = json;
+                        add = false;
+                        break;
+                    }
+                }
+                if (add)
+                {
+                    list.Add(json);
+                }
+                else
+                {
+                    add = true;
+                }
+            }
+
+            return new JsonCompound(list.ToArray());
         }
 
         /// <summary>

@@ -138,6 +138,16 @@ namespace Vge.Entity.Inventory
         /// </summary>
         public virtual void DecrCurrentItem(byte amount) { }
 
+        /// <summary>
+        /// Получить стак одежды по слоту одежды
+        /// </summary>
+        public virtual ItemStack GetCloth(int slotClothId) => null;
+
+        /// <summary>
+        /// Наносим урон предмету (инструменту) без попытки проверки магии и прочего
+        /// </summary>
+        public virtual void DamageItemCloth(int slotClothId, int damage = 1) { }
+
         protected virtual void _Clear() { }
 
         public virtual void WriteToNBT(TagCompound nbt)

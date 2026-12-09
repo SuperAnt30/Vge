@@ -74,7 +74,10 @@ namespace Mvk2.Item.List
             {
                 //for (int i = 0; i < 250; i++)
                 {
-                    EntityBase entity = Ce.Entities.CreateEntityServer(EntitiesRegMvk.ChickenId, worldServer);
+                    EntityBase entity = Ce.Entities.CreateEntityServer(
+                        EntitiesRegMvk.PoacherId, worldServer);
+                    
+                        //EntitiesRegMvk.ChickenId, worldServer);
                     worldServer.EntityDropsEntityInWorld(player, entity, true, false);
                 }
             }

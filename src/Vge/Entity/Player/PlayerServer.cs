@@ -162,7 +162,7 @@ namespace Vge.Entity.Player
             Render = new EntityRenderBase();
             _InitMetaData();
             _InitSize();
-            _CreateInventory();
+            _CreateInventory(true);
         }
 
         /// <summary>

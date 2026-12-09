@@ -18,7 +18,7 @@ namespace Mvk2.Entity.List
         /// <summary>
         /// Инициализация инвенторя
         /// </summary>
-        protected override void _CreateInventory()
+        protected override void _CreateInventory(bool isServer)
         {
             Inventory = new InventoryPlayerClientMvk();
             Inventory.OutsideChanged += Inventory_OutsideChanged;

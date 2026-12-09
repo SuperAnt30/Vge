@@ -229,7 +229,7 @@ namespace Vge.Entity
 
             _InitMetaData();
             _InitSize();
-            _CreateInventory();
+            _CreateInventory(false);
         }
 
         /// <summary>
@@ -249,7 +249,7 @@ namespace Vge.Entity
             _InitMetaData();
             _InitSize();
             _InitPhysics(worldServer.Collision);
-            _CreateInventory();
+            _CreateInventory(true);
             _worldServer = worldServer;
             _InitServer();
         }
@@ -286,8 +286,7 @@ namespace Vge.Entity
         /// <summary>
         /// Создания инвенторя
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        protected virtual void _CreateInventory() { }
+        protected virtual void _CreateInventory(bool isServer) { }
 
         #endregion
 

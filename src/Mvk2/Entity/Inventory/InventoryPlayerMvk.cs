@@ -73,8 +73,7 @@ namespace Mvk2.Entity.Inventory
         /// Получить стак одежды по слоту одежды
         /// </summary>
         /// <param name="slotClothId">[EnumCloth] 1 - правая рука, 2 - Шапка, 8 - Обувь</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public ItemStack GetCloth(int slotClothId)
+        public override ItemStack GetCloth(int slotClothId)
             => GetStackInSlot(PocketCount + slotClothId - 1);
 
         /// <summary>
@@ -82,8 +81,7 @@ namespace Mvk2.Entity.Inventory
         /// </summary>
         /// <param name="slotClothId">[EnumCloth] 1 - правая рука, 2 - Шапка, 8 - Обувь</param>
         /// <param name="damage">Сила урона</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void DamageItemCloth(int slotClothId, int damage = 1)
+        public override void DamageItemCloth(int slotClothId, int damage = 1)
         {
             int slotId = PocketCount + slotClothId - 1;
             GetStackInSlot(slotId)?.DamageItemCloth(_playerServer, damage, slotId);

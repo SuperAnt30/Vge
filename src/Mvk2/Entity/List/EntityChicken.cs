@@ -19,7 +19,7 @@ namespace Mvk2.Entity.List
     {
         public EntityChicken() : base()
         {
-            SolidHeadWithBody = true;// false;
+            //SolidHeadWithBody = false;
            // _persistenceRequired = true;
         }
 
@@ -37,7 +37,6 @@ namespace Mvk2.Entity.List
         /// <summary>
         /// Инициализация размеров сущности
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void _InitSize()
             => Size = SizeLiving = new SizeEntityLiving(this, .3f, .99f, .85f, 6);
             //=> Size = SizeLiving = new SizeEntityLiving(this, .6f, 3.6f, 3.36f, 80);

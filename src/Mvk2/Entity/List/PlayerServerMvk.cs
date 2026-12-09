@@ -97,7 +97,7 @@ namespace Mvk2.Entity.List
         /// <summary>
         /// Инициализация инвенторя
         /// </summary>
-        protected override void _CreateInventory()
+        protected override void _CreateInventory(bool isServer)
         {
             Inventory = InvPlayer = new InventoryPlayerMvk(this);
             InvPlayer.SlotSetted += _InventoryPlayer_SlotSetted;

@@ -1,0 +1,5 @@
+{
+    Parent: "Player",
+    #Model: "Humanoid",
+    Texture: "HumanoidSample"
+}

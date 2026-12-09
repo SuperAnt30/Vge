@@ -59,13 +59,13 @@ namespace Mvk2.Entity.List
 
             _InitMetaData();
             _InitSize();
-            _CreateInventory();
+            _CreateInventory(false);
         }
 
         /// <summary>
         /// Инициализация инвенторя
         /// </summary>
-        protected override void _CreateInventory()
+        protected override void _CreateInventory(bool isServer)
         {
             Inventory = InvPlayer = new InventoryPlayerMvk(null);
             Inventory.OutsideChanged += (sender, e) => Render.OutsideItemChanged();
