@@ -45,7 +45,7 @@ namespace Mvk2.Entity.Damage
         /// <summary>
         /// Атака уже после проверок имунитетов
         /// </summary>
-        protected override void _OnAttack(DamageSource source, float damage, EntityLiving entityAttack)
+        protected override void _OnAttack(DamageSource source, int parts, float damage, EntityLiving entityAttack)
         {
             _health -= damage;
             int count;

@@ -1,6 +1,7 @@
 ﻿using Vge.Entity;
 using Vge.Entity.Particle;
 using Vge.Entity.Player;
+using Vge.Network.Packets.Server;
 using Vge.World;
 using WinGL.Util;
 
@@ -104,7 +105,7 @@ namespace Mvk2.Entity.Damage
         /// <summary>
         /// Атака уже после проверок имунитетов
         /// </summary>
-        protected override void _OnAttack(DamageSource source, float damage, EntityLiving entityAttack)
+        protected override void _OnAttack(DamageSource source, int parts, float damage, EntityLiving entityAttack)
         {
             float health = _entity.GetHealth() - damage;
             _entity.SetHealth(health);
@@ -114,8 +115,8 @@ namespace Mvk2.Entity.Damage
             _entity.GetWorldServer().SpawnParticle(EntitiesFXReg.PartColorId,
                 _entity.SizeLiving.GetCountVolume() * 10, 
                 _entity.GetPositionCenterVec(), _entity.SizeLiving.GetSize(), 10, 0x882222);
-            //worldServer.Tracker.SendToAllTrackingEntityCurrent(this, new PacketS0BAnimation(Id,
-            //        PacketS0BAnimation.EnumAnimation.Hurt, (byte)enumBody));
+            _entity.GetWorldServer().Tracker.SendToAllTrackingEntityCurrent(_entity.Id,
+                new PacketS0BAnimation(_entity.Id, PacketS0BAnimation.EnumAction.Damage, (byte)parts));
             
             if (health <= 0)
             {

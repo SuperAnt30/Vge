@@ -121,7 +121,7 @@ namespace Vge.Entity
                     damage = _ApplyArmor(source, parts, damage);
                     if (damage < 0) damage = 0;
                 }
-                _OnAttack(source, damage, entityAttack);
+                _OnAttack(source, parts, damage, entityAttack);
                 return result;
             }
             return false;
@@ -131,7 +131,7 @@ namespace Vge.Entity
         /// Атака уже после проверок имунитетов
         /// </summary>
         /// <returns>true - урон был нанесён</returns>
-        protected virtual void _OnAttack(DamageSource source, float damage, EntityLiving entityAttack) { }
+        protected virtual void _OnAttack(DamageSource source, int parts, float damage, EntityLiving entityAttack) { }
 
         /// <summary>
         /// Броня на задетых частях: уменьшить урон и износить одежду

@@ -1126,6 +1126,51 @@ namespace Vge.Entity.Player
 
         #endregion
 
+        #region Для рендера
+
+        /// <summary>
+        /// Для эффекта урона плавности уменьшения
+        /// </summary>
+        protected float _damageFlashFx;
+        /// <summary>
+        /// Для эффекта урона, счётчик
+        /// </summary>
+        protected int _damageFlashTickFx;
+        /// <summary>
+        /// Масска урона
+        /// </summary>
+        protected int _damageParts;
+
+        /// <summary>
+        /// Запустить анимацию урона
+        /// </summary>
+        public void DamageStarting(int parts)
+        {
+            _damageFlashFx = 1f;
+            _damageFlashTickFx = 0;
+            _damageParts = parts;
+        }
+
+        /// <summary>
+        /// Эффект урона и или мало хп
+        /// </summary>
+        public virtual float DamageFlash(float timeIndex)
+        {
+            if (_damageFlashFx > 0)
+            {
+                _damageFlashFx -= .05f;
+                _damageFlashTickFx++;
+                return Mth.Abs(Glm.Cos((timeIndex + _damageFlashTickFx) * .1f)) * _damageFlashFx;
+            }
+            else if (GetHealth() < 2)
+            {
+                return Mth.Abs(Glm.Cos((timeIndex + _game.World.GetTickCounter()) * .1f));
+            }
+            return 0;
+        }
+
+        #endregion
+
         /// <summary>
         /// Обновить луч игрока MovingObject
         /// </summary>

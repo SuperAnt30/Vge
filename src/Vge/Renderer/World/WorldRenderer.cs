@@ -408,8 +408,8 @@ namespace Vge.Renderer.World
                     Render.ShaderBindPost(
                         _game.World.GetTickCounter() + timeIndex,
                         _game.Player.InEyeWater,
-                        0//Mth.Abs(Glm.Cos((timeIndex + _game.World.GetTickCounter()) * .1f))
-                        );
+                        _game.Player.DamageFlash(timeIndex)
+                    );
                     _post.DrawScreen();
                 }
 

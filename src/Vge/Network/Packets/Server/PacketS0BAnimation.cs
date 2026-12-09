@@ -42,6 +42,15 @@ namespace Vge.Network.Packets.Server
             Moving = 0;
         }
 
+        public PacketS0BAnimation(int entityId, EnumAction action, byte parts)
+        {
+            EntityId = entityId;
+            Action = action;
+            Code = "";
+            Speed = 0;
+            Moving = parts;
+        }
+
         public PacketS0BAnimation(int entityId, string code, EnumAction action = EnumAction.Code, float speed = 1)
         {
             EntityId = entityId;
@@ -55,7 +64,7 @@ namespace Vge.Network.Packets.Server
         {
             EntityId = stream.Int();
             Action = (EnumAction)stream.Byte();
-            if (Action == EnumAction.Moving)
+            if (Action == EnumAction.Moving || Action == EnumAction.Damage)
             {
                 Moving = stream.Byte();
             }
@@ -74,7 +83,7 @@ namespace Vge.Network.Packets.Server
         {
             stream.Int(EntityId);
             stream.Byte((byte)Action);
-            if (Action == EnumAction.Moving)
+            if (Action == EnumAction.Moving || Action == EnumAction.Damage)
             {
                 stream.Byte(Moving);
             }
@@ -117,7 +126,12 @@ namespace Vge.Network.Packets.Server
             /// <summary>
             /// Анимация закрыть глаза
             /// </summary>
-            EyeClose = 5
+            EyeClose = 5,
+            /// <summary>
+            /// Анимация урона
+            /// </summary>
+            Damage = 6
+
         }
     }
 }

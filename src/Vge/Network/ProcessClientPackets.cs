@@ -256,6 +256,12 @@ namespace Vge.Network
                         entity.Render.SetEyeOpen(true); break;
                     case PacketS0BAnimation.EnumAction.EyeClose:
                         entity.Render.SetEyeOpen(false); break;
+                    case PacketS0BAnimation.EnumAction.Damage:
+                        if (entity is PlayerClientOwner player)
+                        {
+                            player.DamageStarting(packet.Moving);
+                        }
+                        break;
                 }
             }
         }
