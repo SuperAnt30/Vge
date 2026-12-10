@@ -1,6 +1,7 @@
 {
     MaxStackSize: 1,
     MaxDamage: 3000,
+    Protection: 0.1,
     CellsPocket: 2,
     SlotClothIndex: [4, 1],
     Sprite: "Items/Cloth/ShirtBranded",

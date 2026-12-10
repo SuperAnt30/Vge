@@ -40,6 +40,11 @@ namespace Mvk2.Gui.Screens
         protected readonly ControlIcon _icon;
 
         /// <summary>
+        /// Общаяя сила
+        /// </summary>
+        protected Label _labelProtection;
+
+        /// <summary>
         /// Количество ячеек карманов, не меньше 2 (_requiredPocket)
         /// </summary>
         protected readonly byte _pocketCount;
@@ -80,16 +85,26 @@ namespace Mvk2.Gui.Screens
             _slot = new ControlSlot[_GetSlotCount()];
 
             _icon = new ControlIcon(_windowMvk, new RenderSlotMvk(_windowMvk, null));
-
+            
             _player = ((GameModClientMvk)_windowMvk.Game.ModClient).Player;
+            _player.InvPlayer.OutsideChanged += _InvPlayer_OutsideChanged;
             _player.InvPlayer.SlotSetted += _InvPlayer_SlotSetted;
             _player.InvPlayer.LimitPocketChanged += _InvPlayer_LimitPocketChanged;
             _player.InvPlayer.LimitBackpackChanged += _InvPlayer_LimitBackpackChanged;
+
+            _labelProtection = new Label(_windowMvk, _render.FontMain, 176, 32,
+                "All protection " + (int)(_player.GetGeneralProtection() * 100) + "%");
 
             _Init();
 
             _UpPocketEnabled();
             _UpBackpackEnabled();
+        }
+
+        private void _InvPlayer_OutsideChanged(object sender, EventArgs e)
+        {
+            _labelProtection.SetText(
+                "All protection " + (int)(_player.GetGeneralProtection() * 100) + "%");
         }
 
         /// <summary>
@@ -162,7 +177,6 @@ namespace Mvk2.Gui.Screens
         /// <summary>
         /// Количество слотов
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected virtual int _GetSlotCount() => _inventoryCount;
 
         /// <summary>
@@ -243,6 +257,7 @@ namespace Mvk2.Gui.Screens
         protected override void _OnInitialize()
         {
             base._OnInitialize();
+            _AddControls(_labelProtection);
             for (int i = 0; i < _slot.Length; i++)
             {
                 _AddControls(_slot[i]);
@@ -265,6 +280,9 @@ namespace Mvk2.Gui.Screens
             int i;
             int y = PosY + _biasY + 184;
             int x = PosX + 12;
+
+            _labelProtection.SetPosition(x, y - 36);
+
             // Карманы
             for (i = 0; i < _pocketCount; i++)
             {
@@ -336,7 +354,6 @@ namespace Mvk2.Gui.Screens
         /// <summary>
         /// Клик за пределами окна
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void _OnClickOutsideWindow() => _ThrowTheSlot();
 
         /// <summary>

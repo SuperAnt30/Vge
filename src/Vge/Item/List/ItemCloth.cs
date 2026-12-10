@@ -96,11 +96,11 @@ namespace Vge.Item.List
                 {
                     CellsBackpack = (byte)state.GetInt(Cti.CellsBackpack);
                 }
-                else if (state.IsKey(Cti.CellsPocket))
+                if (state.IsKey(Cti.CellsPocket))
                 {
                     CellsPocket = (byte)state.GetInt(Cti.CellsPocket);
                 }
-                else if (state.IsKey(Cti.Protection))
+                if (state.IsKey(Cti.Protection))
                 {
                     Protection = state.GetFloat(Cti.Protection);
                 }

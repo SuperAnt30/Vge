@@ -3,6 +3,7 @@ using Mvk2.Item;
 using System.Runtime.CompilerServices;
 using Vge.Entity.Inventory;
 using Vge.Item;
+using Vge.Item.List;
 
 namespace Mvk2.Entity.Inventory
 {
@@ -75,6 +76,21 @@ namespace Mvk2.Entity.Inventory
         /// <param name="slotClothId">[EnumCloth] 1 - правая рука, 2 - Шапка, 8 - Обувь</param>
         public override ItemStack GetCloth(int slotClothId)
             => GetStackInSlot(PocketCount + slotClothId - 1);
+
+        /// <summary>
+        /// Получить защиту конкретного стака одежды по слоту одежды
+        /// </summary>
+        /// <param name="slotClothId">[EnumCloth] 1 - правая рука, 2 - Шапка, 8 - Обувь</param>
+        public override float GetClothProtection(int slotClothId)
+        {
+            ItemStack stack = GetStackInSlot(PocketCount + slotClothId - 1);
+            if (stack != null && stack.Item is ItemCloth itemCloth)
+            {
+                return itemCloth.Protection;
+            }
+            return 0;
+        }
+
 
         /// <summary>
         /// Наносим урон предмету (инструменту) без попытки проверки магии и прочего

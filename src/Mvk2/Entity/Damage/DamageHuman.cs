@@ -1,8 +1,6 @@
 ﻿using Mvk2.Item;
 using System;
 using Vge.Entity;
-using Vge.Item;
-using Vge.Item.List;
 using WinGL.Util;
 
 namespace Mvk2.Entity.Damage
@@ -22,7 +20,7 @@ namespace Mvk2.Entity.Damage
         /// Веса частей по номеру бита: 0 Feet, 1 Legs, 2 Body, 3 Head.
         /// Объявлен выше _partShare: статические поля инициализируются по порядку в файле
         /// </summary>
-        private static readonly float[] _partWeight = { .1f, .3f, .4f, .2f };
+        public static readonly float[] PartWeight = { .1f, .3f, .4f, .2f };
         /// <summary>
         /// Готовая доля урона каждой части для каждой маски: [parts * 4 + номер бита].
         /// Для незадетой части 0. Считается один раз при загрузке класса
@@ -53,11 +51,11 @@ namespace Mvk2.Entity.Damage
                 float sum = 0f;
                 for (int i = 0; i < 4; i++)
                 {
-                    if ((parts & (1 << i)) != 0) sum += _partWeight[i];
+                    if ((parts & (1 << i)) != 0) sum += PartWeight[i];
                 }
                 for (int i = 0; i < 4; i++)
                 {
-                    if ((parts & (1 << i)) != 0) shares[parts * 4 + i] = _partWeight[i] / sum;
+                    if ((parts & (1 << i)) != 0) shares[parts * 4 + i] = PartWeight[i] / sum;
                 }
             }
             return shares;
@@ -83,19 +81,14 @@ namespace Mvk2.Entity.Damage
 
                 float share = damage * k;
                 int indexCloth = _partToCloth[i];
-                ItemStack stack = _entity.Inventory.GetCloth(indexCloth);
-                if (stack == null)
-                {
-                    result += share;
-                    continue;
-                }
-                if (stack.Item is ItemCloth itemCloth)
-                {
-                    float p = itemCloth.Protection * source.ArmorFactor;
-                    float reduction = p * _armorK / (_armorK + share * source.Penetration);
-                    result += share * (1f - reduction);
-                    _entity.Inventory.DamageItemCloth(indexCloth, Mth.Max(1, (int)(share / 2f)));
-                }
+                float p = _entity.Inventory.GetClothProtection(indexCloth);
+                if (p == 0f) continue;
+                
+                p *= source.ArmorFactor;
+                float reduction = p * _armorK / (_armorK + share * source.Penetration);
+                result += share * (1f - reduction);
+                _entity.Inventory.DamageItemCloth(indexCloth, Mth.Max(1, (int)(share / 2f)));
+                
             }
             Console.WriteLine("ApplyArmor " + damage + " => " + result);
             return result;

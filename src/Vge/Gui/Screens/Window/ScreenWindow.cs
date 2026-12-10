@@ -77,7 +77,6 @@ namespace Vge.Gui.Screens
             _InitTitle();
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected virtual void _InitTitle()
         {
             _labelTitle = new Label(window, window.Render.FontMain, 256, 16,

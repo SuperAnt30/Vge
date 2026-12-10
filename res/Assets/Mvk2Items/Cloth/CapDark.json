@@ -1,6 +1,7 @@
 {
     MaxStackSize: 1,
     MaxDamage: 3000,
+    Protection: 0.05,
     SlotClothIndex: [2, 1],
     Sprite: "Items/Cloth/CapDark",
     SpriteGui: "Items/Cloth/CapDark",

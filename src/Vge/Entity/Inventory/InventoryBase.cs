@@ -144,6 +144,11 @@ namespace Vge.Entity.Inventory
         public virtual ItemStack GetCloth(int slotClothId) => null;
 
         /// <summary>
+        /// Получить защиту конкретного стака одежды по слоту одежды
+        /// </summary>
+        public virtual float GetClothProtection(int slotClothId) => 0;
+
+        /// <summary>
         /// Наносим урон предмету (инструменту) без попытки проверки магии и прочего
         /// </summary>
         public virtual void DamageItemCloth(int slotClothId, int damage = 1) { }

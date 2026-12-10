@@ -3,8 +3,8 @@ using Mvk2.Entity.Inventory;
 using Mvk2.Entity.Particle;
 using Mvk2.Entity.Player;
 using Mvk2.Entity.Render;
+using Mvk2.Item;
 using System;
-using System.Runtime.CompilerServices;
 using Vge.Entity;
 using Vge.Entity.Player;
 using Vge.Games;
@@ -92,9 +92,24 @@ namespace Mvk2.Entity.List
         }
 
         /// <summary>
+        /// Получить общее значение защиты от одежды. Учитывая вес каждой одежды
+        /// </summary>
+        public float GetGeneralProtection()
+        {
+            float head = Inventory.GetClothProtection((int)EnumCloth.Hat); // Шапка
+            float body = Inventory.GetClothProtection((int)EnumCloth.Jacket); // Куртка
+            float legs = Inventory.GetClothProtection((int)EnumCloth.Pants); // Штаны
+            float feet = Inventory.GetClothProtection((int)EnumCloth.Shoes); // Обувь
+
+            return head * DamageHuman.PartWeight[3]
+                + body * DamageHuman.PartWeight[2]
+                + legs * DamageHuman.PartWeight[1]
+                + feet * DamageHuman.PartWeight[0];
+        }
+
+        /// <summary>
         /// Для определения параметров блока чанк и локальные координаты блока
         /// </summary>
-        
         protected override string _ToBlockInfo(ChunkBase chunk, Vector3i pos) 
             => DebugMvk.ToBlockInfo(chunk, pos);
 
