@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Text;
 using Vge.Json;
 using Vge.Util;
 using Vge.World.Block.List;
@@ -27,6 +28,21 @@ namespace Vge.World.Block
         /// </summary>
         public static readonly GeneratingAtlas BlockItemAtlas = new GeneratingAtlas();
 
+#if DEBUG
+        /// <summary>
+        /// Чёрный список параметров json, которые не пишутся в отладочную таблицу BlocksTable.txt.
+        /// Регистр не учитывается. Пример: BlocksReg.DebugTableExclude.Add("Variants");
+        /// Можно заполнять из игры до инициализации блоков, в Release сборке не используется
+        /// </summary>
+        public static readonly HashSet<string> DebugTableExclude = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+             "Variants"
+        };
+        /// <summary>
+        /// Для отладки, json всех зарегистрированных блоков (с учётом Parent) для таблицы BlocksTable.txt
+        /// </summary>
+        private static readonly List<DebugJsonRow> _debugBlocks = new List<DebugJsonRow>();
+#endif
         /// <summary>
         /// Справочник всех форм
         /// </summary>
@@ -35,6 +51,7 @@ namespace Vge.World.Block
         /// Справочник родлителей стат блока
         /// </summary>
         private static Dictionary<string, JsonCompound> _parentStats = new Dictionary<string, JsonCompound>();
+
 
         /// <summary>
         /// Инициализация блоков, если window не указывать, прорисовки о статусе не будет (для сервера)
@@ -57,6 +74,9 @@ namespace Vge.World.Block
         {
             // Создаём графический объект гдля генерации атласа блокоы
             BlockItemAtlas.CreateImage();
+#if DEBUG
+            _debugBlocks.Clear();
+#endif
 
             // Очистить таблицы и вспомогательные данные json
             _Clear();
@@ -65,8 +85,15 @@ namespace Vge.World.Block
         /// <summary>
         /// Инициализация атласа блоков и предметов, после инициализации блоков и предметов
         /// </summary>
-        public static void InitializationAtlas(WindowMain window) 
-            => BlockItemAtlas.EndImage(window.Render.Texture);
+        public static void InitializationAtlas(WindowMain window)
+        {
+            BlockItemAtlas.EndImage(window.Render.Texture);
+#if DEBUG
+            // Для отладки сохранить таблицы блоков и предметов в файлы
+            DebugSaveTable("TableBlocks.txt", _debugBlocks, DebugTableExclude);
+            Vge.Item.ItemsReg.DebugSaveTable();
+#endif
+        }
 
         /// <summary>
         /// Корректировка блоков после загрузки, если загрузки нет,
@@ -154,6 +181,9 @@ namespace Vge.World.Block
                 }
                 blockObject.InitAliasAndJoinN1(alias, state, new JsonCompound(shapes.ToArray()));
                 Table.Add(alias, blockObject);
+#if DEBUG
+                _debugBlocks.Add(new DebugJsonRow(alias, path, state));
+#endif
             }
             else
             {
@@ -295,5 +325,174 @@ namespace Vge.World.Block
         }
 
         #endregion
+
+#if DEBUG
+
+        #region Debug
+
+        /// <summary>
+        /// Максимальная длинна текста в ячейке Excel 32767, берём с запасом
+        /// </summary>
+        private const int _debugMaxCell = 32000;
+
+        /// <summary>
+        /// Данные блока или предмета для отладочной таблицы
+        /// </summary>
+        internal struct DebugJsonRow
+        {
+            public readonly string Alias;
+            public readonly string Path;
+            public readonly JsonCompound State;
+
+            public DebugJsonRow(string alias, string path, JsonCompound state)
+            {
+                Alias = alias;
+                Path = path.TrimEnd(System.IO.Path.DirectorySeparatorChar);
+                State = state;
+            }
+        }
+
+        /// <summary>
+        /// Отладка, сохранить таблицу всех блоков (или предметов) со всеми атрибутами json.
+        /// Колонки разделены табуляцией, первая строка заголовок, удобно открывать в Excel.
+        /// Колонки это объединение всех ключей json всех строк, в порядке первого появления,
+        /// кроме ключей из чёрного списка exclude.
+        /// </summary>
+        internal static void DebugSaveTable(string fileName, List<DebugJsonRow> rows, HashSet<string> exclude)
+        {
+            // Собираем все ключи (без учёта регистра, как и JsonKeyValue.IsKey)
+            List<string> keys = new List<string>();
+            Dictionary<string, int> keyIndex = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (DebugJsonRow block in rows)
+            {
+                foreach (JsonKeyValue json in block.State.Items)
+                {
+                    if (!exclude.Contains(json.Key) && !keyIndex.ContainsKey(json.Key))
+                    {
+                        keyIndex.Add(json.Key, keys.Count);
+                        keys.Add(json.Key);
+                    }
+                }
+            }
+
+            StringBuilder sb = new StringBuilder();
+            // Заголовок
+            sb.Append("Id\tAlias\tPath");
+            foreach (string key in keys)
+            {
+                sb.Append('\t').Append(_DebugCell(key));
+            }
+            sb.Append("\r\n");
+
+            // Строки блоков
+            string[] row = new string[keys.Count];
+            int index;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                DebugJsonRow block = rows[i];
+                Array.Clear(row, 0, row.Length);
+                foreach (JsonKeyValue json in block.State.Items)
+                {
+                    if (keyIndex.TryGetValue(json.Key, out index))
+                    {
+                        row[index] = _DebugJsonToString(json.Value);
+                    }
+                }
+                sb.Append(i).Append('\t').Append(_DebugCell(block.Alias))
+                    .Append('\t').Append(_DebugCell(block.Path));
+                foreach (string cell in row)
+                {
+                    sb.Append('\t');
+                    if (cell != null) sb.Append(_DebugCell(cell));
+                }
+                sb.Append("\r\n");
+            }
+
+            // UTF-8 с BOM, чтоб Excel корректно показал кириллицу
+            using (StreamWriter file = new StreamWriter(fileName, false, new UTF8Encoding(true)))
+            {
+                file.Write(sb.ToString());
+            }
+        }
+
+        /// <summary>
+        /// Подготовить текст ячейки: убрать табуляцию и переносы, обрезать под лимит Excel,
+        /// и не дать Excel принять значение за формулу
+        /// </summary>
+        private static string _DebugCell(string value)
+        {
+            value = value.Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' ');
+            if (value.Length > _debugMaxCell)
+            {
+                value = value.Substring(0, _debugMaxCell) + "...";
+            }
+            if (value.Length > 0 && (value[0] == '=' || value[0] == '+'))
+            {
+                value = "'" + value;
+            }
+            return value;
+        }
+
+        /// <summary>
+        /// Компактная строка json для ячейки: значение как есть, объект и массив в одну строку
+        /// </summary>
+        private static string _DebugJsonToString(object value)
+        {
+            StringBuilder sb = new StringBuilder();
+            _DebugJsonAppend(sb, value, true);
+            return sb.ToString();
+        }
+
+        private static void _DebugJsonAppend(StringBuilder sb, object value, bool root)
+        {
+            if (value is JsonValue)
+            {
+                string s = ((JsonValue)value).Value ?? "";
+                double d;
+                if (root || s == "true" || s == "false"
+                    || double.TryParse(s, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out d))
+                {
+                    sb.Append(s);
+                }
+                else
+                {
+                    sb.Append('"').Append(s.Replace("\"", "\\\"")).Append('"');
+                }
+            }
+            else if (value is JsonArray)
+            {
+                JsonArray array = (JsonArray)value;
+                sb.Append('[');
+                int count = array.Items != null ? array.Items.Length : 0;
+                for (int i = 0; i < count; i++)
+                {
+                    if (i > 0) sb.Append(',');
+                    _DebugJsonAppend(sb, array.Items[i], false);
+                }
+                sb.Append(']');
+            }
+            else if (value is JsonCompound)
+            {
+                JsonCompound compound = (JsonCompound)value;
+                sb.Append('{');
+                int count = compound.Items != null ? compound.Items.Length : 0;
+                for (int i = 0; i < count; i++)
+                {
+                    if (i > 0) sb.Append(',');
+                    sb.Append(compound.Items[i].Key).Append(':');
+                    _DebugJsonAppend(sb, compound.Items[i].Value, false);
+                }
+                sb.Append('}');
+            }
+            else if (value != null)
+            {
+                sb.Append(value.ToString());
+            }
+        }
+
+        #endregion
+
+#endif
     }
 }

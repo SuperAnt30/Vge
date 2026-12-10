@@ -37,6 +37,21 @@ namespace Vge.Item
         /// </summary>
         private static Dictionary<string, JsonCompound> _parentStats = new Dictionary<string, JsonCompound>();
 
+#if DEBUG
+        /// <summary>
+        /// Чёрный список параметров json, которые не пишутся в отладочную таблицу ItemsTable.txt.
+        /// Регистр не учитывается. Пример: ItemsReg.DebugTableExclude.Add("Shape");
+        /// Можно заполнять из игры до инициализации предметов, в Release сборке не используется
+        /// </summary>
+        public static readonly HashSet<string> DebugTableExclude = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+          //   "Shape", "ViewGui", ""
+        };
+        /// <summary>
+        /// Для отладки, json всех зарегистрированных предметов (с учётом Parent) для таблицы ItemsTable.txt
+        /// </summary>
+        private static readonly List<BlocksReg.DebugJsonRow> _debugItems = new List<BlocksReg.DebugJsonRow>();
+#endif
 
         /// <summary>
         /// Инициализация блоков, если window не указывать, прорисовки о статусе не будет (для сервера)
@@ -57,6 +72,9 @@ namespace Vge.Item
         /// </summary>
         private static void _InitializationBegin()
         {
+#if DEBUG
+            _debugItems.Clear();
+#endif
             // Очистить таблицы и вспомогательные данные json
             _Clear();
 
@@ -164,6 +182,9 @@ namespace Vge.Item
                     throw new Exception(Sr.GetString(Sr.TheFigureItemIsMissing, alias));
                 }
                 Table.Add(alias, itemObject);
+#if DEBUG
+                _debugItems.Add(new BlocksReg.DebugJsonRow(alias, path, state));
+#endif
             }
             else
             {
@@ -172,6 +193,17 @@ namespace Vge.Item
 
             //_window.LScreen.Process("Item init " + alias);
             //_window.DrawFrame();
+        }
+
+        /// <summary>
+        /// Отладка, сохранить таблицу всех предметов со всеми атрибутами json в ItemsTable.txt.
+        /// Вызывается после регистрации предметов (из BlocksReg.InitializationAtlas), в Release ничего не делает
+        /// </summary>
+        public static void DebugSaveTable()
+        {
+#if DEBUG
+            BlocksReg.DebugSaveTable("TableItems.txt", _debugItems, DebugTableExclude);
+#endif
         }
 
         #region Shape
