@@ -84,3 +84,10 @@ ClothBackpack:Рюкзак
 ClothPants:Штаны
 ClothBelt:Пояс
 ClothShoes:Обувь
+Level:Уровень
+Damage:Повреждение
+CellsPocket:Ячеек кармана
+CellsBackpack:Ячеек рюкзака
+Protection:Защита
+Liter:Литров
+Fartune:Удача

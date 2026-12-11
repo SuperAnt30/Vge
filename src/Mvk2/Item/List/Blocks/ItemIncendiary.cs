@@ -152,18 +152,16 @@ namespace Mvk2.Item.List.Blocks
         {
             base.SetToolTipLang(toolTip);
             _toolTip = _toolTip + ChatStyle.Br + "-" + ChatStyle.Br
-                + "Level {0}" + ChatStyle.Br
-                + "Fartune {1}" + ChatStyle.Br
-                + "{2} [{3}]";
+                + L.T("Level") + " " + Level + ChatStyle.Br
+                + L.T("Fartune") + " " + (int)(Fartune * 100) + "%" + ChatStyle.Br
+                + "{0}"
+                + " [" + Pause + "]";
         }
 
         /// <summary>
         /// Текст в подсказке для GUI
         /// </summary>
         public override string GetToolTip(ItemStack stack)
-            => string.Format(_toolTip,
-                Level, (int)(Fartune * 100),
-                stack.ToStringDamaged(),
-                Pause);
+            => string.Format(_toolTip, stack.ToStringDamaged());
     }
 }

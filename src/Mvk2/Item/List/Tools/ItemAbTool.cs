@@ -74,24 +74,21 @@ namespace Mvk2.Item.List.Tools
         {
             base.SetToolTipLang(toolTip);
             _toolTip = _toolTip + ChatStyle.Br + "-" + ChatStyle.Br
-                + "Level {0}" + ChatStyle.Br
-                + "Damage {1}" + ChatStyle.Br
-                + "{2} [{3} {4}]";
+                + L.T("Level") + " " + Level + ChatStyle.Br
+                + L.T("Damage") + " " + _damage + ChatStyle.Br
+                + "{0}" 
+                + " [" + Pause + ", " + Acceleration +"]";
         }
 
         /// <summary>
         /// Текст в подсказке для GUI
         /// </summary>
         public override string GetToolTip(ItemStack stack)
-            => string.Format(_toolTip, 
-                Level, _damage,
-                stack.ToStringDamaged(),
-                Pause, Acceleration);
+            => string.Format(_toolTip, stack.ToStringDamaged());
 
         /// <summary>
         /// Получить урон для атаки предметом который в руке
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override float GetDamageToAttack() => _damage;
 
         /// <summary>

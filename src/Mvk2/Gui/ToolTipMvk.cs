@@ -1,6 +1,5 @@
 ﻿using Mvk2.Renderer;
 using Vge.Gui;
-using Vge.Renderer;
 using Vge.Renderer.Mesh;
 
 namespace Mvk2.Gui
@@ -42,6 +41,7 @@ namespace Mvk2.Gui
             int y2 = _sizeText.Y + 12 * Gi.Si;
 
             float a = 1f;
+            float a2 = .85f;
             float rBg = .396f;
             float gBg = .333f;
             float bBg = .38f;
@@ -59,15 +59,15 @@ namespace Mvk2.Gui
                 //x2, y2, 0, 0, rBg, gBg, bBg, a,
                 //x2, y1, 0, 0, rBg, gBg, bBg, a,
 
-                x1, y1, 0, 0, 1, 1, 1, a,
-                x1, y2, 0, 0, 1, 1, 1, a,
-                x2, y2, 0, 0, 1, 1, 1, a,
-                x2, y1, 0, 0, 1, 1, 1, a,
+                //x1, y1, 0, 0, 1, 1, 1, a,
+                //x1, y2, 0, 0, 1, 1, 1, a,
+                //x2, y2, 0, 0, 1, 1, 1, a,
+                //x2, y1, 0, 0, 1, 1, 1, a,
 
-                x1 + si, y1 + si, 0, 0, rBg, gBg, bBg, a,
-                x1 + si, y2 - si, 0, 0, rBg, gBg, bBg, a,
-                x2 - si, y2 - si, 0, 0, rBg, gBg, bBg, a,
-                x2 - si, y1 + si, 0, 0, rBg, gBg, bBg, a,
+                x1 + si, y1 + si, 0, 0, rBg, gBg, bBg, a2,
+                x1 + si, y2 - si, 0, 0, rBg, gBg, bBg, a2,
+                x2 - si, y2 - si, 0, 0, rBg, gBg, bBg, a2,
+                x2 - si, y1 + si, 0, 0, rBg, gBg, bBg, a2,
 
                 // up
                 x1, y1 - si, 0, 0, r, g, b, a,
@@ -75,11 +75,22 @@ namespace Mvk2.Gui
                 x2, y1, 0, 0, r, g, b, a,
                 x2, y1 - si, 0, 0, r, g, b, a,
 
-                // up
+                x1, y1, 0, 0, 1, 1, 1, a,
+                x1, y1 + si, 0, 0, 1, 1, 1, a,
+                x2, y1 + si, 0, 0, 1, 1, 1, a,
+                x2, y1, 0, 0, 1, 1, 1, a,
+
+                // down
                 x1, y2, 0, 0, r, g, b, a,
                 x1, y2 + si, 0, 0, r, g, b, a,
                 x2, y2 + si, 0, 0, r, g, b, a,
                 x2, y2, 0, 0, r, g, b, a,
+
+                x1, y2 - si, 0, 0, 1, 1, 1, a,
+                x1, y2, 0, 0, 1, 1, 1, a,
+                x2, y2, 0, 0, 1, 1, 1, a,
+                x2, y2 - si, 0, 0, 1, 1, 1, a,
+                
 
                 // left
                 x1 - si, y1, 0, 0, r, g, b, a,
@@ -87,11 +98,21 @@ namespace Mvk2.Gui
                 x1, y2, 0, 0, r, g, b, a,
                 x1, y1, 0, 0, r, g, b, a,
 
+                x1, y1, 0, 0, 1, 1, 1, a,
+                x1, y2, 0, 0, 1, 1, 1, a,
+                x1 + si, y2, 0, 0, 1, 1, 1, a,
+                x1 + si, y1, 0, 0, 1, 1, 1, a,
+
                 // right
                 x2, y1, 0, 0, r, g, b, a,
                 x2, y2, 0, 0, r, g, b, a,
                 x2 + si, y2, 0, 0, r, g, b, a,
-                x2 + si, y1, 0, 0, r, g, b, a
+                x2 + si, y1, 0, 0, r, g, b, a,
+
+                x2 - si, y1, 0, 0, 1, 1, 1, a,
+                x2 - si, y2, 0, 0, 1, 1, 1, a,
+                x2, y2, 0, 0, 1, 1, 1, a,
+                x2, y1, 0, 0, 1, 1, 1, a
             });
 
             _biasX = 8 * Gi.Si;

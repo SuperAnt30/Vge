@@ -83,6 +83,7 @@ namespace Vge.Util
                 case "SizeInterface": Options.SizeInterface = int.Parse(value); return true;
                 case "AmbientOcclusion": Options.AmbientOcclusion = value == "1"; return true;
                 case "Shadow": Options.Shadow = value == "1"; return true;
+                case "PostProcess": Options.PostProcess = value == "1"; return true;
                 case "Fps": Options.Fps = int.Parse(value); return true;
                 case "Fov": Options.Fov = int.Parse(value); return true;
                 case "SoundVolume": Options.SoundVolume = int.Parse(value); return true;

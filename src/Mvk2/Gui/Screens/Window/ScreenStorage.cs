@@ -92,7 +92,7 @@ namespace Mvk2.Gui.Screens
             _player.InvPlayer.LimitPocketChanged += _InvPlayer_LimitPocketChanged;
             _player.InvPlayer.LimitBackpackChanged += _InvPlayer_LimitBackpackChanged;
 
-            _labelProtection = new Label(_windowMvk, _render.FontMain, 176, 32,
+            _labelProtection = new Label(_windowMvk, _render.FontSmall, 176, 32,
                 "All protection " + (int)(_player.GetGeneralProtection() * 100) + "%");
 
             _Init();

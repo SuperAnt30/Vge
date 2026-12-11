@@ -24,7 +24,7 @@ namespace Mvk2.Item.List.Blocks
             base.SetToolTipLang(toolTip);
             _toolTip = _toolTip + ChatStyle.Br + "-" + ChatStyle.Br
                 + L.T("Liter") + " 0" + ChatStyle.Br
-                + "Damage {0}";
+                + "{0}";
         }
 
         /// <summary>

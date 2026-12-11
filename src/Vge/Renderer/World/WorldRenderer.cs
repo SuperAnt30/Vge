@@ -318,6 +318,9 @@ namespace Vge.Renderer.World
         {
             if (_isWorldDrawRun)
             {
+                bool post = Options.PostProcess;
+                if (post && !_post.IsReady) post = false;
+
 #if DEBUG
                 if (!_flagDrawDebug)
                 {
@@ -361,7 +364,7 @@ namespace Vge.Renderer.World
                     // --- Конец сцены ТЕНЕЙ
 
                     // Меняем буфер экрана
-                    if (!Options.PostProcess)
+                    if (!post)
                     {
                         gl.BindFramebuffer(GL.GL_FRAMEBUFFER, 0);
                         gl.Viewport(0, 0, Gi.Width, Gi.Height);
@@ -369,7 +372,7 @@ namespace Vge.Renderer.World
                 }
 
                 // Вместо экрана — во внеэкранный буфер
-                if (Options.PostProcess) _post.BeginScene();
+                if (post) _post.BeginScene();
 
                 // --- Начало сцены
                 gl.ClearColor(ColorFog.X, ColorFog.Y, ColorFog.Z, 1f);
@@ -400,7 +403,7 @@ namespace Vge.Renderer.World
 
                 // --- Конец сцены
 
-                if (Options.PostProcess)
+                if (post)
                 {
                     // Вывод на экран с эффектами
                     _post.EndScene();

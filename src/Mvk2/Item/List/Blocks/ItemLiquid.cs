@@ -46,15 +46,15 @@ namespace Mvk2.Item.List.Blocks
         {
             base.SetToolTipLang(toolTip);
             _toolTip = _toolTip + ChatStyle.Br + "-" + ChatStyle.Br
-                + L.T("Liter") + " {0}" + ChatStyle.Br
-                + "Damage {1}";
+                + L.T("Liter") + " {1}" + ChatStyle.Br
+                + "{0}";
         }
 
         /// <summary>
         /// Текст в подсказке для GUI
         /// </summary>
         public override string GetToolTip(ItemStack stack)
-            => string.Format(_toolTip, stack.Met * 2, stack.ToStringDamaged());
+            => string.Format(_toolTip, stack.ToStringDamaged(), stack.Met * 2);
 
         /// <summary>
         /// Создать структура блок да установки

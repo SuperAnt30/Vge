@@ -37,10 +37,19 @@ namespace Vge.Renderer.World
         }
 
         /// <summary>
+        /// Буфер создан и готов к работе
+        /// </summary>
+        public bool IsReady => _fbo != 0;
+
+        /// <summary>
         /// Создать или пересоздать буфер под размер окна. Вызывать при старте и при изменении размера
         /// </summary>
         public void Resize(int width, int height)
         {
+            // Окно свёрнуто или закрывается — размер 0, буфер не трогаем.
+            // Старый остаётся, при разворачивании придёт нормальный размер
+            if (width <= 0 || height <= 0) return;
+
             if (width == _width && height == _height && _fbo != 0) return;
             _DeleteBuffers();
             _width = width;
@@ -79,7 +88,12 @@ namespace Vge.Renderer.World
             gl.BindFramebuffer(GL.GL_FRAMEBUFFER, 0);
             if (status != GL.GL_FRAMEBUFFER_COMPLETE)
             {
-                throw new Exception("PostProcess: framebuffer не готов, статус 0x" + status.ToString("X"));
+                // Не роняем игру: без постобработки мир просто рисуется сразу в экран
+                _DeleteBuffers();
+                _width = _height = 0;
+#if DEBUG
+                Console.WriteLine("PostProcess: framebuffer не готов, статус 0x" + status.ToString("X"));
+#endif
             }
         }
 

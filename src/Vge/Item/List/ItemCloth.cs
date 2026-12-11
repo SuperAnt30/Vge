@@ -114,20 +114,23 @@ namespace Vge.Item.List
         public override void SetToolTipLang(string toolTip)
         {
             base.SetToolTipLang(toolTip);
-            _toolTip = _toolTip + ChatStyle.Br + "-" + ChatStyle.Br
-                + L.T("Cloth" + PutOnBody) + ChatStyle.Br
-                + "CellsPocket {0}" + ChatStyle.Br
-                + "CellsBackpack {1}" + ChatStyle.Br
-                + "Protection {2}%" + ChatStyle.Br
-                + "Damage {3}";
+            _toolTip = _toolTip + ChatStyle.Br + "-" + ChatStyle.Br 
+                + L.T("Cloth" + PutOnBody) + ChatStyle.Br;
+
+            if (CellsPocket != 0) 
+                _toolTip += L.T("CellsPocket") + " " + CellsPocket + ChatStyle.Br;
+            if (CellsBackpack != 0) 
+                _toolTip += L.T("CellsBackpack") + " " + CellsBackpack + ChatStyle.Br;
+            if (Protection != 0) 
+                _toolTip += L.T("Protection") + " " + (int)(Protection * 100) + "%" + ChatStyle.Br;
+
+            _toolTip += "{0}";
         }
 
         /// <summary>
         /// Текст в подсказке для GUI
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override string GetToolTip(ItemStack stack) 
-            => string.Format(_toolTip, 
-            CellsPocket, CellsBackpack, (int)(Protection * 100), stack.ToStringDamaged());
+            => string.Format(_toolTip, stack.ToStringDamaged());
     }
 }
