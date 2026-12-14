@@ -846,7 +846,7 @@ namespace Vge.Entity.Player
                 SetPositionServer(-312, 60, 130);
             }
             // 2. Фиксим все параметры
-            SetHealth(_GetHelathMax());
+            SetHealth(GetHelathMax());
             SetAir(DamageBase.AirDefault);
             Damage.Respawn();
             // тут сбросить все активные блоки, открытие инвентари

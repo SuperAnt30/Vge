@@ -7,7 +7,8 @@ namespace Vge.Renderer.Mesh
     /// </summary>
     public class MeshGuiColor : MeshBase
     {
-        public MeshGuiColor(GL gl) : base(gl) { }
+        public MeshGuiColor(GL gl, uint typeDraw = GL.GL_STATIC_DRAW) : base(gl) 
+            => _typeDraw = typeDraw;
 
         protected override void _InitAtributs()
             => _InitAtributs(new int[] { 2, 2, 4 });
@@ -20,10 +21,9 @@ namespace Vge.Renderer.Mesh
             _countVertices = count / _vertexSize;
             _gl.BindVertexArray(_vao);
             _gl.BindBuffer(GL.GL_ARRAY_BUFFER, _vbo);
-            _gl.BufferData(GL.GL_ARRAY_BUFFER, count, vertices, GL.GL_STATIC_DRAW);
+            _gl.BufferData(GL.GL_ARRAY_BUFFER, count, vertices, _typeDraw);
             _gl.BindBuffer(GL.GL_ELEMENT_ARRAY_BUFFER, _ebo);
-            _gl.BufferData(GL.GL_ELEMENT_ARRAY_BUFFER, _QuadIndices(), GL.GL_STATIC_DRAW);
+            _gl.BufferData(GL.GL_ELEMENT_ARRAY_BUFFER, _QuadIndices(), _typeDraw);
         }
-
     }
 }

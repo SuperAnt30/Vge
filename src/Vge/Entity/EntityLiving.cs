@@ -401,7 +401,7 @@ namespace Vge.Entity
             base._InitMetaData();
             // флаги 0-горит; 1-крадется; 2-едет на чем-то; 3-бегает; 4-ест; 5-невидимый
             MetaData.Set(0, (byte)0);
-            MetaData.Set(1, _GetHelathMax()); // здоровье
+            MetaData.Set(1, GetHelathMax()); // здоровье
         }
 
         /// <summary>
@@ -548,12 +548,12 @@ namespace Vge.Entity
         /// Задать уровень здоровья
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void SetHealth(float health) => MetaData.UpdateObject(1, Mth.Clamp(health, 0, _GetHelathMax()));
+        public void SetHealth(float health) => MetaData.UpdateObject(1, Mth.Clamp(health, 0, GetHelathMax()));
 
         /// <summary>
         /// Максимальное значение здоровья сущности
         /// </summary>
-        protected virtual float _GetHelathMax() => 10;
+        public virtual float GetHelathMax() => 10;
 
         /// <summary>
         /// Мертвые и спящие существа не могут двигаться
@@ -564,7 +564,7 @@ namespace Vge.Entity
         /// Максимальное ли здоровье
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool IsHealthMax() => GetHealth() == _GetHelathMax();
+        public bool IsHealthMax() => GetHealth() == GetHelathMax();
 
         /// <summary>
         /// Умирает
@@ -581,7 +581,7 @@ namespace Vge.Entity
             if (health > 0)
             {
                 float healthNew = health + amount;
-                if (healthNew > _GetHelathMax()) healthNew = _GetHelathMax();
+                if (healthNew > GetHelathMax()) healthNew = GetHelathMax();
                 if (health != healthNew)
                 {
                     SetHealth(healthNew);

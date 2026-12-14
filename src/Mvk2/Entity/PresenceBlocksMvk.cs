@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System;
+using System.Runtime.CompilerServices;
 using Vge.Entity;
 using Vge.Entity.Physics;
 using Vge.Entity.Sizes;
@@ -148,7 +149,7 @@ namespace Mvk2.Entity
                 && _entity is EntityLiving entityLiving)
             {
                 // Коробка
-                AxisAlignedBB aabb = sizeBox.GetBoundingBox().Expand(-.2f, -.4f, -.2f);
+                AxisAlignedBB aabb = sizeBox.GetBoundingBox().Expand(-.2f, -.1f, -.2f);
                 int x = Mth.Floor(_entity.PosX);
                 int z = Mth.Floor(_entity.PosZ);
                 int jumpLiquidY = Mth.Floor(_entity.Size.GetHeight() * PhysicsGround.FactorJumpLiquid + _entity.PosY);
@@ -202,6 +203,7 @@ namespace Mvk2.Entity
                 _CheckBlock(blockPos, world.GetBlockState(blockPos));
                 IsNoAir = IsJumpLiquid = IsSurface = IsInLiquid;
             }
+            
 
             BlockBase block = world.GetBlockState(new BlockPos(
                     _entity.PosX, _entity.PosY - .5f, _entity.PosZ)).GetBlock();

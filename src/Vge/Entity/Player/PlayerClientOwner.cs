@@ -663,8 +663,6 @@ namespace Vge.Entity.Player
         /// <param name="deltaTime">Дельта последнего тика в mc</param>
         public override void UpdateClient(WorldClient world, float deltaTime)
         {
-            
-
             // Такты изминения глаз при присидании, и угол обзора при ускорении.
             // Должны быть до base.Update()
             Eye.Update();
@@ -1167,6 +1165,17 @@ namespace Vge.Entity.Player
                 return Mth.Abs(Glm.Cos((timeIndex + _game.World.GetTickCounter()) * .1f));
             }
             return 0;
+        }
+
+        /// <summary>
+        /// Получить маску урона куда попал, для рендера. После сбросит маску в ноль
+        /// </summary>
+        public int GetDamageParts()
+        {
+            if (_damageParts == 0) return 0;
+            int parts = _damageParts;
+            _damageParts = 0;
+            return parts;
         }
 
         #endregion

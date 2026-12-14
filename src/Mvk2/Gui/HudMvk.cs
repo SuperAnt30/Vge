@@ -1,5 +1,10 @@
-﻿using Mvk2.Entity.Inventory;
+﻿using Mvk2.Entity.Damage;
+using Mvk2.Entity.Inventory;
+using Mvk2.Item;
 using Mvk2.Renderer;
+using System;
+using System.Security.Cryptography;
+using Vge.Entity;
 using Vge.Games;
 using Vge.Gui.Huds;
 using Vge.Item;
@@ -30,6 +35,15 @@ namespace Mvk2.Gui
         /// </summary>
         private readonly MeshGuiColor _meshInventorySelect;
         /// <summary>
+        /// Сетка ХП и выносливости
+        /// </summary>
+        private readonly MeshGuiColor _meshHpSta;
+        /// <summary>
+        /// Сетка ХП и выносливости
+        /// </summary>
+        private readonly MeshGuiColor _meshArmor;
+
+        /// <summary>
         /// Рендер слотов
         /// </summary>
         private readonly RenderSlots _renderSlots;
@@ -48,12 +62,20 @@ namespace Mvk2.Gui
         /// </summary>
         private byte _limitPocket;
 
+        private int _hpPrev;
+        private int _hpPause;
+
+        private int _partsPrev;
+        private int _partsPause;
+
         public HudMvk(GameBase game, RenderMvk renderMvk) : base(game)
         {
             _renderMvk = renderMvk;
             gl = game.GetOpenGL();
             _meshInventoryBg = new MeshGuiColor(gl);
             _meshInventorySelect = new MeshGuiColor(gl);
+            _meshArmor = new MeshGuiColor(gl);
+            _meshHpSta = new MeshGuiColor(gl, GL.GL_STREAM_DRAW);
             _renderSlots = new RenderSlots(renderMvk);
 
             //_font = _renderMvk.FontMain;
@@ -112,6 +134,22 @@ namespace Mvk2.Gui
             _listBuffer.AddRange(RenderFigure.Rectangle(x - 56 * Gi.Si, y, x - 8 * Gi.Si, y + h,
                 0, .125f, .09375f, .22265625f));
 
+            // Сетка фона ХП
+            _listBuffer.AddRange(RenderFigure.Rectangle(wc - 220 * Gi.Si, y - 11 * Gi.Si,
+                wc - 2 * Gi.Si, y - 1 * Gi.Si,
+                0, .25f, .42578125f, .26953125f));
+
+            // Сетка фона Выносливости
+            _listBuffer.AddRange(RenderFigure.Rectangle(wc + 2 * Gi.Si, y - 11 * Gi.Si,
+                wc + 220 * Gi.Si, y - 1 * Gi.Si,
+                0, .25f, .42578125f, .26953125f));
+
+            // Сетка брони
+            _listBuffer.AddRange(RenderFigure.Rectangle(wc + 226 * Gi.Si, y - 9 * Gi.Si,
+                wc + 256 * Gi.Si, y + 49 * Gi.Si,
+                .6875f, .125f, .74609375f, .23828125f));
+
+
             // Заполняем сетку фона
             _meshInventoryBg.Reload(_listBuffer.GetBufferAll(), _listBuffer.Count);
 
@@ -142,6 +180,43 @@ namespace Mvk2.Gui
                 itemStack = _inventoryPlayer.GetStackInSlot(i);
                 _RenderItemStack(itemStack, x + 6 + i * 36, y);
             }
+
+            _listBuffer.Clear();
+
+            x = Gi.Width / 2 + 226 * Gi.Si;
+            y = Gi.Height - 67 * Gi.Si;
+
+            
+
+            // Инвентарь одежды
+            if (_inventoryPlayer.GetClothProtection((int)EnumCloth.Hat) != 0) // Шапка
+            {
+                _listBuffer.AddRange(RenderFigure.Rectangle(x, y,
+                    x + 30 * Gi.Si, y + 58 * Gi.Si,
+                    .75f, .125f, .80859375f, .23828125f));
+            }
+            if (_inventoryPlayer.GetClothProtection((int)EnumCloth.Jacket) != 0) // Куртка
+            {
+                _listBuffer.AddRange(RenderFigure.Rectangle(x, y,
+                    x + 30 * Gi.Si, y + 58 * Gi.Si,
+                    .8125f, .125f, .87109375f, .23828125f));
+            }
+            if (_inventoryPlayer.GetClothProtection((int)EnumCloth.Pants) != 0) // Штаны
+            {
+                _listBuffer.AddRange(RenderFigure.Rectangle(x, y,
+                    x + 30 * Gi.Si, y + 58 * Gi.Si,
+                    .875f, .125f, .93359375f, .23828125f));
+            }
+            if (_inventoryPlayer.GetClothProtection((int)EnumCloth.Shoes) != 0) // Обувь
+            {
+                _listBuffer.AddRange(RenderFigure.Rectangle(x, y,
+                    x + 30 * Gi.Si, y + 58 * Gi.Si,
+                    .9375f, .125f, .99609375f, .23828125f));
+            }
+
+            // Заполняем сетку фона
+            _meshArmor.Reload(_listBuffer.GetBufferAll(), _listBuffer.Count);
+
             // После рендера
             _renderSlots.AfterRender();
         }
@@ -159,7 +234,150 @@ namespace Mvk2.Gui
             }
         }
 
+        private void _RenderStats()
+        {
+            int wc = Gi.Width / 2;
+            int y = Gi.Height - 58 * Gi.Si;
+
+            float healthMax = _game.Player.GetHelathMax();
+            float health = _game.Player.GetHealth();
+
+            int hp = (int)(health * 214 / healthMax);
+
+            _listBuffer.Clear();
+
+            int xh = wc - 218 * Gi.Si;
+            int hp0;
+            float vh0;
+
+            // Сетка фона ХП width = 214
+            // 214 = .41796875
+            if (_hpPrev == hp)
+            {
+                hp0 = hp;
+                vh0 = .001953125f * hp0;
+                _hpPause = 10;
+            }
+            else
+            {
+                int hp1;
+                if (_hpPrev < hp)
+                {
+                    // Лечимся
+                    hp0 = _hpPrev;
+                    hp1 = hp;
+                    _hpPrev += 2;
+                    if (_hpPrev > hp) _hpPrev = hp;
+                }
+                else
+                {
+                    // Теряем здоровье
+                    hp0 = hp;
+                    hp1 = _hpPrev;
+
+                    if (_hpPause > 0)
+                    {
+                        _hpPause--;
+                    }
+                    else
+                    {
+                        _hpPrev -= 2;
+                        if (_hpPrev < hp) _hpPrev = hp;
+                    }
+                }
+                vh0 = .001953125f * hp0;
+                float vh1 = .001953125f * hp1;
+
+                _listBuffer.AddRange(RenderFigure.Rectangle(xh + hp0 * Gi.Si, y - 11 * Gi.Si,
+                    xh + hp1 * Gi.Si, y - 1 * Gi.Si,
+                    .00390625f + vh0, .3125f, .00390625f + vh1, .33203125f));
+            }
+
+            _listBuffer.AddRange(RenderFigure.Rectangle(xh, y - 11 * Gi.Si,
+                xh + hp0 * Gi.Si, y - 1 * Gi.Si,
+                .00390625f, .28125f, .00390625f + vh0, .30078125f));
+
+            //_hpPrev;
+
+            //_listBuffer.AddRange(RenderFigure.Rectangle(wc + 2 * Gi.Si, y - 11 * Gi.Si,
+            //    wc + 220 * Gi.Si, y - 1 * Gi.Si,
+            //    0, .3125f, .42578125f, .33203125f));
+
+            // Сетка фона Выносливости
+            _listBuffer.AddRange(RenderFigure.Rectangle(wc + 2 * Gi.Si, y - 11 * Gi.Si,
+                    wc + 220 * Gi.Si, y - 1 * Gi.Si,
+                    0, .34375f, .42578125f, .36328125f));
+
+            // ===== Урон по бране ======
+
+            int parts = _game.Player.GetDamageParts();
+            if (parts != 0)
+            {
+                _partsPrev = parts | _partsPrev;
+                _partsPause = 20; // 1 секунда будет эффект показа где урон на одежде
+            }
+            else
+            {
+                if (_partsPause > 0) _partsPause--;
+                else _partsPrev = 0;
+            }
+
+            int x = Gi.Width / 2 + 226 * Gi.Si;
+            y = Gi.Height - 67 * Gi.Si;
+
+            if (_partsPrev != 0)
+            {
+                // Инвентарь одежды
+                if ((_partsPrev & BodyDamage.Head) != 0) // Шапка
+                {
+                    _listBuffer.AddRange(RenderFigure.Rectangle(x, y,
+                        x + 30 * Gi.Si, y + 58 * Gi.Si,
+                        .75f, .25f, .80859375f, .36328125f));
+                }
+                if ((_partsPrev & BodyDamage.Body) != 0) // Куртка
+                {
+                    _listBuffer.AddRange(RenderFigure.Rectangle(x, y,
+                        x + 30 * Gi.Si, y + 58 * Gi.Si,
+                        .8125f, .25f, .87109375f, .36328125f));
+                }
+                if ((_partsPrev & BodyDamage.Legs) != 0) // Штаны
+                {
+                    _listBuffer.AddRange(RenderFigure.Rectangle(x, y,
+                        x + 30 * Gi.Si, y + 58 * Gi.Si,
+                        .875f, .25f, .93359375f, .36328125f));
+                }
+                if ((_partsPrev & BodyDamage.Feet) != 0) // Обувь
+                {
+                    _listBuffer.AddRange(RenderFigure.Rectangle(x, y,
+                        x + 30 * Gi.Si, y + 58 * Gi.Si,
+                        .9375f, .25f, .99609375f, .36328125f));
+                }
+            }
+
+            int air = _game.Player.GetAir();
+            if (air != DamageBase.AirDefault)
+            {
+                // Кислород не максимален, значит начался процес задыхания
+                if (air < 0) air = 0;
+                int y2 = air * 58 / DamageBase.AirDefault;
+                float v = .11328125f - .001953125f * y2;
+                // Сетка Air
+                _listBuffer.AddRange(RenderFigure.Rectangle(x, y + y2 * Gi.Si,
+                    x + 30 * Gi.Si, y + 58 * Gi.Si,
+                    .6875f, .36328125f - v, .74609375f, .36328125f));
+            }
+
+            // Заполняем сетку фона
+            _meshHpSta.Reload(_listBuffer.GetBufferAll(), _listBuffer.Count);
+        }
+
         #endregion
+
+        public override void OnTick(float deltaTime)
+        {
+            base.OnTick(deltaTime);
+            _RenderStats();
+        }
 
         /// <summary>
         /// Метод для прорисовки кадра
@@ -211,7 +429,10 @@ namespace Mvk2.Gui
             _renderMvk.ShaderBindGuiColor(index * size, 0);
             _renderMvk.BindTextureHud();
             _meshInventorySelect.Draw();
+
             _renderMvk.ShaderBindGuiColor(0, 0);
+            _meshArmor.Draw();
+            _meshHpSta.Draw();
             _game.Render.DepthOn();
         }
 
@@ -220,6 +441,8 @@ namespace Mvk2.Gui
             base.Dispose();
             _meshInventoryBg?.Dispose();
             _meshInventorySelect?.Dispose();
+            _meshHpSta?.Dispose();
+            _meshArmor?.Dispose();
             _renderSlots.Dispose();
         }
     }
