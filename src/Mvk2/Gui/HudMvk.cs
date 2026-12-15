@@ -2,8 +2,7 @@
 using Mvk2.Entity.Inventory;
 using Mvk2.Item;
 using Mvk2.Renderer;
-using System;
-using System.Security.Cryptography;
+using Mvk2.Renderer.World;
 using Vge.Entity;
 using Vge.Games;
 using Vge.Gui.Huds;
@@ -18,7 +17,7 @@ namespace Mvk2.Gui
     /// <summary>
     /// Индикация для Малювек 
     /// </summary> 
-    public class HudMvk : HudDebug // HudBase HubDebug
+    public class HudMvk : HudBase // HudBase HubDebug
     {
         private readonly RenderMvk _renderMvk;
         /// <summary>
@@ -58,6 +57,11 @@ namespace Mvk2.Gui
         private readonly GL gl;
 
         /// <summary>
+        /// Мини карта
+        /// </summary>
+        private readonly MinimapRender _minimap;
+
+        /// <summary>
         /// Колличество корманов 
         /// </summary>
         private byte _limitPocket;
@@ -77,6 +81,7 @@ namespace Mvk2.Gui
             _meshArmor = new MeshGuiColor(gl);
             _meshHpSta = new MeshGuiColor(gl, GL.GL_STREAM_DRAW);
             _renderSlots = new RenderSlots(renderMvk);
+            _minimap = new MinimapRender(gl, game.Player, _renderMvk);
 
             //_font = _renderMvk.FontMain;
             _limitPocket = InventoryPlayerMvk.PocketCount;
@@ -99,6 +104,7 @@ namespace Mvk2.Gui
             base.OnResized(width, height);
             _RenderInventoryBg();
             _RenderInventory();
+            _RenderStats();
         }
 
         #region Render
@@ -359,12 +365,21 @@ namespace Mvk2.Gui
             {
                 // Кислород не максимален, значит начался процес задыхания
                 if (air < 0) air = 0;
-                int y2 = air * 58 / DamageBase.AirDefault;
-                float v = .11328125f - .001953125f * y2;
                 // Сетка Air
-                _listBuffer.AddRange(RenderFigure.Rectangle(x, y + y2 * Gi.Si,
-                    x + 30 * Gi.Si, y + 58 * Gi.Si,
-                    .6875f, .36328125f - v, .74609375f, .36328125f));
+
+                // Снизу-вверх
+                // int y2 = air * 58 / DamageBase.AirDefault;
+                //float v = .11328125f - .001953125f * y2;
+                //_listBuffer.AddRange(RenderFigure.Rectangle(x, y + y2 * Gi.Si,
+                //    x + 30 * Gi.Si, y + 58 * Gi.Si,
+                //    .6875f, .36328125f - v, .74609375f, .36328125f));
+
+                // Сверху-вниз
+                int y2 = 58 - air * 58 / DamageBase.AirDefault;
+                float v = .001953125f * y2;
+                _listBuffer.AddRange(RenderFigure.Rectangle(x, y,
+                    x + 30 * Gi.Si, y + y2 * Gi.Si,
+                    .6875f, .25f, .74609375f, .25f + v));
             }
 
             // Заполняем сетку фона
@@ -377,6 +392,10 @@ namespace Mvk2.Gui
         {
             base.OnTick(deltaTime);
             _RenderStats();
+
+            _minimap.Update();
+            //_minimap.ClearPoints();
+            //_minimap.AddPoint(-312, 130, 4);
         }
 
         /// <summary>
@@ -433,6 +452,11 @@ namespace Mvk2.Gui
             _renderMvk.ShaderBindGuiColor(0, 0);
             _meshArmor.Draw();
             _meshHpSta.Draw();
+
+            _minimap.ClearPoints();
+            _minimap.AddPoint(-312, 130, 4);
+            _minimap.Draw();
+
             _game.Render.DepthOn();
         }
 
@@ -444,6 +468,7 @@ namespace Mvk2.Gui
             _meshHpSta?.Dispose();
             _meshArmor?.Dispose();
             _renderSlots.Dispose();
+            _minimap.Dispose();
         }
     }
 }

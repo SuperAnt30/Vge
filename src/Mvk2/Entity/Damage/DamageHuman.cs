@@ -82,15 +82,21 @@ namespace Mvk2.Entity.Damage
                 float share = damage * k;
                 int indexCloth = _partToCloth[i];
                 float p = _entity.Inventory.GetClothProtection(indexCloth);
-                if (p == 0f) continue;
-                
-                p *= source.ArmorFactor;
-                float reduction = p * _armorK / (_armorK + share * source.Penetration);
-                result += share * (1f - reduction);
-                _entity.Inventory.DamageItemCloth(indexCloth, Mth.Max(1, (int)(share / 2f)));
+                if (p == 0f)
+                {
+                    // Нет одежды или её защиты
+                    result += share;
+                }
+                else
+                {
+                    p *= source.ArmorFactor;
+                    float reduction = p * _armorK / (_armorK + share * source.Penetration);
+                    result += share * (1f - reduction);
+                    _entity.Inventory.DamageItemCloth(indexCloth, Mth.Max(1, (int)(share / 2f)));
+                }
                 
             }
-            Console.WriteLine("ApplyArmor " + damage + " => " + result);
+            //Console.WriteLine("ApplyArmor " + damage + " => " + result);
             return result;
         }
     }

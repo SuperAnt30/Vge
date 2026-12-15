@@ -97,6 +97,11 @@ namespace Mvk2.Renderer
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void BindTextureItemMet() => Texture.BindTexture(_textureIndexMvk.ItemMet);
+        /// <summary>
+        /// Запустить текстуру Minimap
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void BindTextureMinimap() => Texture.BindTexture(_textureIndexMvk.Minimap, 1);
 
         #endregion
 
@@ -151,6 +156,10 @@ namespace Mvk2.Renderer
             if (buffereds.ContainsKey(EnumTextureMvk.ItemMet.ToString()))
             {
                 _textureIndexMvk.ItemMet = Texture.SetTexture(buffereds[EnumTextureMvk.ItemMet.ToString()]);
+            }
+            if (buffereds.ContainsKey(EnumTextureMvk.Minimap.ToString()))
+            {
+                _textureIndexMvk.Minimap = Texture.SetTexture(buffereds[EnumTextureMvk.Minimap.ToString()]);
             }
         }
     }

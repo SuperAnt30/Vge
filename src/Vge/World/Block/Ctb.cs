@@ -126,7 +126,11 @@
         /// </summary>
         public const string Hardness = "Hardness";
         /// <summary>
-        /// Массив различных цветов частичек блока, если нет параметра не будет и частичек ([int]) int format hex RGB (FFFFFF)
+        /// Цвет для карты. (string) int format hex RGB (FFFFFF)
+        /// </summary>
+        public const string MapColor = "MapColor";
+        /// <summary>
+        /// Массив различных цветов частичек блока, если нет параметра не будет и частичек ([string]) int format hex RGB (FFFFFF)
         /// </summary>
         public const string ParticleColors = "ParticleColors";
         /// <summary>

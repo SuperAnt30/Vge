@@ -1,5 +1,6 @@
 {
     Hardness: 32,
+    ParticleColors: [ "82766A", "90836F", "AE9D7D", "766E66" ],
     Variants: [
         { Shape: "Limestone" }
     ]

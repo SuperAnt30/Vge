@@ -43,6 +43,10 @@ namespace Mvk2.Renderer
         /// Текстура дополнительной отрисовки для предметов
         /// </summary>
         public uint ItemMet;
+        /// <summary>
+        /// Текстура для миникарты
+        /// </summary>
+        public uint Minimap;
     }
 
     /// <summary>
@@ -93,6 +97,11 @@ namespace Mvk2.Renderer
         /// <summary>
         /// Текстура дополнительной отрисовки для предметов
         /// </summary>
-        ItemMet
+        ItemMet,
+        /// <summary>
+        /// Текстура для миникарты
+        /// </summary>
+        Minimap
+
     }
 }

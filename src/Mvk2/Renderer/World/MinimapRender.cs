@@ -1,0 +1,237 @@
+﻿using System;
+using System.Runtime.InteropServices;
+using Vge.Entity.Player;
+using Vge.Renderer.Shaders;
+using Vge.Renderer.World;
+using Vge.Util;
+using WinGL.OpenGL;
+
+namespace Mvk2.Renderer.World
+{
+    /// <summary>
+    /// Мини-карта: мировая текстура 256×256 блоков, которая «прокручивается» (GL_REPEAT).
+    /// По 14 чанков на стороне (224 пиксела на сторону + бордюр).
+    /// При ходьбе в видеокарту уходят только новые и изменённые тайлы
+    /// </summary>
+    public class MinimapRender : IDisposable
+    {
+        /// <summary>
+        /// Ячеек под чанки по одной оси и маска для индекса
+        /// </summary>
+        private const int _slots = 16;
+        private const int _slotMask = _slots - 1;
+
+        /// <summary>
+        /// Какой чанк лежит в ячейке текстуры, и в каком виде: 0 — ничего, 1 — пусто, 2 — тайл
+        /// </summary>
+        private readonly long[] _slotChunk = new long[_slots * _slots];
+        private readonly byte[] _slotState = new byte[_slots * _slots];
+
+        /// <summary>
+        /// Максимум точек (игроки, мобы) на карте
+        /// </summary>
+        public const int MaxPoints = 16;
+
+        private readonly GL gl;
+        private readonly uint _texture;
+        private readonly uint _vaoEmpty;
+
+        /// <summary>
+        /// Тайл для незагруженного чанка
+        /// </summary>
+        private readonly uint[] _tileEmpty = new uint[256];
+
+        /// <summary>
+        /// Точки на карте: x, y в координатах карты (-1..1), z — тип (индекс цвета)
+        /// </summary>
+        private readonly float[] _points = new float[MaxPoints * 4];
+        private int _pointCount;
+        /// <summary>
+        /// Имена uniform-ов массива точек, чтобы не собирать строки каждый кадр
+        /// </summary>
+        private static readonly string[] _pointNames = _BuildPointNames();
+
+        private readonly PlayerClientOwner _player;
+        /// <summary>
+        /// Объект отвечающий за прорисовку Малювек
+        /// </summary>
+        private readonly RenderMvk _renderMvk;
+
+        public MinimapRender(GL gl, PlayerClientOwner player, RenderMvk render)
+        {
+            this.gl = gl;
+            _player = player;
+            _renderMvk = render;
+
+            Rand rand = new Rand(13);
+            // Цвет не загруженного чанка
+            for (int i = 0; i < 256; i++) 
+            {
+                uint c = (uint)(rand.NextFloat() * rand.NextFloat() * 128 + 64);
+                if (rand.NextFloat() < .1f) c = 0;
+                else if (c > 255) c = 128;
+                _tileEmpty[i] = 0xFF000000 | (c << 16) | (c << 8) | c;
+            }
+
+            uint[] id = new uint[1];
+            gl.GenTextures(1, id);
+            _texture = id[0];
+            gl.BindTexture(GL.GL_TEXTURE_2D, _texture);
+            gl.TexImage2D(GL.GL_TEXTURE_2D, 0, GL.GL_RGBA8, 256, 256, 0,
+                GL.GL_RGBA, GL.GL_UNSIGNED_BYTE, IntPtr.Zero);
+            // Чёткие пиксели блоков и бесшовная прокрутка
+            gl.TexParameter(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_NEAREST);
+            gl.TexParameter(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_NEAREST);
+            gl.TexParameter(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_REPEAT);
+            gl.TexParameter(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_REPEAT);
+            gl.BindTexture(GL.GL_TEXTURE_2D, 0);
+
+            gl.GenVertexArrays(1, id);
+            _vaoEmpty = id[0];
+        }
+
+        /// <summary>
+        /// Обновить тайлы вокруг игрока. Вызывать раз в кадр или в такт, в основном потоке
+        /// </summary>
+        public void Update()
+        {
+            int bx = (int)Math.Floor(_player.PosX);
+            int bz = (int)Math.Floor(_player.PosZ);
+            int r = 113;// (int)Math.Ceiling(Radius) + 1;
+            int cx0 = (bx - r) >> 4, cx1 = (bx + r) >> 4;
+            int cz0 = (bz - r) >> 4, cz1 = (bz + r) >> 4;
+
+            // Биндинг текстур если требуется
+            gl.BindTexture(GL.GL_TEXTURE_2D, _texture);
+
+            int countChunk = _player.OverviewCircles.Count;
+            if (countChunk > 341) countChunk = 341; // Круг 10 чанков, чтоб зацепить углы квадрата
+            ChunkRender chunkRender;
+            for (int i = 0; i < countChunk; i++)
+            {
+                chunkRender = _player.OverviewCircles[i];
+                if (chunkRender != null && chunkRender.IsChunkPresent)
+                {
+                    int cx = chunkRender.X;
+                    int cz = chunkRender.Y;
+                    if (cx >= cx0 && cx <= cx1
+                        && cz >= cz0 && cz <= cz1)
+                    {
+                        int slot = (cx & _slotMask) | ((cz & _slotMask) * _slots);
+                        long key = ((long)cx << 32) | (uint)cz;
+
+                        bool slotOk = _slotChunk[slot] == key && _slotState[slot] == 2;
+                        bool needBuild = !chunkRender.HasMap || chunkRender.IsMapModified;
+                        if (slotOk && !needBuild) continue;
+
+                        if (chunkRender.HasMap)
+                        {
+                            _Upload(cx, cz, chunkRender.MapColors);
+                            _slotChunk[slot] = key;
+                            _slotState[slot] = 2;
+                        }
+                        else
+                        {
+                            _Upload(cx, cz, _tileEmpty);
+                            _slotChunk[slot] = key;
+                            _slotState[slot] = 1;
+                        }
+                    }
+                }
+            }
+
+            gl.BindTexture(GL.GL_TEXTURE_2D, 0);
+        }
+
+        /// <summary>
+        /// Начать список точек на кадр
+        /// </summary>
+        public void ClearPoints() => _pointCount = 0;
+
+        /// <summary>
+        /// Добавить точку (игрок, моб) по смещению от игрока в блоках.
+        /// Точки за пределами карты прижимаются к краю — видно направление
+        /// </summary>
+        /// <param name="type">Индекс цвета точки в шейдере (0..3)</param>
+        public void AddPoint(float dx, float dz, int type)
+        {
+            if (_pointCount >= MaxPoints) return;
+            dx -= _player.PosFrameX;
+            dz -= _player.PosFrameZ;
+            float x = dx / 112f;
+            float z = dz / -112f;
+            float m = Math.Max(Math.Abs(x), Math.Abs(z));
+            if (m > .94f)
+            {
+                x = x / m * .94f;
+                z = z / m * .94f;
+            }
+            int o = _pointCount * 4;
+            _points[o] = x;
+            _points[o + 1] = z;
+            _points[o + 2] = type;
+            _points[o + 3] = 0;
+            _pointCount++;
+        }
+
+        /// <summary>
+        /// Нарисовать карту 
+        /// </summary>
+        public void Draw()
+        {
+            ShaderMinimap shader = _renderMvk.ShMinimap;
+            shader.Bind();
+            shader.SetUniform1("u_map", 0);
+            shader.SetUniform1("u_frame", 1);
+
+            float size = 256 * Gi.Si; // 224
+            shader.SetUniform4("u_rect", Gi.Width - (256 + 8) * Gi.Si, 12 * Gi.Si, size, size);
+            shader.SetUniform2("u_screen", Gi.Width, Gi.Height);
+            shader.SetUniform2("u_center", _player.PosFrameX, _player.PosFrameZ);
+            shader.SetUniform1("u_yaw", _player.RotationFrameYaw);
+            shader.SetUniform1("u_pointCount", _pointCount);
+            for (int i = 0; i < _pointCount; i++)
+            {
+                int o = i * 4;
+                shader.SetUniform4(_pointNames[i], _points[o], _points[o + 1], _points[o + 2], _points[o + 3]);
+            }
+            _renderMvk.BindTextureMinimap();
+            gl.ActiveTexture(GL.GL_TEXTURE0);
+            gl.BindTexture(GL.GL_TEXTURE_2D, _texture);
+            gl.BindVertexArray(_vaoEmpty);
+            gl.DrawArrays(GL.GL_TRIANGLE_STRIP, 0, 4);
+            
+            gl.BindVertexArray(0);
+        }
+
+        /// <summary>
+        /// Загрузить тайл 16×16 в его ячейку текстуры
+        /// </summary>
+        private void _Upload(int cx, int cz, uint[] colors)
+        {
+            GCHandle handle = GCHandle.Alloc(colors, GCHandleType.Pinned);
+            try
+            {
+                gl.TexSubImage2D(GL.GL_TEXTURE_2D, 0, (cx & _slotMask) << 4, (cz & _slotMask) << 4, 16, 16,
+                    GL.GL_RGBA, GL.GL_UNSIGNED_BYTE, handle.AddrOfPinnedObject());
+            }
+            finally
+            {
+                handle.Free();
+            }
+        }
+
+        private static string[] _BuildPointNames()
+        {
+            string[] names = new string[MaxPoints];
+            for (int i = 0; i < MaxPoints; i++) names[i] = "u_points[" + i + "]";
+            return names;
+        }
+
+        public void Dispose()
+        {
+            gl.DeleteTextures(1, new uint[] { _texture });
+            gl.DeleteVertexArrays(1, new uint[] { _vaoEmpty });
+        }
+    }
+}

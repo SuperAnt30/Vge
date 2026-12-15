@@ -4,6 +4,7 @@
     Translucent: true,
     NoCollision: true,
     IsReplaceable: true,
+    MapColor: "2060C0",
     LightOpacity: 1,
     LiquidImpulse: 0.026,
     Color: [ 1, 1, 1 ],

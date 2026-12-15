@@ -4,6 +4,7 @@
     Translucent: true,
     NoCollision: true,
     IsReplaceable: true,
+    MapColor: "BA4C00",
     LightValue: 8,
     LiquidImpulse: 0.008,
     Liquid: "Lava"

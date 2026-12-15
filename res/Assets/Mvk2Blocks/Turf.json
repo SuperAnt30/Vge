@@ -1,5 +1,6 @@
 {
     Hardness: 12,
+    MapColor: "5c762a",
     ParticleColors: [ "3A2C23", "4B372B", "15100D", "424223" ],
     Variants: [ { Shape: "Turf" } ]
 }

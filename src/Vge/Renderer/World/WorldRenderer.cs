@@ -303,7 +303,6 @@ namespace Vge.Renderer.World
             _GenVectorLightCalendar();
 
             _skyRender?.Update();
-
             // Debug.Text = Gi.ViewLightDir.ToString();
         }
 
@@ -515,7 +514,11 @@ namespace Vge.Renderer.World
                     }
 
                     // Занести буфер сплошных блоков псевдо чанка если это требуется
-                    if (chunkRender.IsMeshDenseBinding) chunkRender.BindBufferDense();
+                    if (chunkRender.IsMeshDenseBinding)
+                    {
+                        chunkRender.BindBufferDense();
+                        chunkRender.MapModified();
+                    }
                     // Занести буфер альфа блоков псевдо чанка если это требуется
                     if (chunkRender.IsMeshAlphaBinding) chunkRender.BindBufferAlpha();
 

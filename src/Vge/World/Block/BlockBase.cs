@@ -194,6 +194,8 @@ namespace Vge.World.Block
         /// </summary>
         public bool IsDestorySecond;
 
+        public int MapColor { get; private set; } = 0;// 0x2060C0;//0xRRGGBB;
+
         /// <summary>
         /// Отбраковка всех сторон во всех вариантах
         /// </summary>
@@ -397,6 +399,13 @@ namespace Vge.World.Block
                         float[] ar = json.GetArray().ToArrayFloat();
                         Color = new Vector3(ar[0], ar[1], ar[2]);
                     }
+                    if (json.IsKey(Ctb.MapColor))
+                    {
+                        string s = json.GetString();
+                        MapColor = (Convert.ToInt32(s.Substring(0, 2), 16) << 16)
+                                | (Convert.ToInt32(s.Substring(2, 2), 16) << 8)
+                                | Convert.ToInt32(s.Substring(4, 2), 16);
+                    }    
                     if (json.IsKey(Ctb.ParticleColors))
                     {
                         string[] ar = json.GetArray().ToArrayString();
@@ -419,6 +428,20 @@ namespace Vge.World.Block
                 }
 
                 LightOpacityValue = (byte)(((lightOpacity & 0xF) << 4) | (lightValue & 0xF));
+
+                if (MapColor == 0)
+                {
+                    if (ParticleColors != null && ParticleColors.Length > 0)
+                    {
+                        MapColor = ((int)(ParticleColors[0].X * 255) << 16)
+                            | ((int)(ParticleColors[0].Y * 255) << 8)
+                            | (int)(ParticleColors[0].Z * 255);
+                    }
+                    else
+                    {
+                        MapColor = 0xA020C0; // Фиолетовый для отладки!!!
+                    }
+                }
             }
             catch
             {
@@ -699,6 +722,7 @@ namespace Vge.World.Block
             IsCollidable = false;
             FullBlock = false;
             Passable = true;
+            MapColor = 0;
 
             _quads = new QuadSide[][] { new QuadSide[] { new QuadSide(0) } };
             _hitbox = new Vector3[][] { new Vector3[] { new Vector3(0) } };

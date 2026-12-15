@@ -56,7 +56,10 @@ namespace Vge.Renderer
         /// Шейдоры для пост обработки
         /// </summary>
         public readonly ShaderPostProcess ShPost;
-
+        /// <summary>
+        /// Шейдоры для миникарты
+        /// </summary>
+        public readonly ShaderMinimap ShMinimap;
 
         /// <summary>
         /// Время выполнения кадра
@@ -94,6 +97,7 @@ namespace Vge.Renderer
             ShGuiLine = new ShaderGuiLine(gl);
             ShLine = new ShaderLine(gl);
             ShPost = new ShaderPostProcess(gl);
+            ShMinimap = new ShaderMinimap(gl);
             ShsBlocks = new ShadersBlocks(gl, "BlocksLow", "BlocksHigh", "BlocksDepthMap");
             ShsEntity = new ShadersEntity(gl, "EntityGui", "EntityLow", "EntityHigh",
                 "EntityItemLow", "EntityItemHigh", "EntityDepthMap");
@@ -135,6 +139,7 @@ namespace Vge.Renderer
             ShGuiLine.Delete();
             ShLine.Delete();
             ShPost.Delete();
+            ShMinimap.Delete();
             ShsBlocks.Dispose();
             ShsEntity.Dispose();
         }

@@ -13,7 +13,7 @@ namespace Vge.Renderer.World
     /// <summary>
     /// Объект рендера чанка, он же клиентский чанк
     /// </summary>
-    public class ChunkRender : ChunkBase
+    public partial class ChunkRender : ChunkBase
     {
         /// <summary>
         /// Массив буфера блоков альфы
@@ -201,6 +201,8 @@ namespace Vge.Renderer.World
             Gi.BlockRendFull.InitChunk(this);
             Gi.BlockAlphaRendFull.InitChunk(this);
             Gi.BlockLiquidAlphaRendFull.InitChunk(this);
+
+            _BuildMap(Chunk(0, -1));
 
             for (cbY = 0; cbY < NumberSections; cbY++)
             {
