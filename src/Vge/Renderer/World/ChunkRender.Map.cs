@@ -1,5 +1,4 @@
 ﻿using Vge.World.Block;
-using Vge.World.Chunk;
 
 namespace Vge.Renderer.World
 {
@@ -94,44 +93,40 @@ namespace Vge.Renderer.World
         /// <returns>Высота блока, -1 — столбец пуст</returns>
         private int _FindMapTop(int x, int z, out int color, out byte depth)
         {
-            ChunkStorage chunkStorage;
-            for (int yc = Settings.NumberSectionsLess; yc >= 0; yc--)
+            int zx = z << 4 | x;
+            int yh = Light.HeightMap[zx];
+            BlockState state;
+            BlockBase block;
+            for (int y = yh; y >= 0; y--)
             {
-                chunkStorage = StorageArrays[yc];
-                // Пустые секции пропускаем целиком
-                if (chunkStorage.IsEmptyData()) continue;
-                int zx = z << 4 | x;
-                int yb = yc << 4;
-                for (int y = 15; y >= 0; y--)
+                state = GetBlockStateNotCheckLight(zx, y);
+                block = state.GetBlock();
+                int c = block.MapColor;
+                if (c == 0 && LiquidMet.IsAddLiquid(state.Met))
                 {
-                    BlockState state = chunkStorage.GetBlockStateNotLight(zx, y);
-                    BlockBase block = state.GetBlock();
-                    int c = block.MapColor;
-                    if (c == 0 && LiquidMet.IsAddLiquid(state.Met))
+                    // Невидимый блок с доп. жидкостью (ветка в воде) — показываем жидкость
+                    block = LiquidMet.GetAddLiquid(state.Met);
+                    c = block.MapColor;
+                }
+                if (c != 0)
+                {
+                    color = c;
+                    depth = 0;
+                    if (block.Material.Liquid)
                     {
-                        // Невидимый блок с доп. жидкостью (ветка в воде) — показываем жидкость
-                        block = LiquidMet.GetAddLiquid(state.Met);
-                        c = block.MapColor;
-                    }
-                    if (c != 0)
-                    {
-                        color = c;
-                        depth = 0;
-                        if (block.Material.Liquid)
+                        // Глубина: сколько жидкости вниз, до 12 блоков
+                        depth = 1;
+                        for (int yd = y - 1; yd >= 0 && depth < 12; yd--)
                         {
-                            // Глубина: сколько жидкости вниз, до 12 блоков
-                            depth = 1;
-                            for (int yd = y - 1; yd >= 0 && depth < 12; yd--)
-                            {
-                                BlockState below = GetBlockStateNotCheckLight(zx, yb | yd);
-                                if (!below.GetBlock().Material.Liquid && !LiquidMet.IsAddLiquid(below.Met)) break;
-                                depth++;
-                            }
+                            BlockState below = GetBlockStateNotCheckLight(zx, yd);
+                            if (!below.GetBlock().Material.Liquid && !LiquidMet.IsAddLiquid(below.Met)) break;
+                            depth++;
                         }
-                        return yb | y;
                     }
+                    return y;
                 }
             }
+
             color = 0;
             depth = 0;
             return -1;

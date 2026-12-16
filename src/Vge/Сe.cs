@@ -2,6 +2,7 @@
 using Vge.Entity;
 using Vge.Entity.Particle;
 using Vge.Item;
+using Vge.Util;
 using Vge.World.Block;
 using Vge.World.BlockEntity;
 using WinGL.Util;
@@ -178,7 +179,10 @@ public sealed class Ce
     /// Обзор в виде Сферы для Альфа блоков
     /// </summary>
     public static Vector3i[] OverviewAlphaSphere = new Vector3i[] { new Vector3i(0) };
-
+    /// <summary>
+    /// Обзор в виде круга, для Minimap 341
+    /// </summary>
+    public static Vector3i[] OverviewCirclesMinimap = new Vector3i[] { new Vector3i(0) };
     /// <summary>
     /// Область в один блок без центра, 4 блоков
     /// </summary>
@@ -376,6 +380,7 @@ public sealed class Ce
         if (!_isInitClient)
         {
             _isInitClient = true;
+            OverviewCirclesMinimap = Sundry.GenOverviewCircles(10);
         }
     }
 

@@ -5,6 +5,7 @@ using Vge.Renderer.Shaders;
 using Vge.Renderer.World;
 using Vge.Util;
 using WinGL.OpenGL;
+using WinGL.Util;
 
 namespace Mvk2.Renderer.World
 {
@@ -24,7 +25,7 @@ namespace Mvk2.Renderer.World
         /// <summary>
         /// Какой чанк лежит в ячейке текстуры, и в каком виде: 0 — ничего, 1 — пусто, 2 — тайл
         /// </summary>
-        private readonly long[] _slotChunk = new long[_slots * _slots];
+        private readonly ulong[] _slotChunk = new ulong[_slots * _slots];
         private readonly byte[] _slotState = new byte[_slots * _slots];
 
         /// <summary>
@@ -101,41 +102,68 @@ namespace Mvk2.Renderer.World
             int cx0 = (bx - r) >> 4, cx1 = (bx + r) >> 4;
             int cz0 = (bz - r) >> 4, cz1 = (bz + r) >> 4;
 
+            int countCircles = Ce.OverviewCirclesMinimap.Length; // должно быть 341 радиус 10
+
             // Биндинг текстур если требуется
             gl.BindTexture(GL.GL_TEXTURE_2D, _texture);
 
+            int i, cx, cz;
             int countChunk = _player.OverviewCircles.Count;
-            if (countChunk > 341) countChunk = 341; // Круг 10 чанков, чтоб зацепить углы квадрата
+            if (countChunk > countCircles) countChunk = countCircles; // Круг 10 чанков, чтоб зацепить углы квадрата
             ChunkRender chunkRender;
-            for (int i = 0; i < countChunk; i++)
+            for (i = 0; i < countChunk; i++)
             {
                 chunkRender = _player.OverviewCircles[i];
                 if (chunkRender != null && chunkRender.IsChunkPresent)
                 {
-                    int cx = chunkRender.X;
-                    int cz = chunkRender.Y;
+                    cx = chunkRender.X;
+                    cz = chunkRender.Y;
                     if (cx >= cx0 && cx <= cx1
                         && cz >= cz0 && cz <= cz1)
                     {
                         int slot = (cx & _slotMask) | ((cz & _slotMask) * _slots);
-                        long key = ((long)cx << 32) | (uint)cz;
 
-                        bool slotOk = _slotChunk[slot] == key && _slotState[slot] == 2;
+                        bool slotOk = _slotChunk[slot] == chunkRender.KeyCash && _slotState[slot] == 2;
                         bool needBuild = !chunkRender.HasMap || chunkRender.IsMapModified;
                         if (slotOk && !needBuild) continue;
 
                         if (chunkRender.HasMap)
                         {
                             _Upload(cx, cz, chunkRender.MapColors);
-                            _slotChunk[slot] = key;
+                            _slotChunk[slot] = chunkRender.KeyCash;
                             _slotState[slot] = 2;
                         }
                         else
                         {
                             _Upload(cx, cz, _tileEmpty);
-                            _slotChunk[slot] = key;
+                            _slotChunk[slot] = chunkRender.KeyCash;
                             _slotState[slot] = 1;
                         }
+                    }
+                }
+            }
+
+            if (countChunk < countCircles)
+            {
+                // Надо пройтись и затемнить те чанки которые не в обзоре
+                Vector3i vec;
+                int cxp = bx >> 4;
+                int czp = bz >> 4;
+                for (i = countChunk; i < countCircles; i++)
+                {
+                    vec = Ce.OverviewCirclesMinimap[i];
+                    cx = vec.X + cxp;
+                    cz = vec.Y + czp;
+                    if (cx >= cx0 && cx <= cx1
+                       && cz >= cz0 && cz <= cz1)
+                    {
+                        int slot = (cx & _slotMask) | ((cz & _slotMask) * _slots);
+                        ulong key = Conv.ChunkXyToIndex(cx, cz);
+                        if (_slotChunk[slot] == key) continue;
+
+                        _Upload(cx, cz, _tileEmpty);
+                        _slotChunk[slot] = key;
+                        _slotState[slot] = 1;
                     }
                 }
             }
