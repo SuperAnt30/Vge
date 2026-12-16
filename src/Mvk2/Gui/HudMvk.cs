@@ -3,6 +3,7 @@ using Mvk2.Entity.Inventory;
 using Mvk2.Item;
 using Mvk2.Renderer;
 using Mvk2.Renderer.World;
+using System.Diagnostics;
 using Vge.Entity;
 using Vge.Games;
 using Vge.Gui.Huds;
@@ -72,6 +73,11 @@ namespace Mvk2.Gui
         private int _partsPrev;
         private int _partsPause;
 
+        /// <summary>
+        /// Имеется ли в руке навигатор
+        /// </summary>
+        private bool _isNavigator = false;
+
         public HudMvk(GameBase game, RenderMvk renderMvk) : base(game)
         {
             _renderMvk = renderMvk;
@@ -93,7 +99,28 @@ namespace Mvk2.Gui
             // Слота задан
             _inventoryPlayer.SlotSetted += (sender, e) => _RenderInventory();
             // Изменён предмет внешности
-            _inventoryPlayer.OutsideChanged += (sender, e) => _RenderInventory();
+            _inventoryPlayer.OutsideChanged += _InventoryPlayer_OutsideChanged;
+        }
+
+        private void _InventoryPlayer_OutsideChanged(object sender, System.EventArgs e)
+        {
+            _RenderInventory();
+            // Проверка предмета планшета
+            _isNavigator = false;
+            ItemStack itemStack = _inventoryPlayer.GetCurrentLeftItem();
+            if (itemStack != null && itemStack.Item.IndexItem == ItemsRegMvk.Tablet.IndexItem)
+            {
+                _isNavigator = true;
+            }
+            else
+            {
+                itemStack = _inventoryPlayer.GetCurrentItem();
+                if (itemStack != null && itemStack.Item.IndexItem == ItemsRegMvk.Tablet.IndexItem)
+                {
+                    _isNavigator = true;
+                }
+            }
+            
         }
 
         /// <summary>
@@ -393,7 +420,7 @@ namespace Mvk2.Gui
             base.OnTick(deltaTime);
             _RenderStats();
 
-            _minimap.Update();
+            if (_isNavigator) _minimap.Update();
             //_minimap.ClearPoints();
             //_minimap.AddPoint(-312, 130, 4);
         }
@@ -453,9 +480,12 @@ namespace Mvk2.Gui
             _meshArmor.Draw();
             _meshHpSta.Draw();
 
-            _minimap.ClearPoints();
-            _minimap.AddPoint(-312, 130, 4);
-            _minimap.Draw();
+            if (_isNavigator)
+            {
+                _minimap.ClearPoints();
+                _minimap.AddPoint(-312, 130, 4);
+                _minimap.Draw();
+            }
 
             _game.Render.DepthOn();
         }

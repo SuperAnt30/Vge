@@ -152,8 +152,11 @@ namespace Mvk2.Item
         /// </summary>
         public static ItemStickTechnical StickTechnical { get; private set; }
 
-        
-        
+        /// <summary>
+        /// Планшет
+        /// </summary>
+        public static ItemBase Tablet { get; private set; }
+
 
         /// <summary>
         /// Каменный топор
@@ -250,6 +253,8 @@ namespace Mvk2.Item
         public static ItemBase CannedFood { get; private set; }
 
         #endregion
+
+        
 
         /// <summary>
         /// Объект креативного инвентаря
@@ -369,6 +374,7 @@ namespace Mvk2.Item
 
             // Tools
             ItemsReg.RegisterItemClass("StickTechnical", StickTechnical = new ItemStickTechnical(), _Tools);
+            ItemsReg.RegisterItemClass("Tablet", Tablet = new ItemBase(), _Tools);
 
             ItemsReg.RegisterItemClass("AxeStone", AxeStone = new ItemAxeStone(), _Tools);
             ItemsReg.RegisterItemClass("AxeIron", AxeIron = new ItemAxe(), _Tools);
