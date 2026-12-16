@@ -88,6 +88,8 @@ namespace Vge.Entity.Player
         /// </summary>
         public bool InEyeWater { get; private set; }
 
+        public readonly ViewBobbing Bobbing = new ViewBobbing();
+
         /// <summary>
         /// Позиция камеры в чанке для альфа, в зависимости от вида (с глаз, с зади, спереди)
         /// </summary>
@@ -173,7 +175,7 @@ namespace Vge.Entity.Player
             //_handActionSecond = new HandActionQueue(this);
             _SetViewCamera(EnumViewCamera.Eye);
 
-            _UpdateMatrixCamera();
+            _UpdateMatrixCamera(0);
         }
 
         /// <summary>
@@ -368,16 +370,16 @@ namespace Vge.Entity.Player
         /// <summary>
         /// Камера была изменена
         /// </summary>
-        private void  _CameraHasBeenChanged()
+        private void  _CameraHasBeenChanged(float timeIndex)
         {
-            _UpdateMatrixCamera();
+            _UpdateMatrixCamera(timeIndex);
             _InitFrustumCulling();
         }
 
         /// <summary>
         /// Обновить матрицу камеры
         /// </summary>
-        private void _UpdateMatrixCamera()
+        private void _UpdateMatrixCamera(float timeIndex)
         {
             Vector3 front = Glm.Ray(RotationFrameYaw, RotationFramePitch);
             //Vector3 up = new Vector3(0, 1, 0);
@@ -388,6 +390,7 @@ namespace Vge.Entity.Player
             {
                 // вид сзади
                 pos = _GetPositionCamera(pos, front * -1f, 8); // 8
+                
             }
             else if (ViewCamera == EnumViewCamera.Front)
             {
@@ -395,6 +398,10 @@ namespace Vge.Entity.Player
                 pos = _GetPositionCamera(pos, front, 8); // 8
                 front *= -1f;
             }
+
+            Vector3 up = new Vector3(0, 1, 0);
+            Bobbing.Enabled = ViewCamera == EnumViewCamera.Eye;
+            Bobbing.Apply(ref front, ref up, timeIndex);
 
             //if (!ViewCameraEye)
             //{
@@ -424,7 +431,7 @@ namespace Vge.Entity.Player
                    Gi.Near, Gi.Far);
             }
             // Матрица Look
-            matrix.Multiply(Glm.LookAt(pos, pos + front, new Vector3(0, 1, 0)));
+            matrix.Multiply(Glm.LookAt(pos, pos + front, up));
             matrix.ConvArray(Gi.MatrixView);
 
             if (GetWorld() is WorldBase world)
@@ -652,7 +659,7 @@ namespace Vge.Entity.Player
             if (_updateCamera)
             {
                 // Обновить камеру
-                _CameraHasBeenChanged();
+                _CameraHasBeenChanged(timeIndex);
                 _updateCamera = false;
             }
         }
@@ -788,6 +795,8 @@ namespace Vge.Entity.Player
             if (!IsSpectator()) _UpdateSoundSteps(world);
 
             _UpdateFire(world);
+
+            Bobbing.Update(PosPrevX - PosX, PosPrevZ - PosZ, OnGround, IsDead);
         }
 
         /// <summary>
@@ -1218,7 +1227,7 @@ namespace Vge.Entity.Player
                 Ce.OverviewAlphaSphere = Sundry.GenOverviewSphere(overviewChunk < Gi.UpdateAlphaChunk
                     ? overviewChunk : Gi.UpdateAlphaChunk);
                 // Корректируем FrustumCulling
-                _CameraHasBeenChanged();
+                _CameraHasBeenChanged(0);
                 // Меняем в рендере мира
                 _game.WorldRender.ModifyOverviewChunk();
                 // Отправим обзор 
