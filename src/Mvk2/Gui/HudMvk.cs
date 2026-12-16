@@ -483,7 +483,9 @@ namespace Mvk2.Gui
             if (_isNavigator)
             {
                 _minimap.ClearPoints();
-                _minimap.AddPoint(-312, 130, 4);
+                _minimap.AddPoint(-312, 130, 0);
+                _minimap.AddPoint(0, 0, 2);
+               // _minimap.AddPoint(-300, 0, 3);
                 _minimap.Draw();
             }
 

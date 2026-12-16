@@ -18,11 +18,11 @@ uniform vec4 u_points[16];   // xy — позиция на карте (-1..1), z
 vec4 icon(int i, vec2 local)
 {
     if (abs(local.x) > 1.0 || abs(local.y) > 1.0) return vec4(0.0);
-    vec2 cell = vec2(float(i & 7), float(i >> 3));
+    vec2 cell = vec2(float(i & 15), float(i >> 3));
     // В картинке строки идут сверху вниз; min — чтобы на краю не взять пиксель соседа
     vec2 inCell = vec2(local.x * 0.5 + 0.5, 0.5 - local.y * 0.5);
     // 16 / 256 = 0.0625 по ширине, 16 / 128 = 0.125 по высоте
-    vec2 uv = vec2(0.5 + (cell.x + inCell.x) * 0.0625, (cell.y + inCell.y) * 0.125);
+    vec2 uv = vec2(0.5 + (cell.x + inCell.x) * 0.03125, (cell.y + inCell.y) * 0.0625);
     return texture(u_frame, uv);
 }
 
