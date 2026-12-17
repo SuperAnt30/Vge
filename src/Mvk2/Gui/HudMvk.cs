@@ -1,9 +1,10 @@
 ﻿using Mvk2.Entity.Damage;
 using Mvk2.Entity.Inventory;
+using Mvk2.Entity.List;
 using Mvk2.Item;
 using Mvk2.Renderer;
 using Mvk2.Renderer.World;
-using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Vge.Entity;
 using Vge.Games;
 using Vge.Gui.Huds;
@@ -21,6 +22,8 @@ namespace Mvk2.Gui
     public class HudMvk : HudBase // HudBase HubDebug
     {
         private readonly RenderMvk _renderMvk;
+
+        private readonly PlayerClientOwnerMvk _playerOwner;
         /// <summary>
         /// Инвентарь игрока малювек 2
         /// </summary>
@@ -73,26 +76,21 @@ namespace Mvk2.Gui
         private int _partsPrev;
         private int _partsPause;
 
-        /// <summary>
-        /// Имеется ли в руке навигатор
-        /// </summary>
-        private bool _isNavigator = false;
-
         public HudMvk(GameBase game, RenderMvk renderMvk) : base(game)
         {
             _renderMvk = renderMvk;
+            _playerOwner = _game.Player as PlayerClientOwnerMvk;
+            _inventoryPlayer = _playerOwner.Inventory as InventoryPlayerMvk;
+
             gl = game.GetOpenGL();
             _meshInventoryBg = new MeshGuiColor(gl);
             _meshInventorySelect = new MeshGuiColor(gl);
             _meshArmor = new MeshGuiColor(gl);
             _meshHpSta = new MeshGuiColor(gl, GL.GL_STREAM_DRAW);
             _renderSlots = new RenderSlots(renderMvk);
-            _minimap = new MinimapRender(gl, game.Player, _renderMvk);
-
-            //_font = _renderMvk.FontMain;
+            _minimap = new MinimapRender(gl, _playerOwner, _renderMvk);
+            
             _limitPocket = InventoryPlayerMvk.PocketCount;
-
-            _inventoryPlayer = _game.Player.Inventory as InventoryPlayerMvk;
 
             // Изменён лимит карманов
             _inventoryPlayer.LimitPocketChanged += (sender, e) => _RenderInventoryBg();
@@ -103,25 +101,7 @@ namespace Mvk2.Gui
         }
 
         private void _InventoryPlayer_OutsideChanged(object sender, System.EventArgs e)
-        {
-            _RenderInventory();
-            // Проверка предмета планшета
-            _isNavigator = false;
-            ItemStack itemStack = _inventoryPlayer.GetCurrentLeftItem();
-            if (itemStack != null && itemStack.Item.IndexItem == ItemsRegMvk.Tablet.IndexItem)
-            {
-                _isNavigator = true;
-            }
-            else
-            {
-                itemStack = _inventoryPlayer.GetCurrentItem();
-                if (itemStack != null && itemStack.Item.IndexItem == ItemsRegMvk.Tablet.IndexItem)
-                {
-                    _isNavigator = true;
-                }
-            }
-            
-        }
+            => _RenderInventory();
 
         /// <summary>
         /// Изменён размер окна
@@ -272,8 +252,8 @@ namespace Mvk2.Gui
             int wc = Gi.Width / 2;
             int y = Gi.Height - 58 * Gi.Si;
 
-            float healthMax = _game.Player.GetHelathMax();
-            float health = _game.Player.GetHealth();
+            float healthMax = _playerOwner.GetHelathMax();
+            float health = _playerOwner.GetHealth();
 
             int hp = (int)(health * 214 / healthMax);
 
@@ -343,7 +323,7 @@ namespace Mvk2.Gui
 
             // ===== Урон по бране ======
 
-            int parts = _game.Player.GetDamageParts();
+            int parts = _playerOwner.GetDamageParts();
             if (parts != 0)
             {
                 _partsPrev = parts | _partsPrev;
@@ -387,7 +367,7 @@ namespace Mvk2.Gui
                 }
             }
 
-            int air = _game.Player.GetAir();
+            int air = _playerOwner.GetAir();
             if (air != DamageBase.AirDefault)
             {
                 // Кислород не максимален, значит начался процес задыхания
@@ -420,7 +400,7 @@ namespace Mvk2.Gui
             base.OnTick(deltaTime);
             _RenderStats();
 
-            if (_isNavigator) _minimap.Update();
+            if (_playerOwner.IsNavigatorDraw()) _minimap.Update();
             //_minimap.ClearPoints();
             //_minimap.AddPoint(-312, 130, 4);
         }
@@ -471,7 +451,7 @@ namespace Mvk2.Gui
             _renderSlots.Draw(0, 0);
 
             // Выбранный
-            int index = _game.Player.Inventory.GetCurrentIndex();
+            int index = _inventoryPlayer.GetCurrentIndex();
             _renderMvk.ShaderBindGuiColor(index * size, 0);
             _renderMvk.BindTextureHud();
             _meshInventorySelect.Draw();
@@ -480,17 +460,21 @@ namespace Mvk2.Gui
             _meshArmor.Draw();
             _meshHpSta.Draw();
 
-            if (_isNavigator)
+            if (_playerOwner.IsNavigatorDraw())
             {
                 _minimap.ClearPoints();
                 _minimap.AddPoint(-312, 130, 0);
-                _minimap.AddPoint(0, 0, 2);
-               // _minimap.AddPoint(-300, 0, 3);
+                _minimap.AddPoint(0, 130, 1);
+                _minimap.AddPoint(0, 0, 3);
+                _minimap.AddPoint(-300, 0, 2);
                 _minimap.Draw();
             }
 
             _game.Render.DepthOn();
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public MinimapRender GetMinimap() => _minimap;
 
         public override void Dispose()
         {

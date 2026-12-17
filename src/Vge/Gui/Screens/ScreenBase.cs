@@ -69,6 +69,7 @@ namespace Vge.Gui.Screens
         protected virtual void _OnResized() { }
 
         protected void _AddControls(WidgetBase control) => _controls.Add(control);
+        protected void _AddRangeControls(WidgetBase[] controls) => _controls.AddRange(controls);
 
         /// <summary>
         /// Метод для прорисовки кадра

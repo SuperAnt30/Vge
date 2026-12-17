@@ -47,6 +47,10 @@ namespace Mvk2.Renderer
         /// Текстура для миникарты
         /// </summary>
         public uint Minimap;
+        /// <summary>
+        /// Текстура для навигатора GUI
+        /// </summary>
+        public uint Navigator;
     }
 
     /// <summary>
@@ -101,7 +105,10 @@ namespace Mvk2.Renderer
         /// <summary>
         /// Текстура для миникарты
         /// </summary>
-        Minimap
-
+        Minimap,
+        /// <summary>
+        /// Текстура для навигатора GUI
+        /// </summary>
+        Navigator
     }
 }

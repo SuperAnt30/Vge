@@ -117,6 +117,9 @@ namespace WinGL.OpenGL
         public void SetUniform3(string uniformName, float v1, float v2, float v3)
             => gl.Uniform3(GetUniformLocation(uniformName), v1, v2, v3);
 
+        public void SetUniform3v(string uniformName, float[] value, int count)
+            => gl.Uniform3v(GetUniformLocation(uniformName), count, value);
+
         public void SetUniform4(string uniformName, float v1, float v2, float v3, float v4)
             => gl.Uniform4(GetUniformLocation(uniformName), v1, v2, v3, v4);
 

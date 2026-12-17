@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Vge.Entity.Player;
 using Vge.Renderer.Shaders;
@@ -31,7 +32,7 @@ namespace Mvk2.Renderer.World
         /// <summary>
         /// Максимум точек (игроки, мобы) на карте
         /// </summary>
-        public const int MaxPoints = 16;
+        public const int MaxPoints = 8;
 
         private readonly GL gl;
         private readonly uint _texture;
@@ -45,12 +46,8 @@ namespace Mvk2.Renderer.World
         /// <summary>
         /// Точки на карте: x, y в координатах карты (-1..1), z — тип (индекс цвета)
         /// </summary>
-        private readonly float[] _points = new float[MaxPoints * 4];
+        private readonly float[] _points = new float[MaxPoints * 3];
         private int _pointCount;
-        /// <summary>
-        /// Имена uniform-ов массива точек, чтобы не собирать строки каждый кадр
-        /// </summary>
-        private static readonly string[] _pointNames = _BuildPointNames();
 
         private readonly PlayerClientOwner _player;
         /// <summary>
@@ -174,7 +171,24 @@ namespace Mvk2.Renderer.World
         /// <summary>
         /// Начать список точек на кадр
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ClearPoints() => _pointCount = 0;
+
+        /// <summary>
+        /// Количество точек
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int GetPointCount() => _pointCount;
+
+        /// <summary>
+        /// Получить точку по интексу
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public Vector3 GetPount(int index)
+        {
+            int i = index * 3;
+            return new Vector3(_points[i], _points[i + 1], _points[i + 2]);
+        }
 
         /// <summary>
         /// Добавить точку (игрок, моб) по смещению от игрока в блоках.
@@ -194,11 +208,10 @@ namespace Mvk2.Renderer.World
                 x = x / m * .94f;
                 z = z / m * .94f;
             }
-            int o = _pointCount * 4;
-            _points[o] = x;
-            _points[o + 1] = z;
-            _points[o + 2] = type;
-            _points[o + 3] = 0;
+            int i = _pointCount * 3;
+            _points[i] = x;
+            _points[i + 1] = z;
+            _points[i + 2] = type;
             _pointCount++;
         }
 
@@ -218,18 +231,24 @@ namespace Mvk2.Renderer.World
             shader.SetUniform2("u_center", _player.PosFrameX, _player.PosFrameZ);
             shader.SetUniform1("u_yaw", _player.RotationFrameYaw);
             shader.SetUniform1("u_pointCount", _pointCount);
-            for (int i = 0; i < _pointCount; i++)
-            {
-                int o = i * 4;
-                shader.SetUniform4(_pointNames[i], _points[o], _points[o + 1], _points[o + 2], _points[o + 3]);
-            }
+            shader.SetUniform3v("u_points", _points, 8);
+
             _renderMvk.BindTextureMinimap();
-            gl.ActiveTexture(GL.GL_TEXTURE0);
-            gl.BindTexture(GL.GL_TEXTURE_2D, _texture);
+            BindTexture();
             gl.BindVertexArray(_vaoEmpty);
             gl.DrawArrays(GL.GL_TRIANGLE_STRIP, 0, 4);
             
             gl.BindVertexArray(0);
+        }
+
+        /// <summary>
+        /// Запустить текстуру карты
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void BindTexture()
+        {
+            gl.ActiveTexture(GL.GL_TEXTURE0);
+            gl.BindTexture(GL.GL_TEXTURE_2D, _texture);
         }
 
         /// <summary>
@@ -247,13 +266,6 @@ namespace Mvk2.Renderer.World
             {
                 handle.Free();
             }
-        }
-
-        private static string[] _BuildPointNames()
-        {
-            string[] names = new string[MaxPoints];
-            for (int i = 0; i < MaxPoints; i++) names[i] = "u_points[" + i + "]";
-            return names;
         }
 
         public void Dispose()

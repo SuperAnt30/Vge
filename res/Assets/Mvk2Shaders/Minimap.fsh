@@ -10,7 +10,7 @@ uniform vec2 u_center;       // позиция игрока в блоках (x, 
 uniform float u_yaw;      // направление взгляда в координатах карты
 
 uniform int u_pointCount;
-uniform vec4 u_points[16];   // xy — позиция на карте (-1..1), z — тип метки
+uniform vec3 u_points[8];   // xy — позиция на карте (-1..1), z — тип метки
 
 
 // Значок i из правой половины атласа.

@@ -1,5 +1,4 @@
 ﻿using Mvk2.Packets;
-using System.Runtime.CompilerServices;
 using Vge.Network.Packets.Client;
 using WinGL.Actions;
 
@@ -20,7 +19,6 @@ namespace Mvk2.Gui.Screens
         /// <summary>
         /// Название заголовка
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override string _GetTitle() => L.T("Inventory");
 
         public override void OnKeyDown(Keys keys)
@@ -36,7 +34,6 @@ namespace Mvk2.Gui.Screens
         /// <summary>
         /// Запустить текстуру фона
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void _BindTextureBg() => _windowMvk.GetRender().BindTextureInventory();
     }
 }

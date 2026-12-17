@@ -115,6 +115,8 @@ namespace WinGL.OpenGL
         private glUniform2f delegateUniform2;
         private delegate void glUniform3f(int location, float v0, float v1, float v2);
         private glUniform3f delegateUniform3;
+        private delegate void glUniform3fv(int location, int count, float[] value);
+        private glUniform3fv delegateUniform3v;
         private delegate void glUniform4f(int location, float v0, float v1, float v2, float v3);
         private glUniform4f delegateUniform4;
         private delegate void glUniformMatrix4fv(int location, int count, bool transpose, float[] value);
@@ -431,6 +433,12 @@ namespace WinGL.OpenGL
             if (delegateUniform3 == null)
                 delegateUniform3 = GetDelegate<glUniform3f>() as glUniform3f;
             delegateUniform3(location, v0, v1, v2);
+        }
+        public void Uniform3v(int location, int count, float[] value)
+        {
+            if (delegateUniform3v == null)
+                delegateUniform3v = GetDelegate<glUniform3fv>() as glUniform3fv;
+            delegateUniform3v(location, count, value);
         }
         public void Uniform4(int location, float v0, float v1, float v2, float v3)
         {

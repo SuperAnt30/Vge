@@ -90,11 +90,8 @@ namespace Vge.Gui.Screens
         protected override void _OnInitialize()
         {
             base._OnInitialize();
-            for (int i = 0; i < _countSlot; i++)
-            {
-                _AddControls(_buttonSlots[i]);
-                _AddControls(_buttonSlotsDel[i]);
-            }
+            _AddRangeControls(_buttonSlots);
+            _AddRangeControls(_buttonSlotsDel);
             _AddControls(_buttonMenu);
         }
 

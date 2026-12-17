@@ -73,6 +73,11 @@ namespace Mvk2.Gui.Screens
         public void Inventory() => window.ScreenCreate(new ScreenInventory(_windowMvk));
 
         /// <summary>
+        /// Создать скрин навигатора
+        /// </summary>
+        public void Navigator() => window.ScreenCreate(new ScreenNavigator(_windowMvk));
+
+        /// <summary>
         /// Создать скрин хранилища отладки
         /// </summary>
         public void StorageDebug() => window.ScreenCreate(new ScreenStorageHole(_windowMvk));

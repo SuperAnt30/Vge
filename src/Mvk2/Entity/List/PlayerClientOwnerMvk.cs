@@ -3,11 +3,13 @@ using Mvk2.Entity.Inventory;
 using Mvk2.Entity.Particle;
 using Mvk2.Entity.Player;
 using Mvk2.Entity.Render;
+using Mvk2.Gui.Screens;
 using Mvk2.Item;
 using System;
 using Vge.Entity;
 using Vge.Entity.Player;
 using Vge.Games;
+using Vge.Item;
 using Vge.Network.Packets.Server;
 using Vge.Renderer.World.Entity;
 using Vge.World;
@@ -21,6 +23,11 @@ namespace Mvk2.Entity.List
     /// </summary>
     public class PlayerClientOwnerMvk : PlayerClientOwner
     {
+        /// <summary>
+        /// Имеется ли миникарта
+        /// </summary>
+        public bool IsNavigator { get; private set; }
+
         /// <summary>
         /// Объект инвенторя игрока
         /// </summary>
@@ -68,8 +75,29 @@ namespace Mvk2.Entity.List
         protected override void _CreateInventory(bool isServer)
         {
             Inventory = InvPlayer = new InventoryPlayerMvk(null);
-            Inventory.OutsideChanged += (sender, e) => Render.OutsideItemChanged();
+            Inventory.OutsideChanged += _Inventory_OutsideChanged;
             InvPlayer.CurrentIndexChanged += _InvPlayer_CurrentIndexChanged;
+        }
+
+        private void _Inventory_OutsideChanged(object sender, EventArgs e)
+        {
+            // Проверка предмета планшета
+            IsNavigator = false;
+            ItemStack itemStack = InvPlayer.GetCurrentLeftItem();
+            if (itemStack != null && itemStack.Item.IndexItem == ItemsRegMvk.Tablet.IndexItem)
+            {
+                IsNavigator = true;
+            }
+            else
+            {
+                itemStack = InvPlayer.GetCurrentItem();
+                if (itemStack != null && itemStack.Item.IndexItem == ItemsRegMvk.Tablet.IndexItem)
+                {
+                    IsNavigator = true;
+                }
+            }
+
+            Render.OutsideItemChanged();
         }
 
         /// <summary>
@@ -112,6 +140,15 @@ namespace Mvk2.Entity.List
         /// </summary>
         protected override string _ToBlockInfo(ChunkBase chunk, Vector3i pos) 
             => DebugMvk.ToBlockInfo(chunk, pos);
+
+        /// <summary>
+        /// Прорисовывать ли навигатор справа сверху
+        /// </summary>
+        public bool IsNavigatorDraw()
+        {
+            
+            return IsNavigator && !(_game.ModClient.Screen is ScreenNavigator);
+        }
 
         #region Packet
 

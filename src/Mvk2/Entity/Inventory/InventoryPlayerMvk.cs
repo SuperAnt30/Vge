@@ -1,6 +1,5 @@
 ﻿using Mvk2.Entity.List;
 using Mvk2.Item;
-using System.Runtime.CompilerServices;
 using Vge.Entity.Inventory;
 using Vge.Item;
 using Vge.Item.List;
