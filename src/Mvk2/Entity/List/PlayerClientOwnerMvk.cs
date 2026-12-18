@@ -5,6 +5,7 @@ using Mvk2.Entity.Player;
 using Mvk2.Entity.Render;
 using Mvk2.Gui.Screens;
 using Mvk2.Item;
+using Mvk2.Item.List.Tools;
 using System;
 using Vge.Entity;
 using Vge.Entity.Player;
@@ -24,14 +25,14 @@ namespace Mvk2.Entity.List
     public class PlayerClientOwnerMvk : PlayerClientOwner
     {
         /// <summary>
-        /// Имеется ли миникарта
-        /// </summary>
-        public bool IsNavigator { get; private set; }
-
-        /// <summary>
         /// Объект инвенторя игрока
         /// </summary>
         public InventoryPlayerMvk InvPlayer { get; private set; }
+
+        /// <summary>
+        /// Имеется ли навигатор в руке
+        /// </summary>
+        private bool _isNavigator;
 
         public PlayerClientOwnerMvk(GameBase game) : base(game)
         {
@@ -82,21 +83,7 @@ namespace Mvk2.Entity.List
         private void _Inventory_OutsideChanged(object sender, EventArgs e)
         {
             // Проверка предмета планшета
-            IsNavigator = false;
-            ItemStack itemStack = InvPlayer.GetCurrentLeftItem();
-            if (itemStack != null && itemStack.Item.IndexItem == ItemsRegMvk.Tablet.IndexItem)
-            {
-                IsNavigator = true;
-            }
-            else
-            {
-                itemStack = InvPlayer.GetCurrentItem();
-                if (itemStack != null && itemStack.Item.IndexItem == ItemsRegMvk.Tablet.IndexItem)
-                {
-                    IsNavigator = true;
-                }
-            }
-
+            _isNavigator = ItemNavigator.CheckNavigator(InvPlayer);
             Render.OutsideItemChanged();
         }
 
@@ -146,8 +133,7 @@ namespace Mvk2.Entity.List
         /// </summary>
         public bool IsNavigatorDraw()
         {
-            
-            return IsNavigator && !(_game.ModClient.Screen is ScreenNavigator);
+            return _isNavigator && !(_game.ModClient.Screen is ScreenNavigator);
         }
 
         #region Packet

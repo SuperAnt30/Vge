@@ -74,7 +74,7 @@ namespace Mvk2.Item
             // Раздел инструменты и оружие
             List<ItemStack> tabTools = new List<ItemStack>();
             tabTools.Add(new ItemStack(ItemsRegMvk.StickTechnical));
-            tabTools.Add(new ItemStack(ItemsRegMvk.Tablet));
+            tabTools.Add(new ItemStack(ItemsRegMvk.Navigator, 1, 0, 1));
 
             tabTools.Add(new ItemStack(ItemsRegMvk.AxeStone));
             tabTools.Add(new ItemStack(ItemsRegMvk.DiggingStick));

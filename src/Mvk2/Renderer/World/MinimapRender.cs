@@ -36,6 +36,7 @@ namespace Mvk2.Renderer.World
 
         private readonly GL gl;
         private readonly uint _texture;
+        private readonly uint _textureNotConnect;
         private readonly uint _vaoEmpty;
 
         /// <summary>
@@ -48,6 +49,10 @@ namespace Mvk2.Renderer.World
         /// </summary>
         private readonly float[] _points = new float[MaxPoints * 3];
         private int _pointCount;
+        /// <summary>
+        /// Нет сигнала
+        /// </summary>
+        public bool NotConnect { get; private set; }
 
         private readonly PlayerClientOwner _player;
         /// <summary>
@@ -71,10 +76,21 @@ namespace Mvk2.Renderer.World
                 _tileEmpty[i] = 0xFF000000 | (c << 16) | (c << 8) | c;
             }
 
+            _texture = _InitTexture(false);
+            _textureNotConnect = _InitTexture(true);
+
+            uint[] id = new uint[1];
+            gl.GenVertexArrays(1, id);
+            _vaoEmpty = id[0];
+        }
+
+
+        private uint _InitTexture(bool not)
+        {
             uint[] id = new uint[1];
             gl.GenTextures(1, id);
-            _texture = id[0];
-            gl.BindTexture(GL.GL_TEXTURE_2D, _texture);
+            uint texture = id[0];
+            gl.BindTexture(GL.GL_TEXTURE_2D, texture);
             gl.TexImage2D(GL.GL_TEXTURE_2D, 0, GL.GL_RGBA8, 256, 256, 0,
                 GL.GL_RGBA, GL.GL_UNSIGNED_BYTE, IntPtr.Zero);
             // Чёткие пиксели блоков и бесшовная прокрутка
@@ -82,17 +98,31 @@ namespace Mvk2.Renderer.World
             gl.TexParameter(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_NEAREST);
             gl.TexParameter(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_REPEAT);
             gl.TexParameter(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_REPEAT);
+
+            if (not)
+            {
+                for (int cx = -7; cx <= 8; cx++)
+                {
+                    for (int cz = -7; cz <= 8; cz++)
+                    {
+                        _Upload(cx, cz, _tileEmpty);
+                    }
+                }
+            }
+
             gl.BindTexture(GL.GL_TEXTURE_2D, 0);
 
-            gl.GenVertexArrays(1, id);
-            _vaoEmpty = id[0];
+            return texture;
         }
 
         /// <summary>
         /// Обновить тайлы вокруг игрока. Вызывать раз в кадр или в такт, в основном потоке
         /// </summary>
-        public void Update()
+        /// <param name="lightSky">.03125f - .96875f</param>
+        public void Update(float lightSky)
         {
+            NotConnect = lightSky < .0325f;
+
             int bx = (int)Math.Floor(_player.PosX);
             int bz = (int)Math.Floor(_player.PosZ);
             int r = 113;// (int)Math.Ceiling(Radius) + 1;
@@ -248,7 +278,7 @@ namespace Mvk2.Renderer.World
         public void BindTexture()
         {
             gl.ActiveTexture(GL.GL_TEXTURE0);
-            gl.BindTexture(GL.GL_TEXTURE_2D, _texture);
+            gl.BindTexture(GL.GL_TEXTURE_2D, NotConnect ? _textureNotConnect : _texture);
         }
 
         /// <summary>
@@ -270,7 +300,7 @@ namespace Mvk2.Renderer.World
 
         public void Dispose()
         {
-            gl.DeleteTextures(1, new uint[] { _texture });
+            gl.DeleteTextures(2, new uint[] { _texture, _textureNotConnect });
             gl.DeleteVertexArrays(1, new uint[] { _vaoEmpty });
         }
     }

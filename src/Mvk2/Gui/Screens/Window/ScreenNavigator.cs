@@ -44,6 +44,9 @@ namespace Mvk2.Gui.Screens
 
         private readonly TextBox[] _textBoxs = new TextBox[4];
         private readonly Label[] _labels = new Label[8];
+        private readonly Label[] _labelsCoord = new Label[8];
+
+        private readonly Label _labelConnect;
 
         private readonly ButtonRemove[] _buttonRemoves = new ButtonRemove[4];
         private readonly ButtonCreate[] _buttonCreates = new ButtonCreate[4];
@@ -61,6 +64,7 @@ namespace Mvk2.Gui.Screens
             _hud = _windowMvk.Game.Hud as HudMvk;
 
             FontBase font = _render.FontMain;
+            FontBase fontSmall = _render.FontSmall;
 
             string[] arStr = new string[]
             {
@@ -71,10 +75,19 @@ namespace Mvk2.Gui.Screens
                 "Blue", "Red", "Green", "Yellow"
             };
 
+            _labelConnect = new Label(_windowMvk, font, 174, 16, 
+               _hud.GetMinimap().NotConnect ? L.T("GpsNotConnect") : L.T("GpsConnected"));
+            _labelConnect.SetTextAlight(EnumAlight.Left, EnumAlightVert.Middle);
+
             for (int i = 0; i < 4; i++)
             {
                 _labels[i] = new Label(_windowMvk, font, 174, 24, arStr[i]);
                 _labels[i].SetTextAlight(EnumAlight.Left, EnumAlightVert.Middle);
+
+                _labelsCoord[i] = new Label(_windowMvk, fontSmall, 96, 16, "1257 м");
+                _labelsCoord[i].SetTextAlight(EnumAlight.Left, EnumAlightVert.Middle);
+                _labelsCoord[i + 4] = new Label(_windowMvk, fontSmall, 96, 16, "1257 м");
+                _labelsCoord[i].SetTextAlight(EnumAlight.Left, EnumAlightVert.Middle);
 
                 _textBoxs[i] = new TextBox(_windowMvk, font, 146, arStr[i + 4], TextBox.EnumRestrictions.All, 16);
                 //_textBoxs[i].SetVisible(false);
@@ -132,7 +145,9 @@ namespace Mvk2.Gui.Screens
         {
             base._OnInitialize();
 
+            _AddControls(_labelConnect);
             _AddRangeControls(_labels);
+            _AddRangeControls(_labelsCoord);
             _AddRangeControls(_textBoxs);
             _AddRangeControls(_buttonRemoves);
             _AddRangeControls(_buttonCreates);
@@ -154,11 +169,14 @@ namespace Mvk2.Gui.Screens
             _listBuffer.Clear();
             _RenderMinimap(PosX + 15, PosY + 30);
 
-            int y = PosY + 32;
+            _labelConnect.SetPosition(PosX + 270, PosY + 8);
+
+            int y = PosY + 38;
             int x = PosX + 248;
             for (int i = 0; i < 8; i++)
             {
-                _labels[i].SetPosition(PosX + 270, y);
+                _labels[i].SetPosition(PosX + 270, y - 2);
+                _labelsCoord[i].SetPosition(PosX + 270, y + 12);
                 float u = .03125f * i + .03125f;
                 y += 3;
                 _listBuffer.AddRange(RenderFigure.Rectangle(
@@ -167,7 +185,8 @@ namespace Mvk2.Gui.Screens
                 y += 25;
             }
 
-            y = PosY + 144;
+            y = PosY + 150;
+            
             for (int i = 0; i < 4; i++)
             {
                 _textBoxs[i].SetPosition(PosX + 270, y);

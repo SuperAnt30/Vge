@@ -396,13 +396,13 @@ namespace Vge.Games
                 // Тут индикация если имеется
                 Hud?.OnTick(deltaTime);
 
-                // Прошла минута, или 1800 тактов
-                if (TickCounterClient % 1800 == 0)
+                // Прошла минута, или 1200 тактов
+                if (TickCounterClient % 1200 == 0)
                 {
                     Log.Save();
                 }
 
-                if (TickCounterClient % 150 == 0)
+                if (TickCounterClient % 100 == 0)
                 {
                     // Раз в 5 секунды перепинговка
                     TrancivePacket(new Packet00PingPong(Time()));

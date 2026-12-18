@@ -400,7 +400,7 @@ namespace Mvk2.Gui
             base.OnTick(deltaTime);
             _RenderStats();
 
-            if (_playerOwner.IsNavigatorDraw()) _minimap.Update();
+            if (_playerOwner.IsNavigatorDraw()) _minimap.Update(_playerOwner.Render.GetLightSky());
             //_minimap.ClearPoints();
             //_minimap.AddPoint(-312, 130, 4);
         }

@@ -68,6 +68,7 @@ namespace Mvk2.Gui
             _isDamage = false;
             _isMet = false;
             _isText = false;
+            _listBufferMet.Clear();
         }
 
         /// <summary>

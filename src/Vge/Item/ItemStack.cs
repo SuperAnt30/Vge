@@ -1,11 +1,9 @@
-﻿using System;
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using Vge.Entity;
 using Vge.Entity.List;
 using Vge.Entity.Player;
 using Vge.NBT;
 using Vge.Network;
-using Vge.Network.Packets.Server;
 using Vge.World;
 using Vge.World.Block;
 using WinGL.Util;

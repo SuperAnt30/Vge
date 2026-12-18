@@ -354,8 +354,8 @@ namespace Vge.Entity.Inventory
                         {
                             // В воздухе имеется и в ячейке имеется
                             if (stackSlot.Item.IndexItem == stackAir.Item.IndexItem 
-                                && (stackSlot.Item.MaxDamage > 0
-                                    || stackSlot.ItemDamaged == stackAir.ItemDamaged))
+                                && (stackSlot.Item.MaxDamage == 0 || stackSlot.ItemDamaged == stackAir.ItemDamaged)
+                                && (stackSlot.Met == 0 || stackSlot.Met == stackAir.Met))
                             {
                                 // Если предметы одинаковые
                                 if (slotIn >= 100 && _isCreative)

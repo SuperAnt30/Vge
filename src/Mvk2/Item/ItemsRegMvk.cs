@@ -153,9 +153,9 @@ namespace Mvk2.Item
         public static ItemStickTechnical StickTechnical { get; private set; }
 
         /// <summary>
-        /// Планшет
+        /// Планшет навигатор
         /// </summary>
-        public static ItemAbTool Tablet { get; private set; }
+        public static ItemNavigator Navigator { get; private set; }
 
 
         /// <summary>
@@ -374,7 +374,7 @@ namespace Mvk2.Item
 
             // Tools
             ItemsReg.RegisterItemClass("StickTechnical", StickTechnical = new ItemStickTechnical(), _Tools);
-            ItemsReg.RegisterItemClass("Tablet", Tablet = new ItemStickTechnical(), _Tools);
+            ItemsReg.RegisterItemClass("Navigator", Navigator = new ItemNavigator(), _Tools);
 
             ItemsReg.RegisterItemClass("AxeStone", AxeStone = new ItemAxeStone(), _Tools);
             ItemsReg.RegisterItemClass("AxeIron", AxeIron = new ItemAxe(), _Tools);
