@@ -56,6 +56,11 @@ namespace Mvk2.Entity.Inventory
         }
 
         /// <summary>
+        /// Получить выбранный слот левой руки, если 255 то нет левой руки
+        /// </summary>
+        public override byte GetCurrentIndexLeft() => PocketCount;
+
+        /// <summary>
         /// Получить текущий стак левой руки
         /// </summary>
         public override ItemStack GetCurrentLeftItem() 

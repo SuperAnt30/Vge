@@ -75,6 +75,17 @@ namespace WinGL.Util
         }
 
         /// <summary>
+        /// Получить растояние между двумя точками
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float Distance(float x1, float y1, float x2, float y2)
+        {
+            float x = x1 - x2;
+            float y = y1 - y2;
+            return Mth.Sqrt(x * x + y * y);
+        }
+
+        /// <summary>
         /// Получить растояние вектора
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

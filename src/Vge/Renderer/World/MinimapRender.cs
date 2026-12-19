@@ -3,12 +3,11 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Vge.Entity.Player;
 using Vge.Renderer.Shaders;
-using Vge.Renderer.World;
 using Vge.Util;
 using WinGL.OpenGL;
 using WinGL.Util;
 
-namespace Mvk2.Renderer.World
+namespace Vge.Renderer.World
 {
     /// <summary>
     /// Мини-карта: мировая текстура 256×256 блоков, которая «прокручивается» (GL_REPEAT).
@@ -55,16 +54,14 @@ namespace Mvk2.Renderer.World
         public bool NotConnect { get; private set; }
 
         private readonly PlayerClientOwner _player;
-        /// <summary>
-        /// Объект отвечающий за прорисовку Малювек
-        /// </summary>
-        private readonly RenderMvk _renderMvk;
 
-        public MinimapRender(GL gl, PlayerClientOwner player, RenderMvk render)
+        private readonly uint _textureMinimap;
+
+        public MinimapRender(GL gl, PlayerClientOwner player, uint textureMinimap)
         {
             this.gl = gl;
             _player = player;
-            _renderMvk = render;
+            _textureMinimap = textureMinimap;
 
             Rand rand = new Rand(13);
             // Цвет не загруженного чанка
@@ -228,6 +225,21 @@ namespace Mvk2.Renderer.World
         public void AddPoint(float dx, float dz, int type)
         {
             if (_pointCount >= MaxPoints) return;
+            Vector2 vec = GetPoint(dx, dz);
+            int i = _pointCount * 3;
+            _points[i] = vec.X;
+            _points[i + 1] = vec.Y;
+            _points[i + 2] = type;
+            _pointCount++;
+        }
+
+        /// <summary>
+        /// Добавить точку (игрок, моб) по смещению от игрока в блоках.
+        /// Точки за пределами карты прижимаются к краю — видно направление
+        /// </summary>
+        /// <param name="type">Индекс цвета точки в шейдере (0..3)</param>
+        public Vector2 GetPoint(float dx, float dz)
+        {
             dx -= _player.PosFrameX;
             dz -= _player.PosFrameZ;
             float x = dx / 112f;
@@ -238,19 +250,14 @@ namespace Mvk2.Renderer.World
                 x = x / m * .94f;
                 z = z / m * .94f;
             }
-            int i = _pointCount * 3;
-            _points[i] = x;
-            _points[i + 1] = z;
-            _points[i + 2] = type;
-            _pointCount++;
+            return new Vector2(x, z);
         }
 
         /// <summary>
         /// Нарисовать карту 
         /// </summary>
-        public void Draw()
+        public void Draw(ShaderMinimap shader, TextureMap texture)
         {
-            ShaderMinimap shader = _renderMvk.ShMinimap;
             shader.Bind();
             shader.SetUniform1("u_map", 0);
             shader.SetUniform1("u_frame", 1);
@@ -263,7 +270,7 @@ namespace Mvk2.Renderer.World
             shader.SetUniform1("u_pointCount", _pointCount);
             shader.SetUniform3v("u_points", _points, 8);
 
-            _renderMvk.BindTextureMinimap();
+            texture.BindTexture(_textureMinimap, 1);
             BindTexture();
             gl.BindVertexArray(_vaoEmpty);
             gl.DrawArrays(GL.GL_TRIANGLE_STRIP, 0, 4);

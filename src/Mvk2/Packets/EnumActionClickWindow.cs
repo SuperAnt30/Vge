@@ -36,7 +36,12 @@
         /// <summary>
         /// Открыт креативный инвентарь персонажа
         /// </summary>
-        OpenCreativeInventory = 7, 
+        OpenCreativeInventory = 7,
+        /// <summary>
+        /// Открыть окно навигатора
+        /// Покуда не нужен! 2026-12-19
+        /// </summary>
+        //OpenNavigator = 8
         /// <summary>
         /// Открыто окно знаний
         /// </summary>

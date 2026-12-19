@@ -1,6 +1,5 @@
-﻿using Mvk2.Entity.Inventory;
-using Vge.Entity.Inventory;
-using Vge.Item;
+﻿using Vge.Item;
+using Vge.Navigator;
 using Vge.Realms;
 using Vge.Renderer;
 
@@ -12,13 +11,9 @@ namespace Mvk2.Item.List.Tools
     public class ItemNavigator : ItemBase
     {
         /// <summary>
-        /// Мощность в минутах
-        /// </summary>
-        private const int _maxPower = 50;
-        /// <summary>
         /// Одно деление в аккумуляторе
         /// </summary>
-        private const int _oneDivision = _maxPower / 5;
+        private const int _oneDivision = NavigatorManager.MaxPower / 5;
 
         /// <summary>
         /// Задать подсказку
@@ -35,8 +30,8 @@ namespace Mvk2.Item.List.Tools
         /// Текст в подсказке для GUI
         /// </summary>
         public override string GetToolTip(ItemStack stack)
-            => string.Format(_toolTip, stack.ToStringDamaged(), 
-                _maxPower - stack.Met);
+            => string.Format(_toolTip, stack.ToStringDamaged(),
+                NavigatorManager.MaxPower - stack.Met);
 
         /// <summary>
         /// Нарисовать сетку буффера дополнительный дааных для GUI
@@ -50,55 +45,5 @@ namespace Mvk2.Item.List.Tools
                     u, .0625f, u + .03125f, .09375f,
                     1f, 1f, 1f);
         }
-
-        #region Static
-
-        /// <summary>
-        /// Обновление на сервере раз в минуту
-        /// </summary>
-        public static void UpdateServer(InventoryPlayerMvk inventory)
-        {
-            ItemStack itemStack = inventory.GetCurrentLeftItem();
-            if (itemStack != null && itemStack.Item.IndexItem == ItemsRegMvk.Navigator.IndexItem
-                && itemStack.Met < _maxPower)
-            {
-                itemStack.SetMet((byte)(itemStack.Met + 1));
-                // SetCurrentLeftItem не отправит клиенту изменение, нужен SetInventorySlotContents
-                inventory.SetInventorySlotContents(InventoryPlayerMvk.PocketCount, itemStack);
-            }
-            itemStack = inventory.GetCurrentItem();
-            if (itemStack != null && itemStack.Item.IndexItem == ItemsRegMvk.Navigator.IndexItem
-                && itemStack.Met < _maxPower)
-            {
-                itemStack.SetMet((byte)(itemStack.Met + 1));
-                // SetCurrentItem не отправит клиенту изменение, нужен SetInventorySlotContents
-                inventory.SetInventorySlotContents(inventory.GetCurrentIndex(), itemStack);
-            }
-        }
-
-        /// <summary>
-        /// Проверить навигатор в руке или нет
-        /// </summary>
-        public static bool CheckNavigator(InventoryBase inventory)
-        {
-            ItemStack itemStack = inventory.GetCurrentLeftItem();
-            if (itemStack != null && itemStack.Item.IndexItem == ItemsRegMvk.Navigator.IndexItem
-                && itemStack.Met < _maxPower)
-            {
-                return true;
-            }
-            else
-            {
-                itemStack = inventory.GetCurrentItem();
-                if (itemStack != null && itemStack.Item.IndexItem == ItemsRegMvk.Navigator.IndexItem
-                    && itemStack.Met < _maxPower)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        #endregion
     }
 }

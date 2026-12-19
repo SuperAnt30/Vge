@@ -40,6 +40,7 @@ namespace Vge.Network
                 case 0x29: return new PacketS29SoundEffect();
                 case 0x2A: return new PacketS2AParticles();
                 case 0x2B: return new PacketS2BEnvironment();
+                case 0x2C: return new PacketS2CNavigatorManager();
                 case 0x2F: return new PacketS2FSetSlot();
                 case 0x30: return new PacketS30WindowItems();
                 case 0x3A: return new PacketS3AMessage();
@@ -69,6 +70,7 @@ namespace Vge.Network
                 case 0x0A: return new PacketC0APlayerAnimation();
                 case 0x0C: return new PacketC0CPlayerFall();
                 case 0x0E: return new PacketC0EClickWindow();
+                case 0x0F: return new PacketC0FPointNavigator();
                 case 0x14: return new PacketC14Message();
                 case 0x15: return new PacketC15PlayerSetting();
                 case 0x16: return new PacketC16Respawn();

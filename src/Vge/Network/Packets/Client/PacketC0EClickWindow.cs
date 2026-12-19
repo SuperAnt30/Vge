@@ -1,6 +1,4 @@
-﻿using Vge.Entity.Inventory;
-
-namespace Vge.Network.Packets.Client
+﻿namespace Vge.Network.Packets.Client
 {
     /// <summary>
     /// Пакет кликов по окну и контролам
@@ -65,6 +63,13 @@ namespace Vge.Network.Packets.Client
                 stream.Bool(IsRight);
                 stream.Int(Number);
             }
+        }
+
+        public override string ToString()
+        {
+            return "A:" + Action + " N:" + Number
+                + (IsRight ? " Right" : "")
+                + (IsShift ? " Shift" : "");
         }
     }
 }

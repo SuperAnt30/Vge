@@ -133,8 +133,11 @@
         /// </summary>
         public WidgetBase SetText(string text)
         {
-            Text = text;
-            IsRender = true;
+            if (Text != text)
+            {
+                Text = text;
+                IsRender = true;
+            }
             return this;
         }
 
@@ -143,8 +146,11 @@
         /// </summary>
         public WidgetBase SetEnable(bool enable)
         {
-            Enabled = enable;
-            IsRender = true;
+            if (Enabled != enable)
+            {
+                Enabled = enable;
+                IsRender = true;
+            }
             return this;
         }
 
@@ -153,8 +159,11 @@
         /// </summary>
         public WidgetBase SetVisible(bool visible)
         {
-            Visible = visible;
-            IsRender = true;
+            if (Visible != visible)
+            {
+                Visible = visible;
+                IsRender = true;
+            }
             return this;
         }
 

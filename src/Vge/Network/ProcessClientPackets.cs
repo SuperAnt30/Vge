@@ -117,6 +117,7 @@ namespace Vge.Network
                 case 0x29: _Handle29SoundEffect((PacketS29SoundEffect)packet); break;
                 case 0x2A: _Handle2AParticles((PacketS2AParticles)packet); break;
                 case 0x2B: _Handle2BEnvironment((PacketS2BEnvironment)packet); break;
+                case 0x2C: _Handle2CNavigatorManager((PacketS2CNavigatorManager)packet); break;
                 case 0x2F: _Handle2FSetSlot((PacketS2FSetSlot)packet); break;
                 case 0x30: _Handle30WindowItems((PacketS30WindowItems)packet); break;
                 case 0x3A: _Handle3AMessage((PacketS3AMessage)packet); break;
@@ -458,6 +459,13 @@ namespace Vge.Network
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle2BEnvironment(PacketS2BEnvironment packet)
             => Game.World.Settings.Environment.SetEnvironmentClient(packet.EnvironmentId);
+
+        /// <summary>
+        /// Пакет менеджера навигации
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void _Handle2CNavigatorManager(PacketS2CNavigatorManager packet)
+            => Game.Player.PacketNavigatorManager(packet);
 
         /// <summary>
         /// Пакет управления передвежением и изменением слота

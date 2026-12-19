@@ -98,10 +98,10 @@ namespace Mvk2.Renderer
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void BindTextureItemMet() => Texture.BindTexture(_textureIndexMvk.ItemMet);
         /// <summary>
-        /// Запустить текстуру Minimap
+        /// Получить индекс текстуру Minimap
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void BindTextureMinimap() => Texture.BindTexture(_textureIndexMvk.Minimap, 1);
+        public uint GetTextureMinimapIndex() => _textureIndexMvk.Minimap;
         /// <summary>
         /// Запустить текстуру Navigator
         /// </summary>

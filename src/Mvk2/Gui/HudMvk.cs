@@ -3,14 +3,15 @@ using Mvk2.Entity.Inventory;
 using Mvk2.Entity.List;
 using Mvk2.Item;
 using Mvk2.Renderer;
-using Mvk2.Renderer.World;
 using System.Runtime.CompilerServices;
 using Vge.Entity;
 using Vge.Games;
 using Vge.Gui.Huds;
 using Vge.Item;
+using Vge.Navigator;
 using Vge.Renderer;
 using Vge.Renderer.Mesh;
+using Vge.Renderer.World;
 using Vge.Util;
 using WinGL.OpenGL;
 
@@ -88,7 +89,7 @@ namespace Mvk2.Gui
             _meshArmor = new MeshGuiColor(gl);
             _meshHpSta = new MeshGuiColor(gl, GL.GL_STREAM_DRAW);
             _renderSlots = new RenderSlots(renderMvk);
-            _minimap = new MinimapRender(gl, _playerOwner, _renderMvk);
+            _minimap = new MinimapRender(gl, _playerOwner, _renderMvk.GetTextureMinimapIndex());
             
             _limitPocket = InventoryPlayerMvk.PocketCount;
 
@@ -463,11 +464,18 @@ namespace Mvk2.Gui
             if (_playerOwner.IsNavigatorDraw())
             {
                 _minimap.ClearPoints();
-                _minimap.AddPoint(-312, 130, 0);
-                _minimap.AddPoint(0, 130, 1);
-                _minimap.AddPoint(0, 0, 3);
-                _minimap.AddPoint(-300, 0, 2);
-                _minimap.Draw();
+                foreach (NavigatorPoint point in _playerOwner.Navigator.Points)
+                {
+                    if (!point.IsEmpty)
+                    {
+                        _minimap.AddPoint(point.X, point.Z, point.TypeIndex);
+                    }
+                }
+                _minimap.Draw(_renderMvk.ShMinimap, _renderMvk.Texture);
+                //_minimap.AddPoint(-312, 130, 0);
+                //_minimap.AddPoint(0, 130, 1);
+                //_minimap.AddPoint(0, 0, 3);
+                //_minimap.AddPoint(-300, 0, 2);
             }
 
             _game.Render.DepthOn();

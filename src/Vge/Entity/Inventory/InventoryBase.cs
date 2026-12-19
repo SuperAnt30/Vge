@@ -58,6 +58,11 @@ namespace Vge.Entity.Inventory
         public virtual ItemStack GetCurrentLeftItem() => null;
 
         /// <summary>
+        /// Получить выбранный слот левой руки, если 255 то нет левой руки
+        /// </summary>
+        public virtual byte GetCurrentIndexLeft() => 255;
+
+        /// <summary>
         /// Задать в текущий стак левой руки
         /// </summary>
         public virtual void SetCurrentLeftItem(ItemStack stack) { }

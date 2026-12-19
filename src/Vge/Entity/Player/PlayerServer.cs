@@ -8,6 +8,7 @@ using Vge.Entity.Render;
 using Vge.Games;
 using Vge.Item;
 using Vge.Management;
+using Vge.Navigator;
 using Vge.NBT;
 using Vge.Network;
 using Vge.Network.Packets.Client;
@@ -141,6 +142,10 @@ namespace Vge.Entity.Player
         /// Счётчик перехода мира
         /// </summary>
         private int _changeWorldCounter;
+        /// <summary>
+        /// Навигатор
+        /// </summary>
+        protected NavigatorManager _navigator;
 
         /// <summary>
         /// Создать сетевого
@@ -279,6 +284,8 @@ namespace Vge.Entity.Player
             Inventory.UpdateServer(this, GetWorldServer());
 
             _UpdatePlayer();
+
+            _navigator.UpdateServer(_worldServer, this);
         }
 
         /// <summary>
@@ -666,6 +673,21 @@ namespace Vge.Entity.Player
         public virtual void PacketClickWindow(PacketC0EClickWindow packet) { }
 
         /// <summary>
+        /// Пакет: точки навигации
+        /// </summary>
+        public virtual void PacketPointNavigator(PacketC0FPointNavigator packet)
+        {
+            if (packet.IsRemove)
+            {
+                _navigator.Points[packet.Index].Remove();
+            }
+            else
+            {
+                _navigator.Points[packet.Index].SetPoint(packet.X, packet.Z, packet.Name);
+            }
+        }
+
+        /// <summary>
         /// Пакет: Параметры игрока
         /// </summary>
         public void PacketPlayerSetting(PacketC15PlayerSetting packet)
@@ -734,6 +756,8 @@ namespace Vge.Entity.Player
             SendPacket(new PacketS30WindowItems(true, Inventory.GetAll()));
             // Атрибуты игрока
             SendPlayerAbilities();
+            // Навигация
+            SendPacket(new PacketS2CNavigatorManager(_navigator.Points, _navigator.PointMax));
 
             // Вносим в менеджер фрагментов игрока
             GetWorldServer().Fragment.AddAnchor(this);
@@ -906,6 +930,8 @@ namespace Vge.Entity.Player
             nbt.SetBool("DisableDamage", DisableDamage);
             nbt.SetBool("Invisible", IsSpectator());
             nbt.SetBool("Sneak", IsSneaking());
+
+            _navigator.WriteToNBT(nbt);
         }
 
         public override void ReadFromNBT(TagCompound nbt)
@@ -920,6 +946,8 @@ namespace Vge.Entity.Player
             DisableDamage = nbt.GetBool("DisableDamage");
             SetSpectator(nbt.GetBool("Invisible"));
             SetSneaking(nbt.GetBool("Sneak"));
+
+            _navigator.ReadFromNBT(nbt);
         }
 
         #endregion

@@ -104,6 +104,7 @@ namespace Vge.Network
                     case 0x0A: _Handle0APlayerAnimation(sp.Side, (PacketC0APlayerAnimation)sp.Packet); break;
                     case 0x0C: _HandleC0CPlayerFall(sp.Side, (PacketC0CPlayerFall)sp.Packet); break;
                     case 0x0E: _Handle0EClickWindow(sp.Side, (PacketC0EClickWindow)sp.Packet); break;
+                    case 0x0F: _Handle0FPointNavigator(sp.Side, (PacketC0FPointNavigator)sp.Packet); break;
                     case 0x14: _Handle14Message(sp.Side, (PacketC14Message)sp.Packet); break;
                     case 0x15: _Handle15PlayerSetting(sp.Side, (PacketC15PlayerSetting)sp.Packet); break;
                     case 0x16: _Handle16Respawn(sp.Side); break;
@@ -243,6 +244,13 @@ namespace Vge.Network
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private void _Handle0EClickWindow(SocketSide socketSide, PacketC0EClickWindow packet)
             => _server.Players.FindPlayerBySocket(socketSide)?.PacketClickWindow(packet);
+
+        /// <summary>
+        /// Пакет точки навигации
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void _Handle0FPointNavigator(SocketSide socketSide, PacketC0FPointNavigator packet)
+            => _server.Players.FindPlayerBySocket(socketSide)?.PacketPointNavigator(packet);
 
         /// <summary>
         /// Пакет передачии сообщения или команды

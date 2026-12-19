@@ -4,6 +4,7 @@ using Vge.Entity.Physics;
 using Vge.Event;
 using Vge.Games;
 using Vge.Item;
+using Vge.Navigator;
 using Vge.Network.Packets.Client;
 using Vge.Network.Packets.Server;
 using Vge.Realms;
@@ -89,6 +90,11 @@ namespace Vge.Entity.Player
         public bool InEyeWater { get; private set; }
 
         public readonly ViewBobbing Bobbing = new ViewBobbing();
+
+        /// <summary>
+        /// Навигатор
+        /// </summary>
+        public NavigatorManager Navigator { get; protected set; }
 
         /// <summary>
         /// Позиция камеры в чанке для альфа, в зависимости от вида (с глаз, с зади, спереди)
@@ -1073,6 +1079,12 @@ namespace Vge.Entity.Player
                 _game.TrancivePacket(new PacketC20AcknowledgeChunks(_batchChunksTime, _batchChunksQuantity, true));
             }
         }
+
+        /// <summary>
+        ///  Пакет менеджера навигации
+        /// </summary>
+        public virtual void PacketNavigatorManager(PacketS2CNavigatorManager packet)
+            => Navigator.ReceivedPacket(packet);
 
         /// <summary>
         /// Пакет управления передвежением и изменением слота

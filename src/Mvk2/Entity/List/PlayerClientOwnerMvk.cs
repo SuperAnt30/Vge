@@ -5,12 +5,11 @@ using Mvk2.Entity.Player;
 using Mvk2.Entity.Render;
 using Mvk2.Gui.Screens;
 using Mvk2.Item;
-using Mvk2.Item.List.Tools;
 using System;
 using Vge.Entity;
 using Vge.Entity.Player;
 using Vge.Games;
-using Vge.Item;
+using Vge.Navigator;
 using Vge.Network.Packets.Server;
 using Vge.Renderer.World.Entity;
 using Vge.World;
@@ -28,11 +27,6 @@ namespace Mvk2.Entity.List
         /// Объект инвенторя игрока
         /// </summary>
         public InventoryPlayerMvk InvPlayer { get; private set; }
-
-        /// <summary>
-        /// Имеется ли навигатор в руке
-        /// </summary>
-        private bool _isNavigator;
 
         public PlayerClientOwnerMvk(GameBase game) : base(game)
         {
@@ -76,14 +70,16 @@ namespace Mvk2.Entity.List
         protected override void _CreateInventory(bool isServer)
         {
             Inventory = InvPlayer = new InventoryPlayerMvk(null);
+            Navigator = new NavigatorManager(InvPlayer, ItemsRegMvk.Navigator.IndexItem, 8);
             Inventory.OutsideChanged += _Inventory_OutsideChanged;
             InvPlayer.CurrentIndexChanged += _InvPlayer_CurrentIndexChanged;
+
         }
 
         private void _Inventory_OutsideChanged(object sender, EventArgs e)
         {
             // Проверка предмета планшета
-            _isNavigator = ItemNavigator.CheckNavigator(InvPlayer);
+            Navigator.CheckNavigator();
             Render.OutsideItemChanged();
         }
 
@@ -133,10 +129,24 @@ namespace Mvk2.Entity.List
         /// </summary>
         public bool IsNavigatorDraw()
         {
-            return _isNavigator && !(_game.ModClient.Screen is ScreenNavigator);
+            return Navigator.IsNavigatorInHand && !(_game.ModClient.Screen is ScreenNavigator);
         }
 
         #region Packet
+
+        /// <summary>
+        ///  Пакет менеджера навигации
+        /// </summary>
+        public override void PacketNavigatorManager(PacketS2CNavigatorManager packet)
+        {
+            base.PacketNavigatorManager(packet);
+            if (_game.ModClient.Screen is ScreenNavigator screenNavigator)
+            {
+                // Обновить данные надо
+                screenNavigator.UpdateRender();
+            }
+            Console.WriteLine("PacketS2CNavigatorManager");
+        }
 
         /// <summary>
         /// Пакет управления передвежением и изменением слота

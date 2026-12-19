@@ -1,16 +1,14 @@
 ﻿using Mvk2.Entity.Damage;
 using Mvk2.Entity.Inventory;
-using Mvk2.Entity.Particle;
 using Mvk2.Item;
-using Mvk2.Item.List.Tools;
 using Mvk2.Packets;
 using Mvk2.World;
-using System.Runtime.CompilerServices;
-using Vge.Entity;
+using System;
 using Vge.Entity.Inventory;
 using Vge.Entity.Player;
 using Vge.Games;
 using Vge.Item;
+using Vge.Navigator;
 using Vge.NBT;
 using Vge.Network;
 using Vge.Network.Packets.Client;
@@ -27,11 +25,6 @@ namespace Mvk2.Entity.List
         /// Объект инвенторя игрока
         /// </summary>
         public InventoryPlayerMvk InvPlayer { get; private set; }
-
-        /// <summary>
-        /// Имеется ли навигатор в руке
-        /// </summary>
-        private bool _isNavigator;
 
         public PlayerServerMvk(string login, string token, SocketSide socket, GameServer server) 
             : base(login, token, socket, server)
@@ -87,7 +80,6 @@ namespace Mvk2.Entity.List
             base.ReadFromNBT(nbt);
             // При запуске на сервере
             InvPlayer.CheckingClothes(false); // иметируем клиента, чтоб не дропнуть предметы с рюкзака
-            _isNavigator = ItemNavigator.CheckNavigator(InvPlayer);
         }
 
         #endregion
@@ -98,6 +90,7 @@ namespace Mvk2.Entity.List
         protected override void _CreateInventory(bool isServer)
         {
             Inventory = InvPlayer = new InventoryPlayerMvk(this);
+            _navigator = new NavigatorManager(InvPlayer, ItemsRegMvk.Navigator.IndexItem, 8);
             InvPlayer.SlotSetted += _InventoryPlayer_SlotSetted;
             InvPlayer.SlotStorageChanged += _InventoryPlayer_SlotStorageChanged;
         }
@@ -116,16 +109,7 @@ namespace Mvk2.Entity.List
         {
             // CheckKnowledge(stack);
             SendPacket(new PacketS2FSetSlot((short)e.SlotId, e.Stack));
-            _isNavigator = ItemNavigator.CheckNavigator(InvPlayer);
-        }
-
-        public override void Update()
-        {
-            base.Update();
-            if (_isNavigator && _worldServer.TickCounter % 1200 == 0)
-            {
-                ItemNavigator.UpdateServer(InvPlayer);
-            }
+            _navigator.CheckNavigator();
         }
 
         /// <summary>
@@ -142,6 +126,7 @@ namespace Mvk2.Entity.List
                 InvPlayer.ThrowOutAir();
             }
 
+            Console.WriteLine("ClickWindow " + packet.ToString());
             switch (action)
             {
                 case EnumActionClickWindow.OpenBoxDebug:

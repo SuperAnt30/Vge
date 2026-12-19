@@ -5,6 +5,9 @@ using Mvk2.Renderer;
 using System;
 using Vge.Gui.Controls;
 using Vge.Gui.Screens;
+using Vge.Navigator;
+using Vge.Network.Packets.Client;
+using Vge.Realms;
 using Vge.Renderer;
 using Vge.Renderer.Font;
 using Vge.Renderer.Mesh;
@@ -51,6 +54,8 @@ namespace Mvk2.Gui.Screens
         private readonly ButtonRemove[] _buttonRemoves = new ButtonRemove[4];
         private readonly ButtonCreate[] _buttonCreates = new ButtonCreate[4];
 
+        private readonly string[] _arStr;
+
         public ScreenNavigator(WindowMvk window) : base(window, 512f, 456, 272, false, true)
         {
             _windowMvk = window;
@@ -66,7 +71,7 @@ namespace Mvk2.Gui.Screens
             FontBase font = _render.FontMain;
             FontBase fontSmall = _render.FontSmall;
 
-            string[] arStr = new string[]
+            _arStr = new string[]
             {
                 L.T("Home"),
                 L.T("Obelisk"),
@@ -79,43 +84,48 @@ namespace Mvk2.Gui.Screens
                _hud.GetMinimap().NotConnect ? L.T("GpsNotConnect") : L.T("GpsConnected"));
             _labelConnect.SetTextAlight(EnumAlight.Left, EnumAlightVert.Middle);
 
+            int j;
             for (int i = 0; i < 4; i++)
             {
-                _labels[i] = new Label(_windowMvk, font, 174, 24, arStr[i]);
+                j = i + 4;
+                _labels[i] = new Label(_windowMvk, font, 174, 24, _arStr[i]);
                 _labels[i].SetTextAlight(EnumAlight.Left, EnumAlightVert.Middle);
 
-                _labelsCoord[i] = new Label(_windowMvk, fontSmall, 96, 16, "1257 м");
-                _labelsCoord[i].SetTextAlight(EnumAlight.Left, EnumAlightVert.Middle);
-                _labelsCoord[i + 4] = new Label(_windowMvk, fontSmall, 96, 16, "1257 м");
-                _labelsCoord[i].SetTextAlight(EnumAlight.Left, EnumAlightVert.Middle);
-
-                _textBoxs[i] = new TextBox(_windowMvk, font, 146, arStr[i + 4], TextBox.EnumRestrictions.All, 16);
-                //_textBoxs[i].SetVisible(false);
-                _labels[i + 4] = new Label(_windowMvk, font, 146, 24, arStr[i + 4]);
-                _labels[i + 4].SetTextAlight(EnumAlight.Left, EnumAlightVert.Middle);
-                _labels[i + 4].SetVisible(false);
-                _buttonRemoves[i] = new ButtonRemove(_windowMvk)
-                {
-                    Tag = i // Номер слота
-                };
+                _textBoxs[i] = new TextBox(_windowMvk, font, 146, _arStr[j], TextBox.EnumRestrictions.All, 16);
+                _labels[j] = new Label(_windowMvk, font, 146, 24, "");
+                _labels[j].SetTextAlight(EnumAlight.Left, EnumAlightVert.Middle);
+                _buttonRemoves[i] = new ButtonRemove(_windowMvk) { Tag = (byte)j };
                 _buttonRemoves[i].Click += _ButtonRemove_Click;
-                _buttonRemoves[i].SetVisible(false);
-                _buttonCreates[i] = new ButtonCreate(_windowMvk)
-                {
-                    Tag = i // Номер слота
-                };
+                _buttonCreates[i] = new ButtonCreate(_windowMvk) { Tag = (byte)j }; 
                 _buttonCreates[i].Click += _ButtonCreate_Click;
-                //_buttonCreates[i].SetVisible(false);
             }
+
+            for (int i = 0; i < 8; i++)
+            {
+                _labelsCoord[i] = new Label(_windowMvk, fontSmall, 96, 16, "");
+                _labelsCoord[i].SetTextAlight(EnumAlight.Left, EnumAlightVert.Middle);
+            }
+
+            _UpdateControls(true);
+            // Покуда не нужен! 2026-12-19
+            //_windowMvk.Game.TrancivePacket(new PacketC0EClickWindow((byte)EnumActionClickWindow.OpenNavigator));
         }
 
         private void _ButtonRemove_Click(object sender, EventArgs e)
         {
-            // (int)((ButtonRemove)sender).Tag;
+            byte index = (byte)((ButtonRemove)sender).Tag;
+            _player.Navigator.Points[index].Remove();
+            _windowMvk.Game.TrancivePacket(new PacketC0FPointNavigator(index));
+            _UpdateControls(false);
         }
+
         private void _ButtonCreate_Click(object sender, EventArgs e)
         {
-            // (int)((ButtonRemove)sender).Tag;
+            byte index = (byte)((ButtonCreate)sender).Tag;
+            NavigatorPoint point = _player.Navigator.Points[index];
+            point.SetPoint(Mth.Round(_player.PosX), Mth.Round(_player.PosZ), _textBoxs[index - 4].Text);
+            _windowMvk.Game.TrancivePacket(new PacketC0FPointNavigator(index, point.X, point.Z, point.Name));
+            _UpdateControls(false);
         }
 
         /// <summary>
@@ -212,18 +222,21 @@ namespace Mvk2.Gui.Screens
                 x + 224 * Gi.Si, y + 224 * Gi.Si, u, v, u + .875f, v + .875f));
 
             int x1, z1;
-            int count = _hud.GetMinimap().GetPointCount();
-            // Иконки точек на карте
-            for (int i = 0; i < count; i++)
+            NavigatorPoint point;
+            for (int i = 0; i < 8; i++)
             {
-                Vector3 point = _hud.GetMinimap().GetPount(i);
-                x1 = (int)(point.X * 112) * Gi.Si;
-                z1 = (int)(point.Y * -112) * Gi.Si;
-                u = point.Z * .03125f + .03125f;
-                _listBuffer.AddRange(RenderFigure.Rectangle(
-                    x + 104 * Gi.Si + x1, y + 104 * Gi.Si + z1,
-                    x + 120 * Gi.Si + x1, y + 120 * Gi.Si + z1,
-                    u, .96875f, u + .03125f, 1f));
+                point = _player.Navigator.Points[i];
+                if (!point.IsEmpty)
+                {
+                    Vector2 vec = _hud.GetMinimap().GetPoint(point.X, point.Z);
+                    x1 = (int)(vec.X * 112 * Gi.Si);
+                    z1 = (int)(vec.Y * -112 * Gi.Si);
+                    u = point.TypeIndex * .03125f + .03125f;
+                    _listBuffer.AddRange(RenderFigure.Rectangle(
+                        x + 104 * Gi.Si + x1, y + 104 * Gi.Si + z1,
+                        x + 120 * Gi.Si + x1, y + 120 * Gi.Si + z1,
+                        u, .96875f, u + .03125f, 1f));
+                }
             }
 
             u = 0;
@@ -246,6 +259,52 @@ namespace Mvk2.Gui.Screens
                     result[4] + x1, result[5] + z1, u2, v2, 1, 1, 1, 1,
                     result[6] + x1, result[7] + z1, u2, v1, 1, 1, 1, 1
                 });
+        }
+
+        /// <summary>
+        /// Обновить данные
+        /// </summary>
+        public void UpdateRender()
+        {
+            Resized();
+            _UpdateControls(false);
+        }
+
+        private void _UpdateControls(bool init)
+        {
+            NavigatorPoint point;
+            for (int i = 0; i < 8; i++)
+            {
+                point = _player.Navigator.Points[i];
+                _labelsCoord[i].SetVisible(!point.IsEmpty);
+                if (!point.IsEmpty)
+                {
+                    _labelsCoord[i].SetText(ChatStyle.Bolb + ((int)point.Distance(_player.PosX, _player.PosZ)).ToString() + " m");
+                }
+            }
+
+            // Управляющие кнопки
+            for (int i = 0; i < 4; i++)
+            {
+                point = _player.Navigator.Points[i + 4];
+                if (point.IsEmpty)
+                {
+                    if (init) _textBoxs[i].SetText(_arStr[i + 4]);
+                    _textBoxs[i].SetVisible(true);
+                    _buttonCreates[i].SetVisible(true);
+                    _labels[i + 4].SetVisible(false);
+                    _buttonRemoves[i].SetVisible(false);
+                }
+                else
+                {
+                    if (init) _textBoxs[i].SetText(point.Name);
+                    _labels[i + 4].SetText(point.Name);
+                    _textBoxs[i].SetVisible(false);
+                    _buttonCreates[i].SetVisible(false);
+                    _labels[i + 4].SetVisible(true);
+                    _buttonRemoves[i].SetVisible(true);
+                }
+            }
         }
 
         /// <summary>
