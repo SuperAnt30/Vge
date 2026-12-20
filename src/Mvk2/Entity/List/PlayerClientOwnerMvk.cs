@@ -14,6 +14,7 @@ using Vge.Network.Packets.Server;
 using Vge.Renderer.World.Entity;
 using Vge.World;
 using Vge.World.Chunk;
+using Vge.World.Environment;
 using WinGL.Util;
 
 namespace Mvk2.Entity.List
@@ -130,6 +131,48 @@ namespace Mvk2.Entity.List
         public bool IsNavigatorDraw()
         {
             return Navigator.IsNavigatorInHand && !(_game.ModClient.Screen is ScreenNavigator);
+        }
+
+        /// <summary>
+        /// Открыть экран навигатора, если можно
+        /// </summary>
+        public void NavigatorScreenDraw()
+        {
+            if (IsNavigatorDraw() && _game.ModClient.LScreen is LaunchScreenMvk launchScreenMvk)
+            {
+                launchScreenMvk.Navigator();
+            }
+        }
+
+        /// <summary>
+        /// Игровой такт на клиенте
+        /// </summary>
+        /// <param name="deltaTime">Дельта последнего тика в mc</param>
+        public override void UpdateClient(WorldClient world, float deltaTime)
+        {
+            base.UpdateClient(world, deltaTime);
+
+            if (Navigator.IsNavigatorInHand)
+            {
+                if (Render.GetLightSky() < .0325f) // больше 15 блоков от источника неба
+                {
+                    Navigator.SetNoConnect(true);
+                }
+                else
+                {
+                    // Проверим по погоде, если сильно облачно или ливень, тоже нет связи
+                    if (world.Settings.Environment is Environment32 environment
+                        && (environment.Precipitation == EnumPrecipitation.Showers // Ливень
+                        || environment.FewClouds < .4f)) // Пасмурно
+                    {
+                        Navigator.SetNoConnect(true);
+                    }
+                    else
+                    {
+                        Navigator.SetNoConnect(false);
+                    }
+                }
+            }
         }
 
         #region Packet

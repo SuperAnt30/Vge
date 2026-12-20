@@ -83,7 +83,7 @@ namespace Mvk2.Entity.Player
             {
                 _player.Render.SetAnimationCodeAdd("AttackRight");
             }
-            else if (itemStack.Item.IsSwing)
+            else if (itemStack.Item.IsSwing && _flagUseSecondEnd)
             {
                 _clipSwing = itemStack.Item.SecondSwing;
                 _player.Render.SetAnimationCodeAdd(_clipSwing, itemStack.Item.HitSpeed);

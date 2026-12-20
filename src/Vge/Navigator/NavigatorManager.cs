@@ -1,4 +1,5 @@
-﻿using Vge.Entity.Inventory;
+﻿using System.Runtime.CompilerServices;
+using Vge.Entity.Inventory;
 using Vge.Entity.Player;
 using Vge.Item;
 using Vge.NBT;
@@ -29,7 +30,7 @@ namespace Vge.Navigator
         /// <summary>
         /// Нет сигнала
         /// </summary>
-        public bool NoConnect { get; private set; }
+        public bool NoConnect { get; private set; } = true;
         /// <summary>
         /// Максимальное количество точек
         /// </summary>
@@ -90,21 +91,18 @@ namespace Vge.Navigator
         }
 
         /// <summary>
-        /// Каждый такт на клиенте определяем связь
+        /// Задать связь, для клиента
         /// </summary>
-        /// <param name="lightSky">.03125f - .96875f</param>
-        public void UpdateClient(float lightSky)
-        {
-            NoConnect = lightSky < .0325f;
-        }
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void SetNoConnect(bool noConnect) => NoConnect = noConnect;
 
         /// <summary>
         /// Каждый такт на сервере
         /// </summary>
         public void UpdateServer(WorldServer worldServer, PlayerServer player)
         {
-            if (IsNavigatorInHand && worldServer.TickCounter % 20 == 0)
-            //if (IsNavigatorInHand && worldServer.TickCounter % 1200 == 0)
+            //if (IsNavigatorInHand && worldServer.TickCounter % 20 == 0)
+            if (IsNavigatorInHand && worldServer.TickCounter % 1200 == 0)
             {
                 _UpdateServer();
             }

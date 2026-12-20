@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using Vge.Actions;
 using Vge.Entity.Player;
@@ -416,11 +417,13 @@ namespace Vge.Games
         /// <summary>
         /// Получить время в милисекундах с момента запуска проекта
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public long Time() => _stopwatch.ElapsedMilliseconds;
 
         /// <summary>
         /// Получить время в тактах объекта Stopwatch с момента запуска проекта
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public long ElapsedTicks() => _stopwatch.ElapsedTicks;
 
         /// <summary>

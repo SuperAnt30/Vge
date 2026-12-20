@@ -43,6 +43,12 @@ namespace Vge.Renderer.World
         /// <param name="chunkNorth">Чанк с меньшим Z (z - 1), для затенения первого ряда. Может быть null</param>
         private void _BuildMap(ChunkRender chunkNorth)
         {
+            if (chunkNorth == null)
+            {
+                IsMapModified = false;
+                return;
+            }
+
             // Проход 1: верхний видимый блок каждого столбца
             for (int i = 0; i < 256; i++)
             {
@@ -68,8 +74,23 @@ namespace Vge.Renderer.World
                 else
                 {
                     int z = i >> 4;
-                    int yNorth = z > 0 ? _mapHeights[i - 16]
-                        : (chunkNorth != null && chunkNorth.HasMap ? chunkNorth._mapHeights[240 | (i & 15)] : y);
+                    int yNorth;
+
+                    if (z > 0) yNorth = _mapHeights[i - 16];
+                    else if (chunkNorth != null)
+                    {
+                        if (chunkNorth.HasMap) yNorth = chunkNorth._mapHeights[240 | (i & 15)];
+                        else
+                        {
+                            // Нижний чанк ещё не готов, по этому отдельно перепровиряю высоту. Дороже но красивее
+                            yNorth = (short)chunkNorth._FindMapTop(240 | (i & 15), i >> 4, out _, out _);
+                        }
+                    }
+                    else yNorth = y;
+
+                    // Ранее было так. Есть переодически дефект горизонтальных переходов между чанками
+                    // int yNorth = z > 0 ? yNorth = _mapHeights[i - 16]
+                    //  : (chunkNorth != null && chunkNorth.HasMap ? chunkNorth._mapHeights[240 | (i & 15)] : y);
                     shade = y > yNorth ? 1f : (y < yNorth ? .71f : .86f);
                 }
 

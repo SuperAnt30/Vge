@@ -100,7 +100,7 @@ namespace Vge.Entity.Player
         /// <summary>
         /// Флаг запуска концовки вспомогательного предмета
         /// </summary>
-        private bool _flagUseSecondEnd;
+        protected bool _flagUseSecondEnd;
 
         private struct Pending
         {
@@ -527,7 +527,12 @@ namespace Vge.Entity.Player
         {
             if (_player.IsSpectator()) return;
 
-            if (begin && _pauseSecond < 0) _pauseSecond = 0;
+            if (begin && _pauseSecond != 0) 
+            {
+                // Если начальное действие, то збрасываем паузу, установка блоков коряво тогда
+                // Ранее было _pauseSecond < 0, перепроверить на других предметах
+                _pauseSecond = 0;
+            }
 
             // Новый замах только после паузы и когда прошлый юз уже состоялся
             if (_pauseSecond == 0 && _pendingKindSecond == PendingKindSecond.None)

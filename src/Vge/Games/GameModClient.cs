@@ -45,6 +45,11 @@ namespace Vge.Games
         public ScreenBase Screen => _window.Screen;
 
         /// <summary>
+        /// Объект экрана
+        /// </summary>
+        public LaunchScreen LScreen => _window.LScreen;
+
+        /// <summary>
         /// Инициализация после старта игры, когда уже все блоки и сущности загружены
         /// </summary>
         public virtual void InitAfterStartGame() { }

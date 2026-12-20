@@ -1,4 +1,6 @@
-﻿using Vge.Item;
+﻿using Mvk2.Entity.List;
+using Vge.Entity.Player;
+using Vge.Item;
 using Vge.Navigator;
 using Vge.Realms;
 using Vge.Renderer;
@@ -44,6 +46,34 @@ namespace Mvk2.Item.List.Tools
                     (x + 16) * si, (y + 0) * si, (x + 32) * si, (y + 32) * si,
                     u, .0625f, u + .03125f, .125f,
                     1f, 1f, 1f);
+        }
+
+        /// <summary>
+        /// Вспомогательное действие предмета ПКМ.
+        /// Для клиента.
+        /// </summary>
+        /// <param name="preview">Предпросмотр установки, true - без установки блока(ов)</param>
+        /// <param name="begin">Первый клик, без паузы</param>
+        /// <param name="counter">Счётчик тактов от нажатия вспомогательное действия ПКМ</param>
+        public override ResultHandSecond OnSecond(bool preview, bool begin, ItemStack stack,
+            PlayerClientOwner player, int counter)
+        {
+            ResultHandSecond result = _CheckEntitySecond(player);
+            if (result.Action != ResultHandSecond.ActionType.None)
+            {
+                return result;
+            }
+
+            if (preview)
+            {
+                if (player is PlayerClientOwnerMvk playerMvk)
+                {
+                    playerMvk.NavigatorScreenDraw();
+                    return new ResultHandSecond(ResultHandSecond.ActionType.UseItem);
+                }
+            }
+           
+            return new ResultHandSecond(ResultHandSecond.ActionType.None);
         }
     }
 }

@@ -69,16 +69,15 @@ namespace Vge.Renderer.World
                 _tileEmpty[i] = 0xFF000000 | (c << 16) | (c << 8) | c;
             }
 
-            _texture = _InitTexture(false);
-            _textureNotConnect = _InitTexture(true);
+            _texture = _InitTexture();
+            _textureNotConnect = _InitTexture();
 
             uint[] id = new uint[1];
             gl.GenVertexArrays(1, id);
             _vaoEmpty = id[0];
         }
 
-
-        private uint _InitTexture(bool not)
+        private uint _InitTexture()
         {
             uint[] id = new uint[1];
             gl.GenTextures(1, id);
@@ -92,14 +91,11 @@ namespace Vge.Renderer.World
             gl.TexParameter(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_REPEAT);
             gl.TexParameter(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_REPEAT);
 
-            if (not)
+            for (int cx = -7; cx <= 8; cx++)
             {
-                for (int cx = -7; cx <= 8; cx++)
+                for (int cz = -7; cz <= 8; cz++)
                 {
-                    for (int cz = -7; cz <= 8; cz++)
-                    {
-                        _Upload(cx, cz, _tileEmpty);
-                    }
+                    _Upload(cx, cz, _tileEmpty);
                 }
             }
 
