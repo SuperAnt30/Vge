@@ -13,7 +13,7 @@ namespace Mvk2.Item.List.Tools
         /// <summary>
         /// Одно деление в аккумуляторе
         /// </summary>
-        private const int _oneDivision = NavigatorManager.MaxPower / 5;
+        private const int _oneDivision = NavigatorManager.MaxPower / 4;
 
         /// <summary>
         /// Задать подсказку
@@ -41,8 +41,8 @@ namespace Mvk2.Item.List.Tools
             int m = met / _oneDivision;
             float u = m * .03125f;
             return RenderFigure.Rectangle(
-                    (x + 16) * si, (y + 0) * si, (x + 32) * si, (y + 16) * si,
-                    u, .0625f, u + .03125f, .09375f,
+                    (x + 16) * si, (y + 0) * si, (x + 32) * si, (y + 32) * si,
+                    u, .0625f, u + .03125f, .125f,
                     1f, 1f, 1f);
         }
     }

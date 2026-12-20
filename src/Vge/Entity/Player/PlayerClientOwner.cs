@@ -803,6 +803,11 @@ namespace Vge.Entity.Player
             _UpdateFire(world);
 
             Bobbing.Update(PosPrevX - PosX, PosPrevZ - PosZ, OnGround, IsDead);
+
+            if (Navigator.IsNavigatorInHand)
+            {
+                Navigator.UpdateClient(Render.GetLightSky());
+            }
         }
 
         /// <summary>

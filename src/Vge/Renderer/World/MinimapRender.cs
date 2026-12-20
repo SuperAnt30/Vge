@@ -48,10 +48,6 @@ namespace Vge.Renderer.World
         /// </summary>
         private readonly float[] _points = new float[MaxPoints * 3];
         private int _pointCount;
-        /// <summary>
-        /// Нет сигнала
-        /// </summary>
-        public bool NotConnect { get; private set; }
 
         private readonly PlayerClientOwner _player;
 
@@ -115,11 +111,8 @@ namespace Vge.Renderer.World
         /// <summary>
         /// Обновить тайлы вокруг игрока. Вызывать раз в кадр или в такт, в основном потоке
         /// </summary>
-        /// <param name="lightSky">.03125f - .96875f</param>
-        public void Update(float lightSky)
+        public void Update()
         {
-            NotConnect = lightSky < .0325f;
-
             int bx = (int)Math.Floor(_player.PosX);
             int bz = (int)Math.Floor(_player.PosZ);
             int r = 113;// (int)Math.Ceiling(Radius) + 1;
@@ -237,14 +230,20 @@ namespace Vge.Renderer.World
         /// Добавить точку (игрок, моб) по смещению от игрока в блоках.
         /// Точки за пределами карты прижимаются к краю — видно направление
         /// </summary>
-        /// <param name="type">Индекс цвета точки в шейдере (0..3)</param>
         public Vector2 GetPoint(float dx, float dz)
+            => GetPoint(dx, dz, _player.PosFrameX, _player.PosFrameZ);
+
+        /// <summary>
+        /// Добавить точку (игрок, моб) по смещению от игрока в блоках.
+        /// Точки за пределами карты прижимаются к краю — видно направление
+        /// </summary>
+        public static Vector2 GetPoint(float dx, float dz, float posX, float posZ)
         {
-            dx -= _player.PosFrameX;
-            dz -= _player.PosFrameZ;
+            dx -= posX;
+            dz -= posZ;
             float x = dx / 112f;
             float z = dz / -112f;
-            float m = Math.Max(Math.Abs(x), Math.Abs(z));
+            float m = Mth.Max(Mth.Abs(x), Mth.Abs(z));
             if (m > .94f)
             {
                 x = x / m * .94f;
@@ -261,6 +260,9 @@ namespace Vge.Renderer.World
             shader.Bind();
             shader.SetUniform1("u_map", 0);
             shader.SetUniform1("u_frame", 1);
+
+            shader.SetUniform1("u_noPower", _player.Navigator.NoPower ? 1 : 0);
+            shader.SetUniform1("u_noConnect", _player.Navigator.NoConnect ? 1 : 0);
 
             float size = 256 * Gi.Si; // 224
             shader.SetUniform4("u_rect", Gi.Width - size, 0, size, size);
@@ -285,7 +287,7 @@ namespace Vge.Renderer.World
         public void BindTexture()
         {
             gl.ActiveTexture(GL.GL_TEXTURE0);
-            gl.BindTexture(GL.GL_TEXTURE_2D, NotConnect ? _textureNotConnect : _texture);
+            gl.BindTexture(GL.GL_TEXTURE_2D, _player.Navigator.NoConnect ? _textureNotConnect : _texture);
         }
 
         /// <summary>

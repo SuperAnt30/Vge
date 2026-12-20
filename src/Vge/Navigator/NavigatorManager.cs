@@ -3,7 +3,6 @@ using Vge.Entity.Player;
 using Vge.Item;
 using Vge.NBT;
 using Vge.Network.Packets.Server;
-using Vge.Util;
 using Vge.World;
 
 namespace Vge.Navigator
@@ -17,12 +16,22 @@ namespace Vge.Navigator
         /// <summary>
         /// Мощность в минутах
         /// </summary>
-        public const int MaxPower = 50;
+        public const int MaxPower = 60;
 
         /// <summary>
         /// Имеется ли навигатор в руке
         /// </summary>
         public bool IsNavigatorInHand { get; private set; }
+
+        /// <summary>
+        /// Мощность заряда из предмета
+        /// </summary>
+        public bool NoPower { get; private set; }
+
+        /// <summary>
+        /// Нет сигнала
+        /// </summary>
+        public bool NoConnect { get; private set; }
 
         /// <summary>
         /// Максимальное количество точек
@@ -61,7 +70,37 @@ namespace Vge.Navigator
         /// </summary>
         public void CheckNavigator()
         {
-            IsNavigatorInHand = _CheckNavigator();
+            int power = 0;
+            ItemStack itemStack = _invPlayer.GetCurrentItem();
+            if (itemStack != null && itemStack.Item.IndexItem == _indexItemNavigator)
+            {
+                power = itemStack.Met;
+                IsNavigatorInHand = true;
+            }
+
+            if (power == 0)
+            {
+                itemStack = _invPlayer.GetCurrentLeftItem();
+                if (itemStack != null && itemStack.Item.IndexItem == _indexItemNavigator)
+                {
+                    if (power < itemStack.Met) power = itemStack.Met;
+                    IsNavigatorInHand = true;
+                }
+                else
+                {
+                    IsNavigatorInHand = false;
+                }
+            }
+            NoPower = power == MaxPower;
+        }
+
+        /// <summary>
+        /// Каждый такт на клиенте определяем связь
+        /// </summary>
+        /// <param name="lightSky">.03125f - .96875f</param>
+        public void UpdateClient(float lightSky)
+        {
+            NoConnect = lightSky < .0325f;
         }
 
         /// <summary>
@@ -69,6 +108,7 @@ namespace Vge.Navigator
         /// </summary>
         public void UpdateServer(WorldServer worldServer, PlayerServer player)
         {
+            //if (IsNavigatorInHand && worldServer.TickCounter % 20 == 0)
             if (IsNavigatorInHand && worldServer.TickCounter % 1200 == 0)
             {
                 _UpdateServer();
@@ -93,47 +133,27 @@ namespace Vge.Navigator
         /// </summary>
         private void _UpdateServer()
         {
-            ItemStack itemStack = _invPlayer.GetCurrentLeftItem();
+            ItemStack itemStack = _invPlayer.GetCurrentItem();
             if (itemStack != null && itemStack.Item.IndexItem == _indexItemNavigator
                 && itemStack.Met < MaxPower)
             {
                 itemStack.SetMet((byte)(itemStack.Met + 1));
                 // SetCurrentLeftItem не отправит клиенту изменение, нужен SetInventorySlotContents
-                _invPlayer.SetInventorySlotContents(_invPlayer.GetCurrentIndexLeft(), itemStack);
-            }
-            itemStack = _invPlayer.GetCurrentItem();
-            if (itemStack != null && itemStack.Item.IndexItem == _indexItemNavigator
-                && itemStack.Met < MaxPower)
-            {
-                itemStack.SetMet((byte)(itemStack.Met + 1));
-                // SetCurrentItem не отправит клиенту изменение, нужен SetInventorySlotContents
                 _invPlayer.SetInventorySlotContents(_invPlayer.GetCurrentIndex(), itemStack);
             }
-        }
-
-        /// <summary>
-        /// Проверить навигатор в руке или нет
-        /// </summary>
-        private bool _CheckNavigator()
-        {
-            ItemStack itemStack = _invPlayer.GetCurrentLeftItem();
-            if (itemStack != null && itemStack.Item.IndexItem == _indexItemNavigator
-                && itemStack.Met < MaxPower)
+            else // Разряжается один, тот что в праваой руке
             {
-                return true;
-            }
-            else
-            {
-                itemStack = _invPlayer.GetCurrentItem();
+                itemStack = _invPlayer.GetCurrentLeftItem();
                 if (itemStack != null && itemStack.Item.IndexItem == _indexItemNavigator
                     && itemStack.Met < MaxPower)
                 {
-                    return true;
+                    itemStack.SetMet((byte)(itemStack.Met + 1));
+                    // SetCurrentItem не отправит клиенту изменение, нужен SetInventorySlotContents
+                    _invPlayer.SetInventorySlotContents(_invPlayer.GetCurrentIndexLeft(), itemStack);
                 }
             }
-            return false;
         }
-
+        
         /// <summary>
         /// Получили пакет с сервера
         /// </summary>
@@ -164,6 +184,8 @@ namespace Vge.Navigator
                 }
             }
         }
+
+        
 
         #region NBT
 
@@ -209,7 +231,7 @@ namespace Vge.Navigator
                 }
             }
 
-            IsNavigatorInHand = _CheckNavigator();
+            CheckNavigator();
         }
 
         #endregion

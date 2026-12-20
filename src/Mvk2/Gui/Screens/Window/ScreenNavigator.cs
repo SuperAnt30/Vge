@@ -11,6 +11,7 @@ using Vge.Realms;
 using Vge.Renderer;
 using Vge.Renderer.Font;
 using Vge.Renderer.Mesh;
+using Vge.Renderer.World;
 using Vge.Util;
 using WinGL.Actions;
 using WinGL.Util;
@@ -49,8 +50,6 @@ namespace Mvk2.Gui.Screens
         private readonly Label[] _labels = new Label[8];
         private readonly Label[] _labelsCoord = new Label[8];
 
-        private readonly Label _labelConnect;
-
         private readonly ButtonRemove[] _buttonRemoves = new ButtonRemove[4];
         private readonly ButtonCreate[] _buttonCreates = new ButtonCreate[4];
 
@@ -79,10 +78,6 @@ namespace Mvk2.Gui.Screens
                 L.T("Exercise"),
                 "Blue", "Red", "Green", "Yellow"
             };
-
-            _labelConnect = new Label(_windowMvk, font, 174, 16, 
-               _hud.GetMinimap().NotConnect ? L.T("GpsNotConnect") : L.T("GpsConnected"));
-            _labelConnect.SetTextAlight(EnumAlight.Left, EnumAlightVert.Middle);
 
             int j;
             for (int i = 0; i < 4; i++)
@@ -155,7 +150,6 @@ namespace Mvk2.Gui.Screens
         {
             base._OnInitialize();
 
-            _AddControls(_labelConnect);
             _AddRangeControls(_labels);
             _AddRangeControls(_labelsCoord);
             _AddRangeControls(_textBoxs);
@@ -178,8 +172,6 @@ namespace Mvk2.Gui.Screens
 
             _listBuffer.Clear();
             _RenderMinimap(PosX + 15, PosY + 30);
-
-            _labelConnect.SetPosition(PosX + 270, PosY + 8);
 
             int y = PosY + 38;
             int x = PosX + 248;
@@ -221,44 +213,55 @@ namespace Mvk2.Gui.Screens
             _meshMinimap.Reload(RenderFigure.Rectangle(x, y,
                 x + 224 * Gi.Si, y + 224 * Gi.Si, u, v, u + .875f, v + .875f));
 
-            int x1, z1;
-            NavigatorPoint point;
-            for (int i = 0; i < 8; i++)
+            if (!_player.Navigator.NoConnect && !_player.Navigator.NoPower)
             {
-                point = _player.Navigator.Points[i];
-                if (!point.IsEmpty)
+                int x1, z1;
+                NavigatorPoint point;
+                for (int i = 0; i < 8; i++)
                 {
-                    Vector2 vec = _hud.GetMinimap().GetPoint(point.X, point.Z);
-                    x1 = (int)(vec.X * 112 * Gi.Si);
-                    z1 = (int)(vec.Y * -112 * Gi.Si);
-                    u = point.TypeIndex * .03125f + .03125f;
-                    _listBuffer.AddRange(RenderFigure.Rectangle(
-                        x + 104 * Gi.Si + x1, y + 104 * Gi.Si + z1,
-                        x + 120 * Gi.Si + x1, y + 120 * Gi.Si + z1,
-                        u, .96875f, u + .03125f, 1f));
+                    point = _player.Navigator.Points[i];
+                    if (!point.IsEmpty)
+                    {
+                        Vector2 vec = MinimapRender.GetPoint(point.X, point.Z, _player.PosFrameX, _player.PosFrameZ);
+                        x1 = (int)(vec.X * 112 * Gi.Si);
+                        z1 = (int)(vec.Y * -112 * Gi.Si);
+                        u = point.TypeIndex * .03125f + .03125f;
+                        _listBuffer.AddRange(RenderFigure.Rectangle(
+                            x + 104 * Gi.Si + x1, y + 104 * Gi.Si + z1,
+                            x + 120 * Gi.Si + x1, y + 120 * Gi.Si + z1,
+                            u, .96875f, u + .03125f, 1f));
+                    }
                 }
+
+                u = 0;
+                // Центр, иконка курсор
+                int[] result = _RotateRect(_player.RotationYaw);
+
+                float u1 = u;
+                float v1 = .96875f;
+                float u2 = u + .03125f;
+                float v2 = 1;
+
+                x1 = x + 112 * Gi.Si;
+                z1 = y + 112 * Gi.Si;
+
+                _listBuffer.AddRange(
+                    new float[]
+                    {
+                        result[0] + x1, result[1] + z1, u1, v1, 1, 1, 1, 1,
+                        result[2] + x1, result[3] + z1, u1, v2, 1, 1, 1, 1,
+                        result[4] + x1, result[5] + z1, u2, v2, 1, 1, 1, 1,
+                        result[6] + x1, result[7] + z1, u2, v1, 1, 1, 1, 1
+                        });
             }
-
-            u = 0;
-            // Центр, иконка курсор
-            int[] result = _RotateRect(_player.RotationYaw);
-
-            float u1 = u;
-            float v1 = .96875f;
-            float u2 = u + .03125f;
-            float v2 = 1;
-
-            x1 = x + 112 * Gi.Si;
-            z1 = y + 112 * Gi.Si;
-
-            _listBuffer.AddRange(
-                new float[]
-                {
-                    result[0] + x1, result[1] + z1, u1, v1, 1, 1, 1, 1,
-                    result[2] + x1, result[3] + z1, u1, v2, 1, 1, 1, 1,
-                    result[4] + x1, result[5] + z1, u2, v2, 1, 1, 1, 1,
-                    result[6] + x1, result[7] + z1, u2, v1, 1, 1, 1, 1
-                });
+            else
+            {
+                u = _player.Navigator.NoPower ? 0 : .0625f;
+                _listBuffer.AddRange(RenderFigure.Rectangle(
+                    x + 96 * Gi.Si, y + 96 * Gi.Si,
+                    x + 128 * Gi.Si, y + 128 * Gi.Si,
+                    u, .90625f, u + .0625f, .96875f));
+            }
         }
 
         /// <summary>
@@ -272,37 +275,56 @@ namespace Mvk2.Gui.Screens
 
         private void _UpdateControls(bool init)
         {
+            bool not = _player.Navigator.NoPower || _player.Navigator.NoConnect;
             NavigatorPoint point;
             for (int i = 0; i < 8; i++)
             {
                 point = _player.Navigator.Points[i];
-                _labelsCoord[i].SetVisible(!point.IsEmpty);
-                if (!point.IsEmpty)
+                if (not)
                 {
-                    _labelsCoord[i].SetText(ChatStyle.Bolb + ((int)point.Distance(_player.PosX, _player.PosZ)).ToString() + " m");
+                    _labelsCoord[i].SetVisible(false);
+                }
+                else
+                {
+                    _labelsCoord[i].SetVisible(!point.IsEmpty);
+                    if (!point.IsEmpty)
+                    {
+                        _labelsCoord[i].SetText(ChatStyle.Bolb + ((int)point.Distance(_player.PosX, _player.PosZ)).ToString() + " m");
+                    }
                 }
             }
 
+            not = _player.Navigator.NoPower;
             // Управляющие кнопки
             for (int i = 0; i < 4; i++)
             {
-                point = _player.Navigator.Points[i + 4];
-                if (point.IsEmpty)
+                if (not)
                 {
-                    if (init) _textBoxs[i].SetText(_arStr[i + 4]);
-                    _textBoxs[i].SetVisible(true);
-                    _buttonCreates[i].SetVisible(true);
+                    _textBoxs[i].SetVisible(false);
                     _labels[i + 4].SetVisible(false);
+                    _buttonCreates[i].SetVisible(false);
                     _buttonRemoves[i].SetVisible(false);
                 }
                 else
                 {
-                    if (init) _textBoxs[i].SetText(point.Name);
-                    _labels[i + 4].SetText(point.Name);
-                    _textBoxs[i].SetVisible(false);
-                    _buttonCreates[i].SetVisible(false);
-                    _labels[i + 4].SetVisible(true);
-                    _buttonRemoves[i].SetVisible(true);
+                    point = _player.Navigator.Points[i + 4];
+                    if (point.IsEmpty)
+                    {
+                        if (init) _textBoxs[i].SetText(_arStr[i + 4]);
+                        _textBoxs[i].SetVisible(true);
+                        _buttonCreates[i].SetVisible(true);
+                        _labels[i + 4].SetVisible(false);
+                        _buttonRemoves[i].SetVisible(false);
+                    }
+                    else
+                    {
+                        if (init) _textBoxs[i].SetText(point.Name);
+                        _labels[i + 4].SetText(point.Name);
+                        _textBoxs[i].SetVisible(false);
+                        _buttonCreates[i].SetVisible(false);
+                        _labels[i + 4].SetVisible(true);
+                        _buttonRemoves[i].SetVisible(true);
+                    }
                 }
             }
         }
@@ -334,8 +356,11 @@ namespace Mvk2.Gui.Screens
             base.Draw(timeIndex);
             //_toolTip.Draw();
 
-            _hud.GetMinimap().BindTexture();
-            _meshMinimap.Draw();
+            if (!_player.Navigator.NoPower)
+            {
+                _hud.BindTextureMinimap();
+                _meshMinimap.Draw();
+            }
 
             _BindTextureBg();
             _meshIcons.Draw();

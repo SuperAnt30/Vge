@@ -401,7 +401,7 @@ namespace Mvk2.Gui
             base.OnTick(deltaTime);
             _RenderStats();
 
-            if (_playerOwner.IsNavigatorDraw()) _minimap.Update(_playerOwner.Render.GetLightSky());
+            if (_playerOwner.IsNavigatorDraw()) _minimap.Update();
             //_minimap.ClearPoints();
             //_minimap.AddPoint(-312, 130, 4);
         }
@@ -482,7 +482,7 @@ namespace Mvk2.Gui
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public MinimapRender GetMinimap() => _minimap;
+        public void BindTextureMinimap() => _minimap.BindTexture();
 
         public override void Dispose()
         {
