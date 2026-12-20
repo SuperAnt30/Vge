@@ -186,7 +186,6 @@ namespace Vge.Item
         /// <summary>
         /// Проверить может ли предмет быть в текущем слоте одежды с данным ключём
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual bool CheckSlotClothKey(byte key)
         {
             if (_slotClothIndex == null) return key == 0;
@@ -201,27 +200,31 @@ namespace Vge.Item
         /// Имеется ли замена предмета при выборе его в StackAir
         /// </summary>
         /// <returns></returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual bool CheckToAir() => false;
 
         /// <summary>
         /// Заменить предмет из-за воздуха, при выборе его в StackAir
         /// TODO::2025-09-22 это надо горящий факел, чтоб зутухал, для горяжего факела, сделать доп индекс хранения
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual ushort IndexReplaceItemDueAir() => 0;
 
         /// <summary>
         /// Текст в подсказке для GUI
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual string GetToolTip(ItemStack stack) => _toolTip;
 
         /// <summary>
         /// Получить урон для атаки предметом который в руке
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual float GetDamageToAttack() => 1;
+
+        /// <summary>
+        /// Имеется ли взаимодействие предметов в инвенторе, клик один на одного
+        /// </summary>
+        /// <param name="stackCurrent">Текущий стак, в воздухе</param>
+        /// <param name="stackOn">На какой происходит взаимодействие</param>
+        public virtual bool InteractionWithItem(ItemStack stackCurrent, ItemStack stackOn,
+            PlayerBase entityPlayer) => false;
 
         #region Дейстыия рук, ЛКМ и ПКМ
 
@@ -345,7 +348,6 @@ namespace Vge.Item
         /// </summary>
         /// <param name="abort">Бало ли астановка из-за отмены</param>
         /// <param name="counter">счётчик тактов от нажатия</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual int OnSecondEnd(ItemStack stack, PlayerClientOwner player, 
             bool abort, int counter) => -1;
 

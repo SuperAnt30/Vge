@@ -259,45 +259,17 @@ namespace Vge.Item
         /// <param name="isLeft">Левая ли рука</param>
         public void DamageItemToolNotAttempt(PlayerBase entityPlayer, int damage, bool isLeft)
         {
-            ItemDamaged += damage;
-            if (ItemDamaged >= Item.MaxDamage)
+            if (DamageItemNotAttempt(entityPlayer, damage))
             {
-                // Сломался
-                ItemDamaged = 0;
-                Zero();
-                if (isLeft)
-                {
-                    entityPlayer.Inventory.SetCurrentLeftItem(null);
-                }
-                else
-                {
-                    entityPlayer.Inventory.SetCurrentItem(null);
-                }
-
-                if (!entityPlayer.GetWorld().IsRemote 
-                    && entityPlayer.GetWorld() is WorldServer worldServer)
-                {
-                    // Звук ломаного инструмента,
-                    // всем звуковой эффект поломки из сервера, так-как на клиенте этот метод работает через тик,
-                    // и сервер раньше может обнулить и звука не будет
-                    worldServer.PlaySoundCurrent(Item.SampleBreak, 
-                        entityPlayer.GetPositionCenterVec(), 1,
-                        worldServer.Rnd.NextFloat() * .4f + .8f,
-                        entityPlayer.Id);
-                }
+                if (isLeft) entityPlayer.Inventory.SetCurrentLeftItem(this);
+                else entityPlayer.Inventory.SetCurrentItem(this);
+                //Console.WriteLine((entityPlayer.GetWorld().IsRemote ? "Client" : "Server") 
+                //    + " ItemDamage:" + ItemDamage);
             }
             else
             {
-                if (isLeft)
-                {
-                    entityPlayer.Inventory.SetCurrentLeftItem(this);
-                }
-                else
-                {
-                    entityPlayer.Inventory.SetCurrentItem(this);
-                }
-                //Console.WriteLine((entityPlayer.GetWorld().IsRemote ? "Client" : "Server") 
-                //    + " ItemDamage:" + ItemDamage);
+                if (isLeft) entityPlayer.Inventory.SetCurrentLeftItem(null);
+                else entityPlayer.Inventory.SetCurrentItem(null);
             }
         }
 
@@ -321,13 +293,28 @@ namespace Vge.Item
         /// <param name="damage">Сила урона</param>
         public void DamageItemClothNotAttempt(PlayerServer entityPlayer, int damage, int slotId)
         {
+            if (DamageItemNotAttempt(entityPlayer, damage))
+            {
+                entityPlayer.Inventory.SetInventorySlotContents(slotId, this);
+            }
+            else
+            {
+                entityPlayer.Inventory.SetInventorySlotContents(slotId, null);
+            }
+        }
+
+        /// <summary>
+        /// Наносим урон слота, со звуком если поломка без попытки проверки магии и прочего.
+        /// Вернёт true если не сломалка, false сломался
+        /// </summary>
+        public bool DamageItemNotAttempt(PlayerBase entityPlayer, int damage)
+        {
             ItemDamaged += damage;
             if (ItemDamaged >= Item.MaxDamage)
             {
                 // Сломался
                 ItemDamaged = 0;
                 Zero();
-                entityPlayer.Inventory.SetInventorySlotContents(slotId, null);
 
                 if (!entityPlayer.GetWorld().IsRemote
                     && entityPlayer.GetWorld() is WorldServer worldServer)
@@ -340,11 +327,9 @@ namespace Vge.Item
                         worldServer.Rnd.NextFloat() * .4f + .8f,
                         entityPlayer.Id);
                 }
+                return false;
             }
-            else
-            {
-                entityPlayer.Inventory.SetInventorySlotContents(slotId, this);
-            }
+            return true;
         }
 
         #endregion

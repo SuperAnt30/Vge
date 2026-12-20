@@ -350,7 +350,14 @@ namespace Vge.Entity.Inventory
                     }
                     else
                     {
-                        if (_CanPutItemStack(slotIn, stackAir))
+                        // Проверка взаимодействие двух предметов
+                        if (stackAir.Item.InteractionWithItem(stackAir, stackSlot, _playerServer))
+                        {
+                            _SetSendSlotContents(slotIn, stackSlot);
+                            if (stackAir.Amount == 0) _SetSendAirContents();
+                            else _SetSendAirContents(stackAir);
+                        }
+                        else if (_CanPutItemStack(slotIn, stackAir))
                         {
                             // В воздухе имеется и в ячейке имеется
                             if (stackSlot.Item.IndexItem == stackAir.Item.IndexItem 

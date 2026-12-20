@@ -22,22 +22,18 @@ namespace Vge.Navigator
         /// Имеется ли навигатор в руке
         /// </summary>
         public bool IsNavigatorInHand { get; private set; }
-
         /// <summary>
         /// Мощность заряда из предмета
         /// </summary>
         public bool NoPower { get; private set; }
-
         /// <summary>
         /// Нет сигнала
         /// </summary>
         public bool NoConnect { get; private set; }
-
         /// <summary>
         /// Максимальное количество точек
         /// </summary>
         public readonly int PointMax;
-
         /// <summary>
         /// Массив всех точек
         /// </summary>
@@ -47,7 +43,6 @@ namespace Vge.Navigator
         /// Объект инвенторя игрока
         /// </summary>
         private readonly InventoryPlayer _invPlayer;
-
         /// <summary>
         /// Интекс предмета навигатора
         /// </summary>
@@ -70,7 +65,7 @@ namespace Vge.Navigator
         /// </summary>
         public void CheckNavigator()
         {
-            int power = 0;
+            int power = MaxPower;
             ItemStack itemStack = _invPlayer.GetCurrentItem();
             if (itemStack != null && itemStack.Item.IndexItem == _indexItemNavigator)
             {
@@ -78,12 +73,12 @@ namespace Vge.Navigator
                 IsNavigatorInHand = true;
             }
 
-            if (power == 0)
+            if (power == MaxPower)
             {
                 itemStack = _invPlayer.GetCurrentLeftItem();
                 if (itemStack != null && itemStack.Item.IndexItem == _indexItemNavigator)
                 {
-                    if (power < itemStack.Met) power = itemStack.Met;
+                    if (power > itemStack.Met) power = itemStack.Met;
                     IsNavigatorInHand = true;
                 }
                 else
@@ -108,8 +103,8 @@ namespace Vge.Navigator
         /// </summary>
         public void UpdateServer(WorldServer worldServer, PlayerServer player)
         {
-            //if (IsNavigatorInHand && worldServer.TickCounter % 20 == 0)
-            if (IsNavigatorInHand && worldServer.TickCounter % 1200 == 0)
+            if (IsNavigatorInHand && worldServer.TickCounter % 20 == 0)
+            //if (IsNavigatorInHand && worldServer.TickCounter % 1200 == 0)
             {
                 _UpdateServer();
             }
@@ -184,8 +179,6 @@ namespace Vge.Navigator
                 }
             }
         }
-
-        
 
         #region NBT
 

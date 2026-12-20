@@ -70,6 +70,7 @@ namespace Mvk2.Item
             tabCraft.Add(new ItemStack(ItemsRegMvk.PieceStone));
             tabCraft.Add(new ItemStack(ItemsRegMvk.PieceDirt));
             tabCraft.Add(new ItemStack(ItemsRegMvk.DryGrass));
+            tabCraft.Add(new ItemStack(ItemsRegMvk.Battery));
 
             // Раздел инструменты и оружие
             List<ItemStack> tabTools = new List<ItemStack>();

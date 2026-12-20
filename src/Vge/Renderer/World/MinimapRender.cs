@@ -267,10 +267,14 @@ namespace Vge.Renderer.World
             float size = 256 * Gi.Si; // 224
             shader.SetUniform4("u_rect", Gi.Width - size, 0, size, size);
             shader.SetUniform2("u_screen", Gi.Width, Gi.Height);
-            shader.SetUniform2("u_center", _player.PosFrameX, _player.PosFrameZ);
-            shader.SetUniform1("u_yaw", _player.RotationFrameYaw);
-            shader.SetUniform1("u_pointCount", _pointCount);
-            shader.SetUniform3v("u_points", _points, 8);
+
+            if (!_player.Navigator.NoConnect && !_player.Navigator.NoPower)
+            {
+                shader.SetUniform2("u_center", _player.PosFrameX, _player.PosFrameZ);
+                shader.SetUniform1("u_yaw", _player.RotationFrameYaw);
+                shader.SetUniform1("u_pointCount", _pointCount);
+                shader.SetUniform3v("u_points", _points, 8);
+            }
 
             texture.BindTexture(_textureMinimap, 1);
             BindTexture();

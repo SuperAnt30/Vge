@@ -38,6 +38,17 @@ namespace Mvk2.Entity.Damage
                 (int)EnumCloth.Hat // Head Голова
             };
 
+        /// <summary>
+        /// Конвертация чтоб получить индекс ячейки остальной одежды при уроне всех частей тела
+        /// </summary>
+        private readonly static int[] _partToClothOther = new int[]
+            {
+                (int)EnumCloth.HandLeft,
+                (int)EnumCloth.Neck, // Шея
+                (int)EnumCloth.Backpack, // Рюкзак
+                (int)EnumCloth.Belt // Пояс
+            };
+
 
         public DamageHuman(EntityLiving entity) : base(entity)
         {
@@ -95,6 +106,18 @@ namespace Mvk2.Entity.Damage
                     _entity.Inventory.DamageItemCloth(indexCloth, Mth.Max(1, (int)(share / 2f)));
                 }
                 
+            }
+            if (parts == BodyDamage.All)
+            {
+                // Надо пробежаться по остальным вещам и нанести урон
+                for (int i = 0; i < 4; i++)
+                {
+                    int indexCloth = _partToClothOther[i];
+                    if (_entity.Inventory.GetCloth(indexCloth) != null)
+                    {
+                        _entity.Inventory.DamageItemCloth(indexCloth, Mth.Max(1, (int)(damage / 2f)));
+                    }
+                }
             }
             //Console.WriteLine("ApplyArmor " + damage + " => " + result);
             return result;

@@ -1,5 +1,6 @@
 ﻿using Mvk2.Item.List;
 using Mvk2.Item.List.Blocks;
+using Mvk2.Item.List.Craft;
 using Mvk2.Item.List.Tools;
 using Mvk2.World.Block;
 using Vge.Item;
@@ -142,6 +143,10 @@ namespace Mvk2.Item
         /// Каменный кусочек
         /// </summary>
         public static ItemBase PieceStone { get; private set; }
+        /// <summary>
+        /// Батарейка
+        /// </summary>
+        public static ItemBattery Battery { get; private set; }
 
         #endregion
 
@@ -371,6 +376,7 @@ namespace Mvk2.Item
             ItemsReg.RegisterItemClass("DryGrass", DryGrass = new ItemBase());
             ItemsReg.RegisterItemClass("PieceDirt", PieceDirt = new ItemSpawn());
             ItemsReg.RegisterItemClass("PieceStone", PieceStone = new ItemPiece());
+            ItemsReg.RegisterItemClass("Battery", Battery = new ItemBattery(), _Craft);
 
             // Tools
             ItemsReg.RegisterItemClass("StickTechnical", StickTechnical = new ItemStickTechnical(), _Tools);
