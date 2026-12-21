@@ -2,7 +2,7 @@
 {
     public enum NavigatorType
     {
-        Home = 0,
+        RespawnPoint = 0,
         Obelisk = 1,
         DiedHere = 2,
         Exercise = 3,

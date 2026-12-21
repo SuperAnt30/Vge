@@ -18,7 +18,7 @@ ErrorWhileLoadingFile:Ошибка при загрузке файла
 Saving:Сохранение
 Leaving:Завершение
 VersionAnother:Друная версия
-LoginDuplicate:Повторный пснвдоним
+LoginDuplicate:Повторный псевдоним
 LoginIncorrect:Не верный псевдоним
 InvalidToken:Недействительный токен
 GameEmpty:Пустая игра
@@ -91,3 +91,10 @@ CellsBackpack:Ячеек рюкзака
 Protection:Защита
 Liter:Литров
 Fartune:Удача
+Power:Мощность
+
+Navigator:Навигатор
+RespawnPoint:Место возрождения
+Obelisk:Обелиск
+DiedHere:Место смерти
+Exercise:Задание

@@ -2,3 +2,5 @@
 
 StickTechnical:Техническая палка
 StickTechnical.tip:Техническая палка§u§cДля отладки§r
+Battery:Батарейка§u3.7 вольт§r
+Navigator:Навигатор

@@ -55,6 +55,9 @@ namespace Mvk2.Gui.Screens
 
         private readonly string[] _arStr;
 
+        private bool _noPowerPrev;
+        private bool _noConnectPrev;
+
         public ScreenNavigator(WindowMvk window) : base(window, 512f, 456, 272, false, true)
         {
             _windowMvk = window;
@@ -72,7 +75,7 @@ namespace Mvk2.Gui.Screens
 
             _arStr = new string[]
             {
-                L.T("Home"),
+                L.T("RespawnPoint"),
                 L.T("Obelisk"),
                 L.T("DiedHere"),
                 L.T("Exercise"),
@@ -111,7 +114,7 @@ namespace Mvk2.Gui.Screens
             byte index = (byte)((ButtonRemove)sender).Tag;
             _player.Navigator.Points[index].Remove();
             _windowMvk.Game.TrancivePacket(new PacketC0FPointNavigator(index));
-            _UpdateControls(false);
+            UpdateRender();
         }
 
         private void _ButtonCreate_Click(object sender, EventArgs e)
@@ -120,7 +123,7 @@ namespace Mvk2.Gui.Screens
             NavigatorPoint point = _player.Navigator.Points[index];
             point.SetPoint(Mth.Round(_player.PosX), Mth.Round(_player.PosZ), _textBoxs[index - 4].Text);
             _windowMvk.Game.TrancivePacket(new PacketC0FPointNavigator(index, point.X, point.Z, point.Name));
-            _UpdateControls(false);
+            UpdateRender();
         }
 
         /// <summary>
@@ -275,7 +278,9 @@ namespace Mvk2.Gui.Screens
 
         private void _UpdateControls(bool init)
         {
-            bool not = _player.Navigator.NoPower || _player.Navigator.NoConnect;
+            _noPowerPrev = _player.Navigator.NoPower;
+            _noConnectPrev = _player.Navigator.NoConnect;
+            bool not = _noPowerPrev || _noConnectPrev;
             NavigatorPoint point;
             for (int i = 0; i < 8; i++)
             {
@@ -294,11 +299,10 @@ namespace Mvk2.Gui.Screens
                 }
             }
 
-            not = _player.Navigator.NoPower;
             // Управляющие кнопки
             for (int i = 0; i < 4; i++)
             {
-                if (not)
+                if (_noPowerPrev)
                 {
                     _textBoxs[i].SetVisible(false);
                     _labels[i + 4].SetVisible(false);
@@ -326,6 +330,17 @@ namespace Mvk2.Gui.Screens
                         _buttonRemoves[i].SetVisible(true);
                     }
                 }
+            }
+        }
+
+        public override void OnTick(float deltaTime)
+        {
+            base.OnTick(deltaTime);
+
+            if (_noPowerPrev != _player.Navigator.NoPower
+                || _noConnectPrev != _player.Navigator.NoConnect)
+            {
+                UpdateRender();
             }
         }
 

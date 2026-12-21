@@ -111,13 +111,11 @@ namespace Mvk2.Gui.Screens
         /// <summary>
         /// Название заголовка
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override string _GetTitle() => L.T("Creative");
 
         /// <summary>
         /// Количество слотов
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override int _GetSlotCount() => _inventoryCount + _count;
 
         /// <summary>
@@ -233,7 +231,6 @@ namespace Mvk2.Gui.Screens
         /// <summary>
         /// Запустить текстуру фона
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void _BindTextureBg() => _windowMvk.GetRender().BindTextureConteinerStorage();
     }
 }

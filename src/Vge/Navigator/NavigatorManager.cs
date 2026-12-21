@@ -67,6 +67,7 @@ namespace Vge.Navigator
         public void CheckNavigator()
         {
             int power = MaxPower;
+            IsNavigatorInHand = false;
             ItemStack itemStack = _invPlayer.GetCurrentItem();
             if (itemStack != null && itemStack.Item.IndexItem == _indexItemNavigator)
             {
@@ -81,10 +82,6 @@ namespace Vge.Navigator
                 {
                     if (power > itemStack.Met) power = itemStack.Met;
                     IsNavigatorInHand = true;
-                }
-                else
-                {
-                    IsNavigatorInHand = false;
                 }
             }
             NoPower = power == MaxPower;

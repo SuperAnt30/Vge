@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.CompilerServices;
 using Vge.Util;
 
 /// <summary>
@@ -88,24 +89,29 @@ public sealed class L
     /// <summary>
     /// Получить строку перевода для GUI
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string T(string key) => _listGui.ContainsKey(key) ? _listGui[key] : key;
     /// <summary>
     /// Получить строку перевода для GUI
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string T(string key, params object[] args) => string.Format(T(key), args);
-    
+
     /// <summary>
     /// Получить строку перевода для Server
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string S(string key) => _listServer.ContainsKey(key) ? _listServer[key] : key;
     /// <summary>
     /// Получить строку перевода для Server
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string S(string key, params object[] args) => string.Format(S(key), args);
-    
+
     /// <summary>
     /// Получить строку перевода для Items
     /// </summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string I(string key) => _listItems.ContainsKey(key) ? _listItems[key] : key;
     /// <summary>
     /// Получить строку перевода для Items

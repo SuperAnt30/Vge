@@ -188,7 +188,6 @@ namespace Mvk2.Entity.List
                 // Обновить данные надо
                 screenNavigator.UpdateRender();
             }
-            Console.WriteLine("PacketS2CNavigatorManager");
         }
 
         /// <summary>
