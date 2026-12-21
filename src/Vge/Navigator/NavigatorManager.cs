@@ -99,7 +99,8 @@ namespace Vge.Navigator
         public void UpdateServer(WorldServer worldServer, PlayerServer player)
         {
             //if (IsNavigatorInHand && worldServer.TickCounter % 20 == 0)
-            if (IsNavigatorInHand && worldServer.TickCounter % 1200 == 0)
+            if (IsNavigatorInHand && !player.CreativeMode
+                && worldServer.TickCounter % 1200 == 0)
             {
                 _UpdateServer();
             }

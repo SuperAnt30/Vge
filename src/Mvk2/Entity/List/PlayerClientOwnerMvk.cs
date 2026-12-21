@@ -142,6 +142,10 @@ namespace Mvk2.Entity.List
             {
                 launchScreenMvk.Navigator();
             }
+            else
+            {
+                PlaySampleNotCanPlacement();
+            }
         }
 
         /// <summary>

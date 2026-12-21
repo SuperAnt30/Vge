@@ -59,11 +59,21 @@ namespace Vge.Network
         /// <summary>
         /// Передача данных для клиента
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ReceiveBuffer(byte[] buffer, int count)
         {
             Traffic += count + Ce.SizeHeaderTCP;
-            _readPacket.SetBuffer(buffer);
-            _ReceivePacket(_readPacket.Receive(PacketsInit.InitServer(buffer[0])));
+
+            byte id = buffer[0];
+            IPacket packet = id < 0x80
+                ? PacketsInit.InitServer(id)
+                : Game.ModClient.PacketsInit(id);
+
+            if (packet != null)
+            {
+                _readPacket.SetBuffer(buffer);
+                _ReceivePacket(_readPacket.Receive(packet));
+            }
         }
 
         private void _ReceivePacket(IPacket packet)
@@ -95,34 +105,42 @@ namespace Vge.Network
             //if (IsNet) 
             //if (packet.Id != 0x21) Game.Log.Client("Packet {0:X}", packet.Id);
             //if (packet.Id != 0x21) Console.WriteLine("Packet {0:X}", packet.Id);
-            switch (packet.Id)
+
+            if (packet.Id < 0x80)
             {
-                case 0x03: _Handle03JoinGame((PacketS03JoinGame)packet); break;
-                case 0x04: _Handle04TimeUpdate((PacketS04TickUpdate)packet); break;
-                case 0x05: _Handle05Ready((PacketS05Ready)packet); break;
-                case 0x06: _Handle06PlayerEntryRemove((PacketS06PlayerEntryRemove)packet); break;
-                case 0x07: _Handle07RespawnInWorld((PacketS07RespawnInWorld)packet); break;
-                case 0x08: _Handle08PlayerPosLook((PacketS08PlayerPosLook)packet); break;
-                case 0x0B: _Handle0BAnimation((PacketS0BAnimation)packet); break;
-                case 0x0C: _Handle0CSpawnPlayer((PacketS0CSpawnPlayer)packet); break;
-                case 0x0F: _Handle0FSpawnMob((PacketS0FSpawnMob)packet); break;
-                case 0x10: _Handle10EntityEquipment((PacketS10EntityEquipment)packet); break;
-                case 0x13: _Handle13DestroyEntities((PacketS13DestroyEntities)packet); break;
-                case 0x14: _Handle14EntityMotion((PacketS14EntityMotion)packet); break;
-                case 0x19: _Handle19DeathOrFinish((PacketS19DeathOrFinish)packet); break;
-                case 0x1C: _Handle1CEntityMetadata((PacketS1CEntityMetadata)packet); break;
-                case 0x21: _Handle21ChunkData((PacketS21ChunkData)packet); break;
-                case 0x22: _Handle22MultiBlockChange((PacketS22MultiBlockChange)packet); break;
-                case 0x23: _Handle23BlockChange((PacketS23BlockChange)packet); break;
-                case 0x29: _Handle29SoundEffect((PacketS29SoundEffect)packet); break;
-                case 0x2A: _Handle2AParticles((PacketS2AParticles)packet); break;
-                case 0x2B: _Handle2BEnvironment((PacketS2BEnvironment)packet); break;
-                case 0x2C: _Handle2CNavigatorManager((PacketS2CNavigatorManager)packet); break;
-                case 0x2F: _Handle2FSetSlot((PacketS2FSetSlot)packet); break;
-                case 0x30: _Handle30WindowItems((PacketS30WindowItems)packet); break;
-                case 0x3A: _Handle3AMessage((PacketS3AMessage)packet); break;
-                case 0x39: _Handle39PlayerAbilities((PacketS39PlayerAbilities)packet); break;
-                    
+
+                switch (packet.Id)
+                {
+                    case 0x03: _Handle03JoinGame((PacketS03JoinGame)packet); break;
+                    case 0x04: _Handle04TimeUpdate((PacketS04TickUpdate)packet); break;
+                    case 0x05: _Handle05Ready((PacketS05Ready)packet); break;
+                    case 0x06: _Handle06PlayerEntryRemove((PacketS06PlayerEntryRemove)packet); break;
+                    case 0x07: _Handle07RespawnInWorld((PacketS07RespawnInWorld)packet); break;
+                    case 0x08: _Handle08PlayerPosLook((PacketS08PlayerPosLook)packet); break;
+                    case 0x0B: _Handle0BAnimation((PacketS0BAnimation)packet); break;
+                    case 0x0C: _Handle0CSpawnPlayer((PacketS0CSpawnPlayer)packet); break;
+                    case 0x0F: _Handle0FSpawnMob((PacketS0FSpawnMob)packet); break;
+                    case 0x10: _Handle10EntityEquipment((PacketS10EntityEquipment)packet); break;
+                    case 0x13: _Handle13DestroyEntities((PacketS13DestroyEntities)packet); break;
+                    case 0x14: _Handle14EntityMotion((PacketS14EntityMotion)packet); break;
+                    case 0x19: _Handle19DeathOrFinish((PacketS19DeathOrFinish)packet); break;
+                    case 0x1C: _Handle1CEntityMetadata((PacketS1CEntityMetadata)packet); break;
+                    case 0x21: _Handle21ChunkData((PacketS21ChunkData)packet); break;
+                    case 0x22: _Handle22MultiBlockChange((PacketS22MultiBlockChange)packet); break;
+                    case 0x23: _Handle23BlockChange((PacketS23BlockChange)packet); break;
+                    case 0x29: _Handle29SoundEffect((PacketS29SoundEffect)packet); break;
+                    case 0x2A: _Handle2AParticles((PacketS2AParticles)packet); break;
+                    case 0x2B: _Handle2BEnvironment((PacketS2BEnvironment)packet); break;
+                    case 0x2C: _Handle2CNavigatorManager((PacketS2CNavigatorManager)packet); break;
+                    case 0x2F: _Handle2FSetSlot((PacketS2FSetSlot)packet); break;
+                    case 0x30: _Handle30WindowItems((PacketS30WindowItems)packet); break;
+                    case 0x3A: _Handle3AMessage((PacketS3AMessage)packet); break;
+                    case 0x39: _Handle39PlayerAbilities((PacketS39PlayerAbilities)packet); break;
+                }
+            }
+            else
+            {
+                Game.ModClient.ReceivePacket(packet);
             }
         }
 

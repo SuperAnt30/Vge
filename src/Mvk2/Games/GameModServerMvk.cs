@@ -3,6 +3,7 @@ using Mvk2.Entity;
 using Mvk2.Entity.Damage;
 using Mvk2.Entity.List;
 using Mvk2.Entity.Particle;
+using Mvk2.Network;
 using Mvk2.World.BlockEntity;
 using System;
 using Vge.Command;
@@ -17,12 +18,26 @@ namespace Mvk2.Games
     /// </summary>
     public class GameModServerMvk : GameModServer
     {
+        /// <summary>
+        /// Объект работы с пакетами
+        /// </summary>
+        private ProcessServerPacketsMvk _packets;
+
         public GameModServerMvk() : base()
         {
             DamageSourceMvk.Initialize();
 #if DEBUG
             Console.WriteLine("_construct GameModServerMvk");
 #endif
+        }
+
+        /// <summary>
+        /// Инициализация при создании сервера, в начале.
+        /// </summary>
+        public override void Init(GameServer server)
+        {
+            base.Init(server);
+            _packets = new ProcessServerPacketsMvk(Server);
         }
 
         /// <summary>
@@ -50,5 +65,15 @@ namespace Mvk2.Games
         /// </summary>
         public override void InitCommand(ManagerCommand managerCommand)
             => ManagerCommandMvk.Init(Server, managerCommand);
+
+        /// <summary>
+        /// Инициализация пакета пришедшие с клиента
+        /// </summary>
+        public override IPacket PacketsInit(byte index) => _packets.PacketsInit(index);
+
+        /// <summary>
+        /// Вызов самого пакета
+        /// </summary>
+        public override void ReceivePacket(SocketPacket sp) => _packets.ReceivePacket(sp);
     }
 }

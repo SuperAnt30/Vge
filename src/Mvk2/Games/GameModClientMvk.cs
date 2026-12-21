@@ -3,6 +3,7 @@ using Mvk2.Entity.Damage;
 using Mvk2.Entity.List;
 using Mvk2.Entity.Particle;
 using Mvk2.Gui;
+using Mvk2.Network;
 using Mvk2.Renderer.World;
 using Mvk2.World;
 using Mvk2.World.Biome;
@@ -11,6 +12,7 @@ using System;
 using Vge.Entity.Player;
 using Vge.Games;
 using Vge.Gui.Huds;
+using Vge.Network;
 using Vge.Network.Packets.Server;
 using Vge.Renderer.World;
 using Vge.World;
@@ -33,6 +35,11 @@ namespace Mvk2.Games
         /// </summary>
         public PlayerClientOwnerMvk Player { get; private set; }
 
+        /// <summary>
+        /// Объект работы с пакетами
+        /// </summary>
+        private ProcessClientPacketsMvk _packets;
+
         public GameModClientMvk(WindowMvk window) : base(window)
         {
             _windowMvk = window;
@@ -42,6 +49,12 @@ namespace Mvk2.Games
 #if DEBUG
             Console.WriteLine("_construct GameModClientMvk");
 #endif
+        }
+
+        public override void Init(GameBase game)
+        {
+            base.Init(game);
+            _packets = new ProcessClientPacketsMvk(game);
         }
 
         /// <summary>
@@ -109,6 +122,16 @@ namespace Mvk2.Games
         /// Создать объект индикация
         /// </summary>
         public override HudBase CreateHud() => new HudMvk(Game, _windowMvk.GetRender());
+
+        /// <summary>
+        /// Инициализация пакета пришедшие с сервера
+        /// </summary>
+        public override IPacket PacketsInit(byte id) => _packets.PacketsInit(id);
+
+        /// <summary>
+        /// Вызов самого пакета
+        /// </summary>
+        public override void ReceivePacket(IPacket packet) => _packets.ReceivePacket(packet);
 
         #region Key
 

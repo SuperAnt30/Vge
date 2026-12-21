@@ -4,6 +4,7 @@ using Vge.Entity.Player;
 using Vge.Gui.Huds;
 using Vge.Gui.Screens;
 using Vge.Item;
+using Vge.Network;
 using Vge.Network.Packets.Server;
 using Vge.Renderer.World;
 using Vge.Util;
@@ -34,7 +35,7 @@ namespace Vge.Games
 
         public GameModClient(WindowMain window) => _window = window;
 
-        public void Init(GameBase game)
+        public virtual void Init(GameBase game)
         {
             Game = game;
         }
@@ -95,6 +96,16 @@ namespace Vge.Games
         /// Создать объект индикация
         /// </summary>
         public virtual HudBase CreateHud() => new HudDebug(Game);
+
+        /// <summary>
+        /// Инициализация пакета пришедшие с сервера
+        /// </summary>
+        public virtual IPacket PacketsInit(byte id) => null;
+
+        /// <summary>
+        /// Вызов самого пакета
+        /// </summary>
+        public virtual void ReceivePacket(IPacket packet) { }
 
         #region Key
 

@@ -37,6 +37,16 @@ namespace Vge.Games
         public virtual void InitBeforeLoop() { }
 
         /// <summary>
+        /// Инициализация пакета пришедшие с клиента
+        /// </summary>
+        public virtual IPacket PacketsInit(byte id) => null;
+
+        /// <summary>
+        /// Вызов самого пакета
+        /// </summary>
+        public virtual void ReceivePacket(SocketPacket sp) { }
+
+        /// <summary>
         /// Корректировка блоков, сущностей и прочего перед инициализации миров, 
         /// тут для сервера и/или сингла!
         /// Для инициализация ID сущностей и подобного.

@@ -13,21 +13,6 @@ namespace Vge.Network
     public class ProcessServerPackets
     {
         /// <summary>
-        /// Класс для очередей пакетов
-        /// </summary>
-        private struct SocketPacket
-        {
-            public SocketSide Side;
-            public IPacket Packet;
-
-            public SocketPacket(SocketSide side, IPacket packet)
-            {
-                Side = side;
-                Packet = packet;
-            }
-        }
-
-        /// <summary>
         /// Основной сервер
         /// </summary>
         private readonly GameServer _server;
@@ -52,9 +37,16 @@ namespace Vge.Network
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void ReceiveBuffer(SocketSide socketSide, byte[] buffer)
         {
-            ReadPacket readPacket = new ReadPacket();
-            readPacket.SetBuffer(buffer);
-            _ReceivePacket(socketSide, readPacket.Receive(PacketsInit.InitClient(buffer[0])));
+            byte id = buffer[0];
+            IPacket packet = id < 0x80 
+                ? PacketsInit.InitClient(id)
+                : _server.ModServer.PacketsInit(id);
+            if (packet != null)
+            {
+                ReadPacket readPacket = new ReadPacket();
+                readPacket.SetBuffer(buffer);
+                _ReceivePacket(socketSide, readPacket.Receive(packet));
+            }
         }
 
         private void _ReceivePacket(SocketSide socketSide, IPacket packet)
@@ -90,25 +82,32 @@ namespace Vge.Network
             }
             try
             {
-                // Объект который из буфера данных склеивает пакеты
-                switch (sp.Packet.Id)
+                if (sp.Packet.Id < 0x80)
                 {
-                    case 0x02: _Handle02LoginStart(sp.Side, (PacketC02LoginStart)sp.Packet); break;
-                    case 0x03: _Handle03UseEntity(sp.Side, (PacketC03UseEntity)sp.Packet); break;
-                    case 0x04: _Handle04PlayerPosition(sp.Side, (PacketC04PlayerPosition)sp.Packet); break;
-                    case 0x05: _Handle05UseItem(sp.Side, (PacketC05UseItem)sp.Packet); break;
-                    case 0x06: _Handle06DamageItem(sp.Side, (PacketC06DamageItem)sp.Packet); break;
-                    case 0x07: _Handle07PlayerDigging(sp.Side, (PacketC07PlayerDigging)sp.Packet); break;
-                    case 0x08: _Handle08PlayerBlockPlacement(sp.Side, (PacketC08PlayerBlockPlacement)sp.Packet); break;
-                    case 0x09: _Handle09HeldItemChange(sp.Side, (PacketC09HeldItemChange)sp.Packet); break;
-                    case 0x0A: _Handle0APlayerAnimation(sp.Side, (PacketC0APlayerAnimation)sp.Packet); break;
-                    case 0x0C: _HandleC0CPlayerFall(sp.Side, (PacketC0CPlayerFall)sp.Packet); break;
-                    case 0x0E: _Handle0EClickWindow(sp.Side, (PacketC0EClickWindow)sp.Packet); break;
-                    case 0x0F: _Handle0FPointNavigator(sp.Side, (PacketC0FPointNavigator)sp.Packet); break;
-                    case 0x14: _Handle14Message(sp.Side, (PacketC14Message)sp.Packet); break;
-                    case 0x15: _Handle15PlayerSetting(sp.Side, (PacketC15PlayerSetting)sp.Packet); break;
-                    case 0x16: _Handle16Respawn(sp.Side); break;
-                    case 0x20: _Handle20AcknowledgeChunks(sp.Side, (PacketC20AcknowledgeChunks)sp.Packet); break;
+                    // Объект который из буфера данных склеивает пакеты
+                    switch (sp.Packet.Id)
+                    {
+                        case 0x02: _Handle02LoginStart(sp.Side, (PacketC02LoginStart)sp.Packet); break;
+                        case 0x03: _Handle03UseEntity(sp.Side, (PacketC03UseEntity)sp.Packet); break;
+                        case 0x04: _Handle04PlayerPosition(sp.Side, (PacketC04PlayerPosition)sp.Packet); break;
+                        case 0x05: _Handle05UseItem(sp.Side, (PacketC05UseItem)sp.Packet); break;
+                        case 0x06: _Handle06DamageItem(sp.Side, (PacketC06DamageItem)sp.Packet); break;
+                        case 0x07: _Handle07PlayerDigging(sp.Side, (PacketC07PlayerDigging)sp.Packet); break;
+                        case 0x08: _Handle08PlayerBlockPlacement(sp.Side, (PacketC08PlayerBlockPlacement)sp.Packet); break;
+                        case 0x09: _Handle09HeldItemChange(sp.Side, (PacketC09HeldItemChange)sp.Packet); break;
+                        case 0x0A: _Handle0APlayerAnimation(sp.Side, (PacketC0APlayerAnimation)sp.Packet); break;
+                        case 0x0C: _HandleC0CPlayerFall(sp.Side, (PacketC0CPlayerFall)sp.Packet); break;
+                        case 0x0E: _Handle0EClickWindow(sp.Side, (PacketC0EClickWindow)sp.Packet); break;
+                        case 0x0F: _Handle0FPointNavigator(sp.Side, (PacketC0FPointNavigator)sp.Packet); break;
+                        case 0x14: _Handle14Message(sp.Side, (PacketC14Message)sp.Packet); break;
+                        case 0x15: _Handle15PlayerSetting(sp.Side, (PacketC15PlayerSetting)sp.Packet); break;
+                        case 0x16: _Handle16Respawn(sp.Side); break;
+                        case 0x20: _Handle20AcknowledgeChunks(sp.Side, (PacketC20AcknowledgeChunks)sp.Packet); break;
+                    }
+                }
+                else
+                {
+                    _server.ModServer.ReceivePacket(sp);
                 }
             }
             catch
@@ -281,5 +280,20 @@ namespace Vge.Network
             => _server.Players.FindPlayerBySocket(socketSide)?.PacketAcknowledgeChunks(packet);
 
         #endregion
+    }
+
+    /// <summary>
+    /// Класс для очередей пакетов
+    /// </summary>
+    public struct SocketPacket
+    {
+        public SocketSide Side;
+        public IPacket Packet;
+
+        public SocketPacket(SocketSide side, IPacket packet)
+        {
+            Side = side;
+            Packet = packet;
+        }
     }
 }
