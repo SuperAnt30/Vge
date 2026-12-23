@@ -98,3 +98,14 @@ RespawnPoint:Место возрождения
 Obelisk:Обелиск
 DiedHere:Место смерти
 Exercise:Задание
+
+Strength{0}:Сила §l§c{0}§r%
+Agility{0}:Ловкость §l§2{0}§r%
+Intelligence{0}:Интеллект §l§9{0}§r%
+Charisma{0}:Харизма §l§6{0}§r%
+
+Armor:Броня
+Hat{0}:Голова §l{0}§r%
+Jacket{0}:Тело §l{0}§r%
+Pants{0}:Ноги §l{0}§r%
+Shoes{0}:Стопы §l{0}§r%

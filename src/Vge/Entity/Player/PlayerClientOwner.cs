@@ -228,7 +228,10 @@ namespace Vge.Entity.Player
         {
             if (Options.ControlForward == index)
             {
-                Movement.SetForward(down);
+                //if (down)
+                //Movement.SetForward(2); // Ловкость
+                //else 
+                    Movement.SetForward(down);
                 Physics.AwakenPhysics();
             }
             else if (Options.ControlBack == index)
@@ -1046,6 +1049,12 @@ namespace Vge.Entity.Player
             _game.WorldRender.RespawnInWorld();
             _heightChinkFrustumCulling = _game.World.ChunkPrClient.Settings.NumberBlocks;
         }
+
+        /// <summary>
+        /// Пакет атрибут игрока
+        /// </summary>
+        public virtual void PacketPlayerAttributes(PacketS0APlayerAttributes packet)
+            => Attributes.ReceivedPacket(packet);
 
         /// <summary>
         /// Пакет статуса игрока, умирает или конец игры

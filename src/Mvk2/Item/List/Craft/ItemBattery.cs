@@ -23,6 +23,11 @@ namespace Mvk2.Item.List.Craft
             {
                 stackOn.SetMet(1).DamageItemNotAttempt(entityPlayer, 1);
                 stackCurrent.ReduceAmount(1);
+                if (entityPlayer is PlayerServer playerServer)
+                {
+                    // Мы на сервере качаем интелект
+                    playerServer.Attributes.IntelligenceAdd(playerServer);
+                }
                 return true;
             }
             return false;

@@ -362,6 +362,8 @@ namespace Vge.Entity.Player
                         delay = resultAction.HitDelay;
                         _pauseAction = resultAction.Pause;
                         if (_pauseAction == -1) _pauseAction = PauseNotItem;
+
+                        _pauseAction = (int)(_player.Attributes.GetAgilityPause() * _pauseAction);
                         //Console.WriteLine("OnAction " + resultAction.Action + " begin:" + begin + " d:" + delay);
                     }
                 }
@@ -373,7 +375,8 @@ namespace Vge.Entity.Player
                         if (!begin) _isStopAction = true;
                         kind = PendingKindAction.DigHand;
                         delay = ActionDelay;
-                        _pauseAction = PauseNotItem;
+                        //_pauseAction = PauseNotItem;
+                        _pauseAction = (int)(_player.Attributes.GetAgilityPause() * PauseNotItem);
                         //Console.WriteLine("BlockDigging");
                     }
                     else
@@ -759,6 +762,7 @@ namespace Vge.Entity.Player
             {
                 if (begin)
                 {
+                    power *= _player.Attributes.GetStrength();
                     _hardness = (int)(block.Hardness * power);
                 }
 

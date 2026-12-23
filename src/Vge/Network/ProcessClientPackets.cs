@@ -117,6 +117,7 @@ namespace Vge.Network
                     case 0x06: _Handle06PlayerEntryRemove((PacketS06PlayerEntryRemove)packet); break;
                     case 0x07: _Handle07RespawnInWorld((PacketS07RespawnInWorld)packet); break;
                     case 0x08: _Handle08PlayerPosLook((PacketS08PlayerPosLook)packet); break;
+                    case 0x0A: _Handle0APlayerAttributes((PacketS0APlayerAttributes)packet); break;
                     case 0x0B: _Handle0BAnimation((PacketS0BAnimation)packet); break;
                     case 0x0C: _Handle0CSpawnPlayer((PacketS0CSpawnPlayer)packet); break;
                     case 0x0F: _Handle0FSpawnMob((PacketS0FSpawnMob)packet); break;
@@ -252,6 +253,13 @@ namespace Vge.Network
             Game.Player.Physics.AwakenPhysics();
             Debug.Player = Game.Player.GetChunkPosition();
         }
+
+        /// <summary>
+        /// Пакет атрибут игрока
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void _Handle0APlayerAttributes(PacketS0APlayerAttributes packet)
+             => Game.Player.PacketPlayerAttributes(packet);
 
         /// <summary>
         /// Пакет анимации сущности

@@ -14,6 +14,7 @@ using Vge.Gui.Controls;
 using Vge.Gui.Screens;
 using Vge.Item;
 using Vge.Network.Packets.Client;
+using Vge.Realms;
 using WinGL.Util;
 
 namespace Mvk2.Gui.Screens
@@ -40,9 +41,13 @@ namespace Mvk2.Gui.Screens
         protected readonly ControlIcon _icon;
 
         /// <summary>
-        /// Общаяя сила
+        /// Спискок прогрессов атрибут игрока
         /// </summary>
-        protected Label _labelProtection;
+        protected FourProgresses _attributes;
+        /// <summary>
+        /// Спискок прогрессов брони игрока
+        /// </summary>
+        protected FourProgresses _armors;
 
         /// <summary>
         /// Количество ячеек карманов, не меньше 2 (_requiredPocket)
@@ -69,6 +74,25 @@ namespace Mvk2.Gui.Screens
         /// </summary>
         protected ItemStack _stakAir;
 
+        /// <summary>
+        /// Цвета RGB * 4 для атрибут
+        /// </summary>
+        private static float[] _attributesColors = new float[] {
+            .898f, .325f, .239f, // Strength Сила #E5533D
+            .298f, .733f, .369f, // Agility Ловкость #4CBB5E
+            .290f, .561f, .906f, // Intelligence Интеллект #4A8FE7
+            .910f, .722f, .290f  // Charisma Харизма #E8B84A
+        };
+
+        /// <summary>
+        /// Цвета RGB * 4 для брони
+        /// </summary>
+        private static float[] _armorsColors = new float[] { 
+            .8f, .8f, .8f, 
+            .8f, .8f, .8f, 
+            .8f, .8f, .8f, 
+            .8f, .8f, .8f };
+
         public ScreenStorage(WindowMvk window, int height = 416) : base(window, 512f, 456, height, false, true)
         {
             _pocketCount = InventoryPlayerMvk.PocketCount;
@@ -92,8 +116,19 @@ namespace Mvk2.Gui.Screens
             _player.InvPlayer.LimitPocketChanged += _InvPlayer_LimitPocketChanged;
             _player.InvPlayer.LimitBackpackChanged += _InvPlayer_LimitBackpackChanged;
 
-            _labelProtection = new Label(_windowMvk, _render.FontSmall, 176, 32,
-                "All protection " + (int)(_player.GetGeneralProtection() * 100) + "%");
+            _attributes = new FourProgresses(_windowMvk, _attributesColors);
+
+            _attributes.SetData(
+                _player.Attributes.StrengthProgress(),
+                _player.Attributes.AgilityProgress(),
+                _player.Attributes.IntelligenceProgress(),
+                _player.Attributes.CharismaProgress()
+                );
+
+            _attributes.SetToolTip(_player.Attributes.GetToolTip());
+
+            _armors = new FourProgresses(_windowMvk, _armorsColors);
+            _UpArmors();
 
             _Init();
 
@@ -101,11 +136,26 @@ namespace Mvk2.Gui.Screens
             _UpBackpackEnabled();
         }
 
-        private void _InvPlayer_OutsideChanged(object sender, EventArgs e)
+        /// <summary>
+        /// Обновить броню
+        /// </summary>
+        private void _UpArmors()
         {
-            _labelProtection.SetText(
-                "All protection " + (int)(_player.GetGeneralProtection() * 100) + "%");
+            float head = _player.InvPlayer.GetClothProtection((int)EnumCloth.Hat); // Шапка
+            float body = _player.InvPlayer.GetClothProtection((int)EnumCloth.Jacket); // Куртка
+            float legs = _player.InvPlayer.GetClothProtection((int)EnumCloth.Pants); // Штаны
+            float feet = _player.InvPlayer.GetClothProtection((int)EnumCloth.Shoes); // Обувь
+
+            _armors.SetData(head, body, legs, feet);
+            _armors.SetToolTip(L.T("Armor") + ChatStyle.Br +
+                L.T("Hat{0}", head * 100f) + ChatStyle.Br +
+                L.T("Jacket{0}", body * 100f) + ChatStyle.Br +
+                L.T("Pants{0}", legs * 100f) + ChatStyle.Br +
+                L.T("Shoes{0}", feet * 100f));
         }
+
+        private void _InvPlayer_OutsideChanged(object sender, EventArgs e)
+            => _UpArmors();
 
         /// <summary>
         /// Инициализация слотов, инвентарь.
@@ -257,7 +307,8 @@ namespace Mvk2.Gui.Screens
         protected override void _OnInitialize()
         {
             base._OnInitialize();
-            _AddControls(_labelProtection);
+            _AddControls(_attributes);
+            _AddControls(_armors);
             for (int i = 0; i < _slot.Length; i++)
             {
                 _AddControls(_slot[i]);
@@ -281,7 +332,8 @@ namespace Mvk2.Gui.Screens
             int y = PosY + _biasY + 184;
             int x = PosX + 12;
 
-            _labelProtection.SetPosition(x, y - 36);
+            _armors.SetPosition(x + 1, y - 36);
+            _attributes.SetPosition(x + 91, y - 36);
 
             // Карманы
             for (i = 0; i < _pocketCount; i++)

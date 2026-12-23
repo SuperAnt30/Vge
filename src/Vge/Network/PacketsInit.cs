@@ -25,6 +25,7 @@ namespace Vge.Network
                 case 0x06: return new PacketS06PlayerEntryRemove();
                 case 0x07: return new PacketS07RespawnInWorld();
                 case 0x08: return new PacketS08PlayerPosLook();
+                case 0x0A: return new PacketS0APlayerAttributes();
                 case 0x0B: return new PacketS0BAnimation();
                 case 0x0C: return new PacketS0CSpawnPlayer();
                 case 0x0F: return new PacketS0FSpawnMob();

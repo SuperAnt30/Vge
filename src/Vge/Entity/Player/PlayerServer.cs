@@ -466,8 +466,11 @@ namespace Vge.Entity.Player
                     {
                         ItemStack stack = Inventory.GetCurrentItem();
                         float damage = stack != null ? stack.Item.GetDamageToAttack() : 1;
+                        damage *= Attributes.GetStrength();
                         if (PresenceBlocks.IsInLiquid) damage *= .75f;
                         else if (!OnGround) damage *= 1.1f;
+
+                        Attributes.StrengthAdd(this);
 
                         if (entity.Damage.OnAttack(DamageSource.Player, 
                             packet.HitY, packet.HitY, damage, this))
@@ -527,6 +530,7 @@ namespace Vge.Entity.Player
             BlockState blockState = worldServer.GetBlockState(packet.GetBlockPos());
             if (packet.Digging == PacketC07PlayerDigging.EnumDigging.Destroy)
             {
+                Attributes.StrengthAdd(this);
                 BlockBase block = blockState.GetBlock();
                 if (worldServer.SetBreakBlock(packet.GetBlockPos(), this)
                     && IsDropBreakingBlock())
@@ -538,6 +542,7 @@ namespace Vge.Entity.Player
             }
             else if (packet.Digging == PacketC07PlayerDigging.EnumDigging.ProcessDestroy)
             {
+                Attributes.StrengthAdd(this);
                 worldServer.SetBlockDestroy(packet.GetBlockPos(), (byte)((packet.Process & 15) | 96));
                // worldServer.PlaySound(2, packet.GetBlockPos().ToVector3Center(), 1, 1, Id);
             }
@@ -758,6 +763,8 @@ namespace Vge.Entity.Player
             SendPlayerAbilities();
             // Навигация
             SendPacket(new PacketS2CNavigatorManager(_navigator.Points, _navigator.PointMax));
+            // Все статы игрока
+            SendPacket(new PacketS0APlayerAttributes(Attributes.ToAllArray()));
 
             // Вносим в менеджер фрагментов игрока
             GetWorldServer().Fragment.AddAnchor(this);
@@ -932,6 +939,7 @@ namespace Vge.Entity.Player
             nbt.SetBool("Sneak", IsSneaking());
 
             _navigator.WriteToNBT(nbt);
+            Attributes.WriteToNBT(nbt);
         }
 
         public override void ReadFromNBT(TagCompound nbt)
@@ -948,6 +956,7 @@ namespace Vge.Entity.Player
             SetSneaking(nbt.GetBool("Sneak"));
 
             _navigator.ReadFromNBT(nbt);
+            Attributes.ReadFromNBT(nbt);
         }
 
         #endregion

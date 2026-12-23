@@ -4,6 +4,7 @@ using Mvk2.Item;
 using Mvk2.Packets;
 using Mvk2.World;
 using System;
+using Vge.Entity.Attributes;
 using Vge.Entity.Inventory;
 using Vge.Entity.Player;
 using Vge.Games;
@@ -91,6 +92,7 @@ namespace Mvk2.Entity.List
         {
             Inventory = InvPlayer = new InventoryPlayerMvk(this);
             _navigator = new NavigatorManager(InvPlayer, ItemsRegMvk.Navigator.IndexItem, 8);
+            Attributes = new AttributesBase();
             InvPlayer.SlotSetted += _InventoryPlayer_SlotSetted;
             InvPlayer.SlotStorageChanged += _InventoryPlayer_SlotStorageChanged;
         }

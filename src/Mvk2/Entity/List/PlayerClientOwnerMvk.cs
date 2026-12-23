@@ -7,6 +7,7 @@ using Mvk2.Gui.Screens;
 using Mvk2.Item;
 using System;
 using Vge.Entity;
+using Vge.Entity.Attributes;
 using Vge.Entity.Player;
 using Vge.Games;
 using Vge.Navigator;
@@ -72,6 +73,7 @@ namespace Mvk2.Entity.List
         {
             Inventory = InvPlayer = new InventoryPlayerMvk(null);
             Navigator = new NavigatorManager(InvPlayer, ItemsRegMvk.Navigator.IndexItem, 8);
+            Attributes = new AttributesBase();
             Inventory.OutsideChanged += _Inventory_OutsideChanged;
             InvPlayer.CurrentIndexChanged += _InvPlayer_CurrentIndexChanged;
 

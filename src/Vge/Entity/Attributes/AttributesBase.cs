@@ -1,0 +1,224 @@
+﻿using System;
+using System.Runtime.CompilerServices;
+using Vge.Entity.Player;
+using Vge.NBT;
+using Vge.Network.Packets.Server;
+using Vge.Realms;
+using WinGL.Util;
+
+namespace Vge.Entity.Attributes
+{
+    /// <summary>
+    /// Атрибуты для игрока с базовыми характеристиками
+    /// </summary>
+    public class AttributesBase
+    {
+        /// <summary>
+        /// Сила
+        /// </summary>
+        private readonly AttributeProgress _strength;
+        /// <summary>
+        /// Ловкость
+        /// </summary>
+        private readonly AttributeProgress _agility;
+        /// <summary>
+        /// Интеллект
+        /// </summary>
+        private readonly AttributeProgress _intelligence;
+        /// <summary>
+        /// Харизма
+        /// </summary>
+        private readonly AttributeProgress _charisma;
+
+        public AttributesBase()
+        {
+            _strength = new AttributeProgress(2.5f);
+            _agility = new AttributeProgress(2.0f);
+            _intelligence = new AttributeProgress(1f);
+            _charisma = new AttributeProgress(.5f);
+        }
+
+        #region Get
+
+        /// <summary>
+        /// Получить коэффициент Cилы
+        /// По шагам кратно 10%
+        /// 0-10 = 1.5
+        /// 10-20 = 1.4
+        /// 20-30 = 1.3
+        /// 30-40 = 1.2
+        /// 40-50 = 1.1
+        /// 50-60 = 1.0
+        /// 60-70 = 0.9
+        /// 70-80 = 0.8
+        /// 80-90 = 0.7
+        /// 90-99 = 0.6
+        /// 100   = 0.5
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float GetStrength() => 1.5f - (int)(_strength.Level * .1f) * .1f;
+
+        /// <summary>
+        /// Получить коэффициент Ловкости для паузы разрушения блока
+        /// По шагам кратно 10%
+        /// 0-10 = 1.1
+        /// 10-20 = 1.04
+        /// 20-30 = 0.98
+        /// 30-40 = 0.92
+        /// 40-50 = 0.86
+        /// 50-60 = 0.80
+        /// 60-70 = 0.74
+        /// 70-80 = 0.68
+        /// 80-90 = 0.62
+        /// 90-99 = 0.56
+        /// 100   = 0.50
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float GetAgilityPause() => 1.1f - (int)(_agility.Level * .1f) * .06f;
+
+        #endregion
+
+        #region Add
+
+        /// <summary>
+        /// Увеличить Cилу
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void StrengthAdd(PlayerServer player, int points = 1)
+        {
+            _strength.Add(points);
+            player.SendPacket(new PacketS0APlayerAttributes(0, _strength.Total));
+            //Console.WriteLine("StrengthAdd");
+        }
+        /// <summary>
+        /// Увеличить Ловкость
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void AgilityAdd(PlayerServer player, int points = 1)
+        {
+            _agility.Add(points);
+            player.SendPacket(new PacketS0APlayerAttributes(1, _agility.Total));
+            Console.WriteLine("AgilityAdd");
+        }
+        /// <summary>
+        /// Увеличить Интеллект
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void IntelligenceAdd(PlayerServer player, int points = 1)
+        {
+            _intelligence.Add(points);
+            player.SendPacket(new PacketS0APlayerAttributes(2, _intelligence.Total));
+            Console.WriteLine("IntelligenceAdd");
+        }
+        /// <summary>
+        /// Увеличить Харизма
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void CharismaAdd(PlayerServer player, int points = 1)
+        {
+            _charisma.Add(points);
+            player.SendPacket(new PacketS0APlayerAttributes(3, _charisma.Total));
+        }
+
+        #endregion
+
+        #region Progress
+
+        /// <summary>
+        /// Заполнение до следующего целого уровня 0..1. Сила
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float StrengthProgress() => _strength.Progress();
+        /// <summary>
+        /// Заполнение до следующего целого уровня 0..1. Ловкость
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float AgilityProgress() => _agility.Progress();
+        /// <summary>
+        /// Заполнение до следующего целого уровня 0..1. Интеллект
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float IntelligenceProgress() => _intelligence.Progress();
+        /// <summary>
+        /// Заполнение до следующего целого уровня 0..1. Харизма
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float CharismaProgress() => _charisma.Progress();
+
+        #endregion
+
+        /// <summary>
+        /// Вернуть строку для подсказки
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public string GetToolTip() => 
+            L.T("Strength{0}", _strength.LevelInt) + ChatStyle.Br +
+            L.T("Agility{0}", _agility.LevelInt) + ChatStyle.Br +
+            L.T("Intelligence{0}", _intelligence.LevelInt) + ChatStyle.Br +
+            L.T("Charisma{0}", _charisma.LevelInt);
+
+        /// <summary>
+        /// Получили пакет с сервера
+        /// </summary>
+        public virtual void ReceivedPacket(PacketS0APlayerAttributes packet)
+        {
+            if (packet.All)
+            {
+                _strength.SetTotal(packet.Attributes[0]);
+                _agility.SetTotal(packet.Attributes[1]);
+                _intelligence.SetTotal(packet.Attributes[2]);
+                _charisma.SetTotal(packet.Attributes[3]);
+            }
+            else
+            {
+                // Один параметр
+                switch (packet.Attributes[0])
+                {
+                    case 0: _strength.SetTotal(packet.Attributes[1]); break;
+                    case 1: _agility.SetTotal(packet.Attributes[1]); break;
+                    case 2: _intelligence.SetTotal(packet.Attributes[1]); break;
+                    case 3: _charisma.SetTotal(packet.Attributes[1]); break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Сгенерировать массив всех параметров для передачи по сети
+        /// </summary>
+        public virtual int[] ToAllArray() => new int[]
+        {
+            _strength.Total, _agility.Total, _intelligence.Total, _charisma.Total
+        };
+
+        #region NBT
+
+        public virtual void WriteToNBT(TagCompound nbt)
+        {
+            TagCompound tag = new TagCompound();
+            tag.SetInt("Strength", _strength.Total);
+            tag.SetInt("Agility", _agility.Total);
+            tag.SetInt("Intelligence", _intelligence.Total);
+            tag.SetInt("Charisma", _charisma.Total);
+            nbt.SetTag("Attributes", tag);
+        }
+
+        public virtual void ReadFromNBT(TagCompound nbt)
+        {
+            TagCompound tag = nbt.GetCompoundTag("Attributes");
+            _strength.SetTotal(tag.GetInt("Strength"));
+            _agility.SetTotal(tag.GetInt("Agility"));
+            _intelligence.SetTotal(tag.GetInt("Intelligence"));
+            _charisma.SetTotal(tag.GetInt("Charisma"));
+
+            //Strength.SetTotal(70);
+            //Agility.SetTotal(0);
+            //Agility.SetTotal(499000);
+            //_agility.SetLevel(95);
+            //_agility.SetLevel(0);
+            //Intelligence.SetTotal(2399);
+            //Charisma.SetTotal(700);
+        }
+
+        #endregion
+    }
+}

@@ -1,4 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
+using Vge.Entity.Attributes;
 using Vge.Entity.Sizes;
 using Vge.World;
 using Vge.World.Block;
@@ -44,6 +45,10 @@ namespace Vge.Entity.Player
         /// Творческий режим, бесконечный инвентарь, и всё ломаем за один клик
         /// </summary>
         public bool CreativeMode { get; protected set; } = false;
+        /// <summary>
+        /// Атрибуты игрока
+        /// </summary>
+        public AttributesBase Attributes { get; protected set; }
 
         /// <summary>
         /// Последнее время пинга в милисекундах
