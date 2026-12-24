@@ -44,14 +44,14 @@ namespace Mvk2.Entity
         /// </summary>
         public override float AccelerationAscentInLiquid
         {
-            get { return _accelerationAscentInLiquid * _player.Attributes.GetAgilityVerticl(); }
+            get { return _accelerationAscentInLiquid * _player.Attributes.GetAgilityVertical(); }
         }
         /// <summary>
         /// Ускорение для погружения в жидкости
         /// </summary>
         public override float AccelerationToDiveInLiquid
         {
-            get { return _accelerationToDiveInLiquid * _player.Attributes.GetAgilityVerticl(); }
+            get { return _accelerationToDiveInLiquid * _player.Attributes.GetAgilityVertical(); }
         }
 
         /// <summary>
@@ -59,7 +59,7 @@ namespace Mvk2.Entity
         /// </summary>
         public override float AccelerationUpClimb
         {
-            get { return _accelerationUpClimb * _player.Attributes.GetAgilityVerticl(); }
+            get { return _accelerationUpClimb * _player.Attributes.GetAgilityVertical(); }
         }
 
         /// <summary>
@@ -67,7 +67,7 @@ namespace Mvk2.Entity
         /// </summary> 
         public override float AccelerationDownClimb
         {
-            get { return _accelerationDownClimb * _player.Attributes.GetAgilityVerticl(); }
+            get { return _accelerationDownClimb * _player.Attributes.GetAgilityVertical(); }
         }
 
         public PresenceBlocksPlayer(PlayerBase player) : base(player)

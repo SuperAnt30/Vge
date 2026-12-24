@@ -107,9 +107,16 @@ namespace Vge.Entity.Attributes
         /// 90-99 = 1.13
         /// 100   = 1.15
         /// </summary>
-        /// <returns></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public float GetAgilityVerticl() => .95f + (int)(_agility.Level * .1f) * .02f;
+        public float GetAgilityVertical() => .95f + (int)(_agility.Level * .1f) * .02f;
+
+        /// <summary>
+        /// Получить коэффициент Ловкости для падения
+        /// 0-10  = 1.00
+        /// 100   = 0.90
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float GetAgilityFall() => 1f - (int)(_agility.Level * .1f) * .01f;
 
         #endregion
 

@@ -698,7 +698,7 @@ namespace Vge.Entity.Player
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void PacketPlayerFall(PacketC0CPlayerFall packet)
-            => _FallDamage(packet.Rate, packet.Distance, packet.Softness);
+            => _FallDamage(packet.Rate * Attributes.GetAgilityFall(), packet.Distance, packet.Softness);
 
         /// <summary>
         /// Пакет: кликов по окну и контролам
