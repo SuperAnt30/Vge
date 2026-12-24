@@ -1,0 +1,190 @@
+﻿using System;
+using System.Runtime.CompilerServices;
+using Vge.Entity.Player;
+using WinGL.Util;
+
+namespace Vge.Entity.Attributes
+{
+    /// <summary>
+    /// Объект для прокачки ловкости, нужен только на сервере игрока
+    /// </summary>
+    public class AttributeAgility
+    {
+        private readonly PlayerServer _playerServer;
+
+        /// <summary>
+        /// Тип байт данных общего перемещения FBLRSnJSp
+        /// Передаётся через сетевой пакет анимации от объекта MovementInput
+        /// </summary>
+        private byte _movementInputFlags;
+
+        /// <summary>
+        /// Фиксация прыжка
+        /// </summary>
+        private bool _isStartJump;
+
+        /// <summary>
+        /// Накопитель пути для ловкости, в очках с учётом веса
+        /// </summary>
+        private float _path;
+
+        public AttributeAgility(PlayerServer playerServer)
+            => _playerServer = playerServer;
+
+        /// <summary>
+        /// Задать флаг инпутов из клиента
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void SetFlags(byte flags)
+        {
+            _movementInputFlags = flags;
+        }
+        
+        /// <summary>
+        /// Имеется любой из инпутов
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool HasInput() => _movementInputFlags != 0;
+
+        /// <summary>
+        /// Засчитать перемещение за такт. dx, dy, dz — смещение в блоках
+        /// </summary>
+        public void AddMovement(float dx, float dy, float dz)
+        {
+            //Console.WriteLine("-");
+            if (_playerServer.IsInLiquid())
+            {
+                if (_playerServer.OnGround) // Ходим по дну xz
+                {
+                    //Console.WriteLine("LiquidOnGround");
+                    _path += Mth.Sqrt(dx * dx + dz * dz) * .12f;
+                }
+                else // Плывём xz и y+
+                {
+                    // Console.WriteLine("Liquid");
+                    _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .2f;
+                }
+            }
+            else if (_playerServer.IsClimb())
+            {
+                if (dy > 0) // Взбираемся y+
+                {
+                    //Console.WriteLine("ClimbY+");
+                    _path += dy * .3f;
+                }
+            }
+            else if (_playerServer.OnGround)
+            {
+                if (dy > 0) // Прыгаем вверх
+                {
+                    if (!_isStartJump && (_movementInputFlags & 1 << 5) != 0)
+                    {
+                        // Старт прыжка
+                        _isStartJump = true;
+                    }
+
+                    if (dx != 0 || dz != 0)
+                    {
+                        if (_isStartJump)
+                        {
+                            // Зафиксирован прыжок с движением
+                            //Console.WriteLine("JumpMove"); // Считаем шт
+                            _playerServer.Attributes.AgilityAdd(_playerServer);
+                        }
+                        else
+                        {
+                            // Авто прыжок с движением
+                            if (_playerServer.IsSprinting()) // Бег xz
+                            {
+                                _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .16f;
+                            }
+                            else if (_playerServer.IsSneaking()) // Крадётся xz
+                            {
+                                _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .16f;
+                            }
+                            else
+                            {
+                                _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .12f;
+                            }
+                            //Console.WriteLine("AutoJumpMoveY+"); // Считаем
+                            //_path += Mth.Sqrt(dx * dx + dz * dz) * .1f;
+                            //_path += dy * .15f;
+                        }
+                    }
+                    else if (!_isStartJump)
+                    {
+                        // Авто прыжок на месте
+                        //Console.WriteLine("AutoJump-NoMoveY+"); // Считаем
+                        _path += dy * .12f;
+                    }
+                    //else
+                    //{
+                    //    // Прыжок на месте
+                    //    Console.WriteLine("Jump-NoMove5Y+"); // ---
+                    //}
+                }
+                else
+                {
+                    _isStartJump = false;
+                    if (_playerServer.IsSprinting()) // Бег xz
+                    {
+                        //Console.WriteLine("Sprinting");
+                        _path += Mth.Sqrt(dx * dx + dz * dz) * .15f;
+                    }
+                    else if (_playerServer.IsSneaking()) // Крадётся xz
+                    {
+                        //Console.WriteLine("Sneaking");
+                        _path += Mth.Sqrt(dx * dx + dz * dz) * .15f;
+                    }
+                    else
+                    {
+                        //Console.WriteLine("Move");
+                        _path += Mth.Sqrt(dx * dx + dz * dz) * .1f;
+                    }
+                }
+            }
+            else
+            {
+                if (dy > 0)
+                {
+                    if (dx != 0 || dz != 0)
+                    {
+                        // Под ногами нет блока этап взлёта
+                        // Прыжок в движении
+                        if (_playerServer.IsSprinting()) // Бег xz
+                        {
+                            //Console.WriteLine("JumpMoveY+ Sprinting");
+                            _path += Mth.Sqrt(dx * dx + dz * dz) * .15f;
+                        }
+                        else if (_playerServer.IsSneaking()) // Крадётся xz
+                        {
+                            //Console.WriteLine("JumpMoveY+ Sneaking");
+                            _path += Mth.Sqrt(dx * dx + dz * dz) * .15f;
+                        }
+                        else
+                        {
+                            //Console.WriteLine("JumpMoveY+"); // Считаем
+                            _path += Mth.Sqrt(dx * dx + dz * dz) * .12f;
+                        }
+                    }
+                    //else
+                    //{
+                    //    // Под ногами нет блока этап взлёта
+                    //    // Прыжок на месте
+                    //    Console.WriteLine("Jump-NoMoveY+"); // -- 
+                    //}
+                }
+                else
+                {
+                    _isStartJump = false;
+                }
+            }
+            if (_path >= 1f)
+            {
+                int add = (int)_path;
+                _path -= add;
+                _playerServer.Attributes.AgilityAdd(_playerServer, add);
+            }
+        }
+    }
+}

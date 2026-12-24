@@ -142,6 +142,18 @@ namespace Vge.Entity.Attributes
         /// </summary>
         public int ToNextStage() => IsMax ? 0 : _TotalForLevel((Stage + 1) * _stageLevels) - Total;
 
+        /// <summary>
+        /// Прогресс текущего уровня в виде [сделано/нужно], например [25/3000]
+        /// </summary>
+        public string ToProgress()
+        {
+            if (IsMax) return "";// [max]";
+            int level = LevelInt;
+            int from = _TotalForLevel(level);
+            int need = _TotalForLevel(level + 1) - from;
+            return "  " + (Total - from) + "/" + need + "";
+        }
+
         #endregion
 
         #region Формулы

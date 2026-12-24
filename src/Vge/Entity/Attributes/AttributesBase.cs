@@ -61,7 +61,7 @@ namespace Vge.Entity.Attributes
         /// <summary>
         /// Получить коэффициент Ловкости для паузы разрушения блока
         /// По шагам кратно 10%
-        /// 0-10 = 1.1
+        /// 0-10  = 1.1
         /// 10-20 = 1.04
         /// 20-30 = 0.98
         /// 30-40 = 0.92
@@ -75,6 +75,41 @@ namespace Vge.Entity.Attributes
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public float GetAgilityPause() => 1.1f - (int)(_agility.Level * .1f) * .06f;
+
+        /// <summary>
+        /// Получить коэффициент Ловкости для перемещения вперёд
+        /// 0-10  = 0.95   3.9 m/c
+        /// 10-20 = 0.965 
+        /// 20-30 = 0.980 
+        /// 30-40 = 0.995 
+        /// 40-50 = 1.010 
+        /// 50-60 = 1.025 
+        /// 60-70 = 1.040 
+        /// 70-80 = 1.055 
+        /// 80-90 = 1.070 
+        /// 90-99 = 1.085 
+        /// 100   = 1.1    4.85 m/c
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float GetAgilityForward() => .95f + (int)(_agility.Level * .1f) * .015f;
+
+        /// <summary>
+        /// Получить коэффициент Ловкости для вертикали
+        /// 0-10  = 0.95
+        /// 10-20 = 0.97
+        /// 20-30 = 0.99
+        /// 30-40 = 1.01
+        /// 40-50 = 1.03
+        /// 50-60 = 1.05
+        /// 60-70 = 1.07
+        /// 70-80 = 1.09
+        /// 80-90 = 1.11
+        /// 90-99 = 1.13
+        /// 100   = 1.15
+        /// </summary>
+        /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float GetAgilityVerticl() => .95f + (int)(_agility.Level * .1f) * .02f;
 
         #endregion
 
@@ -98,7 +133,7 @@ namespace Vge.Entity.Attributes
         {
             _agility.Add(points);
             player.SendPacket(new PacketS0APlayerAttributes(1, _agility.Total));
-            Console.WriteLine("AgilityAdd");
+            //Console.WriteLine("AgilityAdd");
         }
         /// <summary>
         /// Увеличить Интеллект
@@ -108,7 +143,7 @@ namespace Vge.Entity.Attributes
         {
             _intelligence.Add(points);
             player.SendPacket(new PacketS0APlayerAttributes(2, _intelligence.Total));
-            Console.WriteLine("IntelligenceAdd");
+            //Console.WriteLine("IntelligenceAdd");
         }
         /// <summary>
         /// Увеличить Харизма
@@ -152,10 +187,10 @@ namespace Vge.Entity.Attributes
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string GetToolTip() => 
-            L.T("Strength{0}", _strength.LevelInt) + ChatStyle.Br +
-            L.T("Agility{0}", _agility.LevelInt) + ChatStyle.Br +
-            L.T("Intelligence{0}", _intelligence.LevelInt) + ChatStyle.Br +
-            L.T("Charisma{0}", _charisma.LevelInt);
+            L.T("Strength{0}", _strength.LevelInt) + " " + _strength.ToProgress() + ChatStyle.Br +
+            L.T("Agility{0}", _agility.LevelInt) + " " + _agility.ToProgress() + ChatStyle.Br +
+            L.T("Intelligence{0}", _intelligence.LevelInt) + " " + _intelligence.ToProgress() + ChatStyle.Br +
+            L.T("Charisma{0}", _charisma.LevelInt) + " " + _charisma.ToProgress();
 
         /// <summary>
         /// Получили пакет с сервера
@@ -213,7 +248,9 @@ namespace Vge.Entity.Attributes
             //Strength.SetTotal(70);
             //Agility.SetTotal(0);
             //Agility.SetTotal(499000);
-            //_agility.SetLevel(95);
+            //_strength.SetLevel(0);
+           // _agility.SetLevel(100);
+
             //_agility.SetLevel(0);
             //Intelligence.SetTotal(2399);
             //Charisma.SetTotal(700);

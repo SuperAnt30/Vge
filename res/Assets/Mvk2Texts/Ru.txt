@@ -99,6 +99,8 @@ Obelisk:Обелиск
 DiedHere:Место смерти
 Exercise:Задание
 
+Health{0}:Здоровье §l§c{0:0.0}§r
+Stamina{0}:Выносливость §l§9{0:0.0}§r
 Strength{0}:Сила §l§c{0}§r%
 Agility{0}:Ловкость §l§2{0}§r%
 Intelligence{0}:Интеллект §l§9{0}§r%

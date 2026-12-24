@@ -125,7 +125,10 @@ namespace Mvk2.Gui.Screens
                 _player.Attributes.CharismaProgress()
                 );
 
-            _attributes.SetToolTip(_player.Attributes.GetToolTip());
+            _attributes.SetToolTip(
+                L.T("Health{0}", _player.GetHealth()) + ChatStyle.Br +
+                L.T("Stamina{0}", 10) + ChatStyle.Br + "-" + ChatStyle.Br +
+                _player.Attributes.GetToolTip());
 
             _armors = new FourProgresses(_windowMvk, _armorsColors);
             _UpArmors();

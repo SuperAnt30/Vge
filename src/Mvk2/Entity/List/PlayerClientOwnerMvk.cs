@@ -42,7 +42,7 @@ namespace Mvk2.Entity.List
         public override void WorldStarting()
         {
             base.WorldStarting();
-            PresenceBlocks = new PresenceBlocksMvk(this);
+            PresenceBlocks = new PresenceBlocksPlayer(this);
         }
 
         /// <summary>

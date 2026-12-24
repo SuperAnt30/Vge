@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
+using Vge.Entity.Attributes;
 using Vge.Entity.List;
 using Vge.Entity.Render;
 using Vge.Games;
@@ -119,6 +120,11 @@ namespace Vge.Entity.Player
         protected readonly GameServer _server;
 
         /// <summary>
+        /// Объект для прокачки ловкости
+        /// </summary>
+        protected readonly AttributeAgility _attributeAgility;
+
+        /// <summary>
         /// Имя пути к папке игрока
         /// </summary>
         private readonly string _pathName;
@@ -147,6 +153,8 @@ namespace Vge.Entity.Player
         /// </summary>
         protected NavigatorManager _navigator;
 
+        
+
         /// <summary>
         /// Создать сетевого
         /// </summary>
@@ -168,6 +176,7 @@ namespace Vge.Entity.Player
             _InitMetaData();
             _InitSize();
             _CreateInventory(true);
+            _attributeAgility = new AttributeAgility(this);
         }
 
         /// <summary>
@@ -420,9 +429,14 @@ namespace Vge.Entity.Player
         /// </summary>
         public void PacketPlayerPosition(PacketC04PlayerPosition packet)
         {
-            OnGround = packet.OnGround;
             if (packet.IsPosition)
             {
+                if (_attributeAgility.HasInput())
+                {
+                    // Тут добавляем инфу перемещения как для статистики, но надо для прокачки ловкости
+                    _attributeAgility.AddMovement(packet.X - PosX, packet.Y - PosY, packet.Z - PosZ);
+                }
+
                 PosX = packet.X;
                 PosY = packet.Y;
                 PosZ = packet.Z;
@@ -437,6 +451,11 @@ namespace Vge.Entity.Player
                 SetSneaking(packet.IsSneaking);
                 if (packet.IsSneaking) Sitting(); else Standing();
             }
+            if (IsSprinting() != packet.IsSprinting)
+            {
+                SetSprinting(packet.IsSprinting);
+            }
+            OnGround = packet.OnGround;
             LevelMotionChange = 1;
         }
 
@@ -663,7 +682,16 @@ namespace Vge.Entity.Player
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void PacketPlayerAnimation(PacketC0APlayerAnimation packet)
-            => GetWorldServer().Tracker.SendToAllTrackingEntity(Id, new PacketS0BAnimation(Id, packet));
+        {
+            // Пересылаем остальным игрокам кто видит его
+            GetWorldServer().Tracker.SendToAllTrackingEntity(Id, new PacketS0BAnimation(Id, packet));
+
+            // Но так же делаем пометку о инпутах на сервере
+            if (packet.Action == PacketC0APlayerAnimation.EnumAction.Moving)
+            {
+                _attributeAgility.SetFlags(packet.Moving);
+            }
+        }
 
         /// <summary>
         /// Пакет: падения игрока

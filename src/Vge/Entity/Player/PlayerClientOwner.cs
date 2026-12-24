@@ -228,10 +228,9 @@ namespace Vge.Entity.Player
         {
             if (Options.ControlForward == index)
             {
-                //if (down)
-                //Movement.SetForward(2); // Ловкость
-                //else 
-                    Movement.SetForward(down);
+                if (down) Movement.SetForward(Attributes.GetAgilityForward()); // Ловкость
+                else Movement.SetForward(down);
+
                 Physics.AwakenPhysics();
             }
             else if (Options.ControlBack == index)
@@ -696,7 +695,27 @@ namespace Vge.Entity.Player
                 PosPrevY = PosY;
                 PosPrevZ = PosZ;
             }
-            
+
+            // Подготовка анимационных триггеров
+            if (Movement.Changed)
+            {
+                // Не может встать
+                bool cantGetUp = !Movement.Sneak && IsSneaking();
+
+                if (cantGetUp) Movement.SetSneak(true);
+
+                // Отправить анимацию, данный тригер Flags должен быть до PacketC04PlayerPosition
+                _game.TrancivePacket(new PacketC0APlayerAnimation(Movement.Flags));
+                // Задать анимацию
+                Render.SetMovingFlags(Movement.Flags);
+
+                // Console.WriteLine("Flags: " + Movement.Flags);
+
+                // Зачистить
+                Movement.UpdateAfter();
+                if (cantGetUp) Movement.SetSneak(false);
+            }
+
             if (!Physics.IsPhysicSleep())
             {
                 // Расчитать перемещение в объекте физика
@@ -757,27 +776,6 @@ namespace Vge.Entity.Player
                     _game.TrancivePacket(new PacketC04PlayerPosition(RotationYaw, RotationPitch,
                         IsSneaking(), IsSprinting(), OnGround));
                 }
-            }
-
-            // Подготовка анимационных триггеров
-            if (Movement.Changed)
-            {
-                // Не может встать
-                bool cantGetUp = !Movement.Sneak && IsSneaking();
-
-                if (cantGetUp) Movement.SetSneak(true);
-
-                // Отправить анимацию
-                _game.TrancivePacket(new PacketC0APlayerAnimation(Movement.Flags));
-                // Задать анимацию
-                Render.SetMovingFlags(Movement.Flags);
-
-                // Console.WriteLine("Flags: " + Movement.Flags);
-
-                if (cantGetUp) Movement.SetSneak(false);
-
-                // Зачистить
-                Movement.UpdateAfter();
             }
 
             // Поворот тела от поворота головы или движения

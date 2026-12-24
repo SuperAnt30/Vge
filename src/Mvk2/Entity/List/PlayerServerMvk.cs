@@ -30,7 +30,7 @@ namespace Mvk2.Entity.List
         public PlayerServerMvk(string login, string token, SocketSide socket, GameServer server) 
             : base(login, token, socket, server)
         {
-            PresenceBlocks = new PresenceBlocksMvk(this);
+            PresenceBlocks = new PresenceBlocksPlayer(this);
             Damage = new DamagePlayer(this);
             TrackingRange = 256;
         }

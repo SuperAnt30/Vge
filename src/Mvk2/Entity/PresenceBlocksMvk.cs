@@ -51,20 +51,20 @@ namespace Mvk2.Entity
         /// <summary>
         /// Ускорение всплытия в жидкости
         /// </summary>
-        public float AccelerationAscentInLiquid { get; private set; } = .048f;
+        public virtual float AccelerationAscentInLiquid { get; } = .048f;
         /// <summary>
         /// Ускорение для погружения в жидкости
         /// </summary>
-        public float AccelerationToDiveInLiquid { get; private set; } = -.032f;
+        public virtual float AccelerationToDiveInLiquid { get; } = -.032f;
 
         /// <summary>
         /// Коэффициент трения в жидкости
         /// </summary>
-        public float FactorInertiaInLiquid { get; private set; } = .8f;
+        public float FactorInertiaInLiquid { get; } = .8f;
         /// <summary>
         /// Коэффициент гравитации в жидкости
         /// </summary>
-        public float FactorGravityInLiquid { get; private set; } = .01f;
+        public float FactorGravityInLiquid { get; } = .01f;
 
         /// <summary>
         /// Состояние взбираться на лестнице, лиане, канат
@@ -73,15 +73,15 @@ namespace Mvk2.Entity
         /// <summary>
         /// Коэффициент гравитации взбираться
         /// </summary>
-        public float FactorGravityClimb { get; private set; } = .04f;
+        public float FactorGravityClimb { get; } = .04f;
         /// <summary>
         /// Ускорение поднятия взбираться 2,35 м/с  (майнкрафт)
         /// </summary>
-        public float AccelerationUpClimb { get; private set; } = .1285f;
+        public virtual float AccelerationUpClimb { get; } = .1285f;
         /// <summary>
         /// Ускорение спуска взбираться 3,0 (майнкрафт)
         /// </summary> 
-        public float AccelerationDownClimb { get; private set; } = -.1145f;
+        public virtual float AccelerationDownClimb { get; } = -.1145f;
 
         /// <summary>
         /// Скользкость

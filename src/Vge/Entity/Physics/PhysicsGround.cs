@@ -53,6 +53,10 @@ namespace Vge.Entity.Physics
         /// Было ли смена позы или ускорение
         /// </summary>
         private bool _isFall;
+        /// <summary>
+        /// Пометка что сработал авто прыжок в текущем такте
+        /// </summary>
+        private bool _isMotionChangeAutoJump = false;
 
         /// <summary>
         /// Физика для сущности которая имеет силу для перемещения
@@ -185,7 +189,8 @@ namespace Vge.Entity.Physics
             ResetMinimumMotion();
 
             // Фиксируем перемещение
-            IsMotionChange = MotionX != 0 || MotionY != 0 || MotionZ != 0;
+            IsMotionChange = MotionX != 0 || MotionY != 0 || MotionZ != 0 || _isMotionChangeAutoJump;
+            _isMotionChangeAutoJump = false;
 
             if (IsMotionChange)
             {
@@ -398,6 +403,7 @@ namespace Vge.Entity.Physics
                         y = 0;
                         //Console.WriteLine(heightAutoJump + " " + Entity.PosY);
                     }
+                    _isMotionChangeAutoJump = true;
                 }
             }
         }
