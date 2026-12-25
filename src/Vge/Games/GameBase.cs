@@ -215,15 +215,24 @@ namespace Vge.Games
         /// </summary>
         public void PlayerOnTheServer(int id, string uuid)
         {
-            Player.PlayerOnTheServer(id, uuid);
+            if (uuid == "")
+            {
+                // Смена id игрока
+                Player.PlayerOnTheServer(id, Player.UUID);
+            }
+            else
+            {
+                // Стартовый запуск
+                Player.PlayerOnTheServer(id, uuid);
 
-            // Отправим обзор 
-            Player.SetOverviewChunk(Options.OverviewChunk, false);
-            // Запущена игра
-            StartedGame();
+                // Отправим обзор 
+                Player.SetOverviewChunk(Options.OverviewChunk, false);
+                // Запущена игра
+                StartedGame();
 
-            World.SpawnEntityInWorld(Player);
-            _flagTick = true;
+                World.SpawnEntityInWorld(Player);
+                _flagTick = true;
+            }
         }
 
         /// <summary>

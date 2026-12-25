@@ -364,15 +364,12 @@ namespace Vge.Entity.Player
         /// </summary>
         public override void UpdatePresenceBlocks(WorldBase world)
         {
-            bool inLiquid = PresenceBlocks.IsInLiquid;
-            bool climb = PresenceBlocks.IsClimb;
             PresenceBlocks.Update(world);
-
-            if (inLiquid != PresenceBlocks.IsInLiquid)
+            if (IsInLiquid() != PresenceBlocks.IsInLiquid)
             {
-                SetInLiquid(PresenceBlocks.IsInLiquid);
+                 SetInLiquid(PresenceBlocks.IsInLiquid);
             }
-            if (climb != PresenceBlocks.IsClimb)
+            if (IsClimb() != PresenceBlocks.IsClimb)
             {
                 SetClimb(PresenceBlocks.IsClimb);
             }

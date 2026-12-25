@@ -297,14 +297,12 @@ namespace Vge.Entity
         {
             if (PresenceBlocks != null)
             {
-                bool inLiquid = PresenceBlocks.IsInLiquid;
-                bool climb = PresenceBlocks.IsClimb;
                 PresenceBlocks.Update(world);
-                if (inLiquid != PresenceBlocks.IsInLiquid)
+                if (IsInLiquid() != PresenceBlocks.IsInLiquid)
                 {
                     SetInLiquid(PresenceBlocks.IsInLiquid);
                 }
-                if (climb != PresenceBlocks.IsClimb)
+                if (IsClimb() != PresenceBlocks.IsClimb)
                 {
                     SetClimb(PresenceBlocks.IsClimb);
                 }

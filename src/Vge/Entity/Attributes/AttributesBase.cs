@@ -159,9 +159,12 @@ namespace Vge.Entity.Attributes
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void StrengthAdd(PlayerServer player, int points = 1)
         {
-            _SendMessage(player, _strength.Add(points), _strength, 0);
-            player.SendPacket(new PacketS0APlayerAttributes(0, _strength.Total));
-            //Console.WriteLine("StrengthAdd");
+            if (!player.CreativeMode)
+            {
+                _SendMessage(player, _strength.Add(points), _strength, 0);
+                player.SendPacket(new PacketS0APlayerAttributes(0, _strength.Total));
+                //Console.WriteLine("StrengthAdd");
+            }
         }
         /// <summary>
         /// Увеличить Ловкость
@@ -169,9 +172,12 @@ namespace Vge.Entity.Attributes
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void AgilityAdd(PlayerServer player, int points = 1)
         {
-            _SendMessage(player, _agility.Add(points), _agility, 1);
-            player.SendPacket(new PacketS0APlayerAttributes(1, _agility.Total));
-            //Console.WriteLine("AgilityAdd");
+            if (!player.CreativeMode)
+            {
+                _SendMessage(player, _agility.Add(points), _agility, 1);
+                player.SendPacket(new PacketS0APlayerAttributes(1, _agility.Total));
+                //Console.WriteLine("AgilityAdd");
+            }
         }
         /// <summary>
         /// Увеличить Интеллект
@@ -179,9 +185,12 @@ namespace Vge.Entity.Attributes
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void IntelligenceAdd(PlayerServer player, int points = 1)
         {
-            _SendMessage(player, _intelligence.Add(points), _intelligence, 2);
-            player.SendPacket(new PacketS0APlayerAttributes(2, _intelligence.Total));
-            //Console.WriteLine("IntelligenceAdd");
+            if (!player.CreativeMode)
+            {
+                _SendMessage(player, _intelligence.Add(points), _intelligence, 2);
+                player.SendPacket(new PacketS0APlayerAttributes(2, _intelligence.Total));
+                //Console.WriteLine("IntelligenceAdd");
+            }
         }
         /// <summary>
         /// Увеличить Харизма
@@ -189,8 +198,11 @@ namespace Vge.Entity.Attributes
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void CharismaAdd(PlayerServer player, int points = 1)
         {
-            _SendMessage(player, _charisma.Add(points), _charisma, 3);
-            player.SendPacket(new PacketS0APlayerAttributes(3, _charisma.Total));
+            if (!player.CreativeMode)
+            {
+                _SendMessage(player, _charisma.Add(points), _charisma, 3);
+                player.SendPacket(new PacketS0APlayerAttributes(3, _charisma.Total));
+            }
         }
 
         /// <summary>

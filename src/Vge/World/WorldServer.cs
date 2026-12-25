@@ -407,6 +407,7 @@ namespace Vge.World
         {
             Fragment.AddAnchor(player);
             SpawnEntityInWorld(player);
+            player.SendPacket(new PacketS03JoinGame(player.Id, ""));
         }
 
         /// <summary>
