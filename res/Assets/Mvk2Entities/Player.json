@@ -20,77 +20,97 @@
             AnimationSpeed: 0.3,
             TriggeredBy: ["Idle"]
         },
-        { 
+        {
+            Code: "Sneak",
             Animation: "Sneak",
             AnimationSpeed: 0.3,
             TriggeredBy: ["Sneak", "Idle"]
         },
-        { 
-            Animation: "SneakWalk",
-            AnimationSpeed: 0.55,
-            TriggeredBy: ["Sneak", "Forward"]
-        },
-        { 
+        {
+            Code: "SneakMove",
             Animation: "SneakWalk",
             AnimationSpeed: 0.55,
             TriggeredBy: ["Sneak", "Move"]
         },
-        { 
+        {
+            Code: "SneakLevitate",
+            Animation: "Sneak",
+            AnimationSpeed: 0.3,
+            TriggeredBy: ["Levitate", "Sneak", "Idle"]
+        },
+        {
+            Code: "SneakMoveLevitate",
+            Animation: "SneakWalk",
+            AnimationSpeed: 0.55,
+            TriggeredBy: ["Levitate", "Sneak", "Move"]
+        },
+        {
+            Code: "Levitate",
             Animation: "Levitate",
             AnimationSpeed: 0.3,
             TriggeredBy: ["Levitate", "Idle"]
         },
-        { 
+        {
+            Code: "LevitateMove",
             Animation: "Levitate",
             AnimationSpeed: 0.5,
             TriggeredBy: ["Levitate", "Move"]
         },
         {
+            Code: "LevitateSprint",
             Animation: "Levitate",
             AnimationSpeed: 1.0,
             TriggeredBy: ["Levitate", "Move", "Sprint"]
         },
         {
             # На лестнице без движения, плавно опускается
+            Code: "Climb",
             Animation: "Climb",
             AnimationSpeed: 0.35,
             TriggeredBy: ["Climb", "Levitate"]
         },
         {
             # На лестнице подымаемся или опускаемся
+            Code: "ClimbMove",
             Animation: "Climb",
             AnimationSpeed: 1.5,
             TriggeredBy: ["Climb", "Levitate", "Move"]
         },
         {
             # В жидкости без движения и не на дне
+            Code: "InLiquid",
             Animation: "InLiquid",
             AnimationSpeed: 0.3,
             TriggeredBy: ["InLiquid", "Levitate", "Idle"]
         },
-        { 
+        {
             # В жидкости плаваем
+            Code: "InLiquidMove",
             Animation: "InLiquid",
             AnimationSpeed: 0.8,
             TriggeredBy: ["InLiquid", "Levitate", "Move"]
         },
-        { 
+        {
             # В жидкости быстро плаваем
+            Code: "InLiquidSprint",
             Animation: "InLiquid",
             AnimationSpeed: 1.2,
             TriggeredBy: ["InLiquid", "Levitate", "Move", "Sprint"]
         },
         {
+            Code: "Walk",
             Animation: "Walk",
             AnimationSpeed: 1.4,
             TriggeredBy: ["Move"]
         },
         {
+            Code: "Sprint",
             Animation: "Walk",
             AnimationSpeed: 2.15,
             TriggeredBy: ["Move", "Sprint"]
         },
-        { 
+        {
+            Code: "Dead",
             Animation: "Dead",
             AnimationSpeed: 1.0,
             TriggeredBy: ["Dead"]

@@ -405,11 +405,7 @@ namespace Vge.Entity.Render
                     {
                         if (_trigger.IsSprinting()) clip |= EnumEntityActivity.Sprint;
                         if (_trigger.Levitate) clip |= EnumEntityActivity.Levitate;
-                        else if (_trigger.IsSneak())
-                        {
-                            // У ливитации положения сидя не должно быть
-                            clip |= EnumEntityActivity.Sneak;
-                        }
+                        if (_trigger.IsSneak()) clip |= EnumEntityActivity.Sneak;
                         if (_trigger.InLiquid) clip |= EnumEntityActivity.InLiquid;
                     }
                 }
