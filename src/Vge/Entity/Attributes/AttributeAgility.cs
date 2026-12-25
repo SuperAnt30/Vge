@@ -57,12 +57,12 @@ namespace Vge.Entity.Attributes
                 if (_playerServer.OnGround) // Ходим по дну xz
                 {
                     //Console.WriteLine("LiquidOnGround");
-                    _path += Mth.Sqrt(dx * dx + dz * dz) * .12f;
+                    _path += Mth.Sqrt(dx * dx + dz * dz) * .075f;
                 }
                 else // Плывём xz и y+
                 {
                     // Console.WriteLine("Liquid");
-                    _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .2f;
+                    _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .25f;
                 }
             }
             else if (_playerServer.IsClimb())
@@ -89,22 +89,22 @@ namespace Vge.Entity.Attributes
                         {
                             // Зафиксирован прыжок с движением
                             //Console.WriteLine("JumpMove"); // Считаем шт
-                            _playerServer.Attributes.AgilityAdd(_playerServer);
+                            _path += .125f; // 8 прыжков одно очко прокачки
                         }
                         else
                         {
                             // Авто прыжок с движением
                             if (_playerServer.IsSprinting()) // Бег xz
                             {
-                                _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .16f;
+                                _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .1f;
                             }
                             else if (_playerServer.IsSneaking()) // Крадётся xz
                             {
-                                _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .16f;
+                                _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .2f;
                             }
                             else
                             {
-                                _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .12f;
+                                _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .075f;
                             }
                             //Console.WriteLine("AutoJumpMoveY+"); // Считаем
                             //_path += Mth.Sqrt(dx * dx + dz * dz) * .1f;
@@ -115,7 +115,7 @@ namespace Vge.Entity.Attributes
                     {
                         // Авто прыжок на месте
                         //Console.WriteLine("AutoJump-NoMoveY+"); // Считаем
-                        _path += dy * .12f;
+                        _path += dy * .025f;
                     }
                     //else
                     //{
@@ -129,17 +129,17 @@ namespace Vge.Entity.Attributes
                     if (_playerServer.IsSprinting()) // Бег xz
                     {
                         //Console.WriteLine("Sprinting");
-                        _path += Mth.Sqrt(dx * dx + dz * dz) * .15f;
+                        _path += Mth.Sqrt(dx * dx + dz * dz) * .1f;
                     }
                     else if (_playerServer.IsSneaking()) // Крадётся xz
                     {
                         //Console.WriteLine("Sneaking");
-                        _path += Mth.Sqrt(dx * dx + dz * dz) * .15f;
+                        _path += Mth.Sqrt(dx * dx + dz * dz) * .2f;
                     }
                     else
                     {
                         //Console.WriteLine("Move");
-                        _path += Mth.Sqrt(dx * dx + dz * dz) * .1f;
+                        _path += Mth.Sqrt(dx * dx + dz * dz) * .0125f;
                     }
                 }
             }
@@ -151,20 +151,21 @@ namespace Vge.Entity.Attributes
                     {
                         // Под ногами нет блока этап взлёта
                         // Прыжок в движении
+
                         if (_playerServer.IsSprinting()) // Бег xz
                         {
                             //Console.WriteLine("JumpMoveY+ Sprinting");
-                            _path += Mth.Sqrt(dx * dx + dz * dz) * .15f;
+                            _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .15f;
                         }
                         else if (_playerServer.IsSneaking()) // Крадётся xz
                         {
                             //Console.WriteLine("JumpMoveY+ Sneaking");
-                            _path += Mth.Sqrt(dx * dx + dz * dz) * .15f;
+                            _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .2f;
                         }
                         else
                         {
-                            //Console.WriteLine("JumpMoveY+"); // Считаем
-                            _path += Mth.Sqrt(dx * dx + dz * dz) * .12f;
+                            //Console.WriteLine("JumpMoveY+");
+                            _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .075f;
                         }
                     }
                     //else

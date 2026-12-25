@@ -106,6 +106,15 @@ Agility{0}:Ловкость §l§2{0}§r%
 Intelligence{0}:Интеллект §l§9{0}§r%
 Charisma{0}:Харизма §l§6{0}§r%
 
+StrengthIncreased{0}:§eСила повышена до §l§c{0}§r§e%
+Player{0}StrengthIncreased{1}:§eИгрок §l{0}§r§e, повысил силу до §l§c{1}§r§e%
+AgilityIncreased{0}:§eЛовкость повышена до §l§2{0}§r§e%
+Player{0}AgilityIncreased{1}:§eИгрок §l{0}§r§e, повысил ловкость до §l§2{1}§r§e%
+IntelligenceIncreased{0}:§eИнтеллект повышен до §l§9{0}§r§e%
+Player{0}IntelligenceIncreased{1}:§eИгрок §l{0}§r§e, повысил интеллект до §l§9{1}§r§e%
+CharismaIncreased{0}:§eХаризма повышена до §l§6{0}§r§e%
+Player{0}CharismaIncreased{1}:§eИгрок §l{0}§r§e, повысил харизму до §l§6{1}§r§e%
+
 Armor:Броня
 Hat{0}:Голова §l{0}§r%
 Jacket{0}:Тело §l{0}§r%

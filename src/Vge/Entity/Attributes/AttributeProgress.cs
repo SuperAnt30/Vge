@@ -97,15 +97,27 @@ namespace Vge.Entity.Attributes
         /// <summary>
         /// Добавить опыт. Возвращает число пройденных вех (каждые 20 уровней), обычно 0
         /// </summary>
-        public int Add(int points)
+        public ResultAtProgress Add(int points)
         {
             if (points <= 0 || Total >= MaxTotal) return 0;
 
-            int stageOld = Stage;
+            int levelOld = LevelInt;
             // Без переполнения int при больших наградах
             Total = points >= MaxTotal - Total ? MaxTotal : Total + points;
             Level = _LevelForTotal(Total);
-            return Stage - stageOld;
+
+            int levelNew = LevelInt;
+            if (Crossed(levelOld, levelNew, 5))
+            {
+                // Сменился этап
+                return ResultAtProgress.Stage;
+            }
+            if (levelNew != levelOld)
+            {
+                // сменился уровень
+                return ResultAtProgress.Level;
+            }
+            return ResultAtProgress.None;
         }
 
         /// <summary>
@@ -159,6 +171,12 @@ namespace Vge.Entity.Attributes
         #region Формулы
 
         /// <summary>
+        /// Был ли переход кратно задоного шага
+        /// </summary>
+        public static bool Crossed(int levelOld, int levelNew, int step)
+            => levelNew / step != levelOld / step;
+
+        /// <summary>
         /// Сколько всего опыта нужно для уровня 0..100 (можно дробного)
         /// </summary>
         private int _TotalForLevel(float level)
@@ -184,5 +202,24 @@ namespace Vge.Entity.Attributes
         #endregion
 
         public override string ToString() => Level.ToString("0.00") + " (" + Total + ")";
+    }
+
+    /// <summary>
+    /// Вариант при добавлении опыта
+    /// </summary>
+    public enum ResultAtProgress
+    {
+        /// <summary>
+        /// Нет значемого события
+        /// </summary>
+        None,
+        /// <summary>
+        /// Сменился уровень
+        /// </summary>
+        Level,
+        /// <summary>
+        /// Сменился этап (Вех)
+        /// </summary>
+        Stage
     }
 }

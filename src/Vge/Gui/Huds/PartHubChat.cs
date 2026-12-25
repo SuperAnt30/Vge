@@ -80,7 +80,7 @@ namespace Vge.Gui.Huds
                     _isDrawEmpty = false;
                     FontBase font = _chat.Font;
                     font.SetFontFX(EnumFontFX.Outline);
-                    int h = Gi.Height - 40 * Gi.Si;
+                    int h = Gi.Height - 72 * Gi.Si;
                     if (count > _countMaxLine) count = _countMaxLine;
                     string[] list = new string[count];
                     int[] line = new int[count];

@@ -122,6 +122,12 @@ namespace Vge.Entity
             => SendToAll(new PacketS3AMessage(message));
 
         /// <summary>
+        /// Отправить всем сообщение в текущем мире, кроме тикущей
+        /// </summary>
+        public void SendToAllMessageEntity(int entityId, string message)
+            => SendToAllTrackingEntity(entityId, new PacketS3AMessage(message));
+
+        /// <summary>
         /// Отправить пакет всем игрокам конкретного треккера (текущего мира)
         /// </summary>
         public void SendToAll(IPacket packet)
