@@ -8,6 +8,7 @@ using Mvk2.Item;
 using System;
 using Vge.Entity;
 using Vge.Entity.Attributes;
+using Vge.Entity.Physics;
 using Vge.Entity.Player;
 using Vge.Games;
 using Vge.Navigator;
@@ -92,6 +93,32 @@ namespace Mvk2.Entity.List
         private void _InvPlayer_CurrentIndexChanged(object sender, EventArgs e)
         {
             _handManager.SetStop();
+        }
+
+        /// <summary>
+        /// Положение стоя
+        /// </summary>
+        public override void Standing()
+        {
+            base.Standing();
+            if (Physics is PhysicsPlayer physics)
+            {
+                physics.SetAirborneJumpInHeight();
+            }
+        }
+
+        /// <summary>
+        /// Положение сидя
+        /// </summary>
+        public override void Sitting()
+        {
+            base.Sitting();
+            if (Physics is PhysicsPlayer physics)
+            {
+                // В положении сидя прыгаем ниже ~ 1,5 блока
+                physics.SetAirborneJumpInHeight(.65f);
+                physics.Pose();
+            }
         }
 
         /// <summary>

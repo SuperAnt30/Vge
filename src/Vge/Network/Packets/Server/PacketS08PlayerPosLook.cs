@@ -12,6 +12,7 @@
         public float Z { get; private set; }
         public float Yaw { get; private set; }
         public float Pitch { get; private set; }
+        public bool IsSneaking { get; private set; }
         public EnumAction Action { get; private set; }
 
         /// <summary>
@@ -22,6 +23,7 @@
             Action = action;
             X = Y = Z = 0;
             Yaw = Pitch = 0;
+            IsSneaking = false;
         }
 
         /// <summary>
@@ -34,12 +36,14 @@
             Z = z;
             Yaw = Pitch = 0;
             Action = EnumAction.Impulse;
+            IsSneaking = false;
         }
 
         /// <summary>
         /// Задать расположение игроку
         /// </summary>
-        public PacketS08PlayerPosLook(float x, float y, float z, float yaw, float pitch)
+        public PacketS08PlayerPosLook(float x, float y, float z,
+            float yaw, float pitch)
         {
             X = x;
             Y = y;
@@ -47,6 +51,22 @@
             Yaw = yaw;
             Pitch = pitch;
             Action = EnumAction.Moving;
+            IsSneaking = false;
+        }
+
+        /// <summary>
+        /// Задать начальное расположение игроку
+        /// </summary>
+        public PacketS08PlayerPosLook(float x, float y, float z, 
+            float yaw, float pitch, bool sneaking)
+        {
+            X = x;
+            Y = y;
+            Z = z;
+            Yaw = yaw;
+            Pitch = pitch;
+            Action = EnumAction.Begin;
+            IsSneaking = sneaking;
         }
 
         public void ReadPacket(ReadPacket stream)
@@ -61,6 +81,12 @@
                 {
                     Yaw = stream.Float();
                     Pitch = stream.Float();
+                }
+                else if (Action == EnumAction.Begin)
+                {
+                    Yaw = stream.Float();
+                    Pitch = stream.Float();
+                    IsSneaking = stream.Bool();
                 }
             }
         }
@@ -78,6 +104,12 @@
                     stream.Float(Yaw);
                     stream.Float(Pitch);
                 }
+                else if (Action == EnumAction.Begin)
+                {
+                    stream.Float(Yaw);
+                    stream.Float(Pitch);
+                    stream.Bool(IsSneaking);
+                }
             }
         }
 
@@ -87,17 +119,21 @@
         public enum EnumAction
         {
             /// <summary>
+            /// Начальный запуск игрока
+            /// </summary>
+            Begin = 0,
+            /// <summary>
             /// Перемещение
             /// </summary>
-            Moving = 0,
+            Moving = 1,
             /// <summary>
             /// Импульс
             /// </summary>
-            Impulse = 1,
+            Impulse = 2,
             /// <summary>
             /// Пробудить
             /// </summary>
-            Awaken = 2
+            Awaken = 3
         }
     }
 }

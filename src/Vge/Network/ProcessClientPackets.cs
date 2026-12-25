@@ -242,13 +242,25 @@ namespace Vge.Network
                 Game.Player.Physics.ImpulseY = packet.Y;
                 Game.Player.Physics.ImpulseZ = packet.Z;
             }
-            else if (packet.Action == PacketS08PlayerPosLook.EnumAction.Moving)
+            else if (packet.Action == PacketS08PlayerPosLook.EnumAction.Moving
+                || packet.Action == PacketS08PlayerPosLook.EnumAction.Begin)
             {
                 Game.Player.PosX = packet.X;
                 Game.Player.PosY = packet.Y;
                 Game.Player.PosZ = packet.Z;
                 Game.Player.RotationPrevYaw = Game.Player.RotationYaw = packet.Yaw;
                 Game.Player.RotationPrevPitch = Game.Player.RotationPitch = packet.Pitch;
+                if (packet.Action == PacketS08PlayerPosLook.EnumAction.Begin
+                    && packet.IsSneaking)
+                {
+                    // Если мы сидели при выходе. Надо соблюдать все шаги
+                    Game.Player.SetSneaking(true); // Фиксируем положение сидя
+                    Game.Player.Sitting(); // Меняем размер на сидя
+                    // Надо сгенерировать флаг для анимации,
+                    // по умолчанию false по этому сразу вкл и тут же выкл
+                    Game.Player.Movement.SetSneak(true); 
+                    Game.Player.Movement.SetSneak(false);
+                }
             }
             Game.Player.Physics.AwakenPhysics();
             Debug.Player = Game.Player.GetChunkPosition();

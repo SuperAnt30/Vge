@@ -781,11 +781,12 @@ namespace Vge.Entity.Player
             // Отправить пакет данных погоды
             GetWorldServer().Settings.Environment.JoinWorld(this);
             // Местоположение игрока
-            SendPacket(new PacketS08PlayerPosLook(PosX, PosY, PosZ, RotationYaw, RotationPitch));
+            SendPacket(new PacketS08PlayerPosLook(PosX, PosY, PosZ, RotationYaw, RotationPitch, IsSneaking()));
             // Передаём весь инвентарь
             SendPacket(new PacketS30WindowItems(true, Inventory.GetAll()));
             // Атрибуты игрока
             SendPlayerAbilities();
+            // TODO::2026-12-26 Надо продумать точки навигации к конкретному миру!!!
             // Навигация
             SendPacket(new PacketS2CNavigatorManager(_navigator.Points, _navigator.PointMax));
             // Все статы игрока

@@ -157,14 +157,12 @@ namespace Vge.Entity.Player
         /// <summary>
         /// Есть ли звуковой эффект шага
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override bool IsSampleStep(BlockBase blockDown) 
             => IsSpectator() ? false : blockDown.Material.IsSampleStep();
 
         /// <summary>
         /// Получить индекс семпла хотьбы
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override int SampleStep(WorldBase world, BlockBase blockDown)
             => blockDown.Material.SampleStep(world.Rnd);
 
@@ -173,13 +171,11 @@ namespace Vge.Entity.Player
         /// <summary>
         /// Получить название для рендеринга
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override string GetName() => Login;
 
         /// <summary>
         /// Возвращает true, если другие Сущности не должны проходить через эту Сущность
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override bool CanBeCollidedWith() => true;
 
         /// <summary>
@@ -196,13 +192,11 @@ namespace Vge.Entity.Player
         /// <summary>
         /// Инициализация размеров сущности
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void _InitSize() => Standing();
 
         /// <summary>
         /// Положение стоя
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override void Standing() // 60 единиц в Blocknench
                                         //=> Size = SizeLiving = new SizeEntityLiving(this, .3f, 1.8f, 1.68f, 80);
             => Size = SizeLiving = new SizeEntityLiving(this, .6f, 3.6f, 3.36f, 80); // 50см 59 единиц в Blocknench
@@ -210,7 +204,6 @@ namespace Vge.Entity.Player
         /// <summary>
         /// Положение сидя
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public override void Sitting() // 50 единиц в Blocknench согласно интерполяции
                                        //=> Size = SizeLiving = new SizeEntityLiving(this, .3f, 1.49f, 1.38f, 80);
             => Size = SizeLiving = new SizeEntityLiving(this, .6f, 2.98f, 2.76f, 80); // 50 см 
@@ -218,7 +211,6 @@ namespace Vge.Entity.Player
         /// <summary>
         /// Получить объект мира
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual WorldBase GetWorld() => null;
     }
 }

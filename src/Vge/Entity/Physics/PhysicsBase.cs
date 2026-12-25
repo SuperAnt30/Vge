@@ -208,13 +208,13 @@ namespace Vge.Entity.Physics
         /// Сбросить изменение состоянии позы
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void ResetPose()
-        {
-            if (IsPoseChange)
-            {
-                IsPoseChange = false;
-            }
-        }
+        public void ResetPose() => IsPoseChange = false;
+
+        /// <summary>
+        /// Задать изменение состоянии позы
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void Pose() => IsPoseChange = true;
 
         /// <summary>
         /// Отрегулировать движение для подкрадывания
