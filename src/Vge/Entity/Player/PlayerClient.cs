@@ -1,4 +1,5 @@
-﻿using Vge.Games;
+﻿using Vge.Entity.Attributes;
+using Vge.Games;
 using Vge.World;
 
 namespace Vge.Entity.Player
@@ -43,6 +44,7 @@ namespace Vge.Entity.Player
         {
             SolidHeadWithBody = false;
             _game = game;
+            Condition = new ConditionBase(this); 
             _InitMetaData();
             _InitSize();
         }

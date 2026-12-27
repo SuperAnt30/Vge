@@ -34,6 +34,7 @@ namespace Mvk2.Entity.List
         public PlayerClientOwnerMvk(GameBase game) : base(game)
         {
             _handManager = new HandManagerMvk(game, this);
+            Condition = new ConditionPlayerClient(this);
             Damage = new DamageOwner(this);
         }
 

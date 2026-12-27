@@ -2,7 +2,7 @@
 using System.Runtime.CompilerServices;
 using Vge.Entity.AI;
 using Vge.Entity.AI.PathFinding;
-using Vge.Entity.Player;
+using Vge.Entity.Attributes;
 using Vge.Network.Packets.Server;
 using Vge.World;
 
@@ -68,10 +68,11 @@ namespace Vge.Entity
         /// FBLRSnJSp
         /// </summary>
         private byte _flagMovement;
-        /// <summary>
-        /// Кислород
-        /// </summary>
-        private int _air = DamageBase.AirDefault;
+        
+        public EntityMob()
+        {
+            Condition = new ConditionBase(this);
+        }
 
         /// <summary>
         /// Инициализация на сервере, после всех инициализаций
@@ -85,20 +86,6 @@ namespace Vge.Entity
             Navigator = _InitNavigate(GetWorldServer());
             //SpeedSurvival();
         }
-
-        #region MetaData
-
-        /// <summary>
-        /// Задать параметр кислорода
-        /// </summary>
-        public override void SetAir(int air) => _air = air;
-
-        /// <summary>
-        /// Получить параметр кислорода
-        /// </summary>
-        public override int GetAir() => _air;
-
-        #endregion
 
         /// <summary>
         /// Задать вращение для сущностей с AI

@@ -173,6 +173,7 @@ namespace Vge.Entity.Player
             Id = server.LastEntityId();
             _lastTimeServer = server.Time();
             Render = new EntityRenderBase();
+            Condition = new ConditionPlayerServer(this);
             _InitMetaData();
             _InitSize();
             _CreateInventory(true);
@@ -790,7 +791,9 @@ namespace Vge.Entity.Player
             // Навигация
             SendPacket(new PacketS2CNavigatorManager(_navigator.Points, _navigator.PointMax));
             // Все статы игрока
-            SendPacket(new PacketS0APlayerAttributes(Attributes.ToAllArray()));
+            SendPacket(new PacketS0APlayerAttributes(Attributes.ToAllArray(), true));
+            // Все значения состояния
+            SendPacket(new PacketS0APlayerAttributes(Condition.ToAllArray(), false));
 
             // Вносим в менеджер фрагментов игрока
             GetWorldServer().Fragment.AddAnchor(this);
@@ -903,8 +906,7 @@ namespace Vge.Entity.Player
                 SetPositionServer(-312, 60, 130);
             }
             // 2. Фиксим все параметры
-            SetHealth(GetHelathMax());
-            SetAir(DamageBase.AirDefault);
+            Condition.Respawn();
             Damage.Respawn();
             // тут сбросить все активные блоки, открытие инвентари
             //isActionBlock = false;
@@ -1184,7 +1186,7 @@ namespace Vge.Entity.Player
         /// </summary>
         public void OnDeathPlayerServer(DamageSource source, EntityLiving entityAttacks = null)
         {
-            if (GetHealth() > 0) SetHealth(0);
+            if (Condition.GetHealth() > 0) Condition.SetHealth(0);
             
             string message = _GetMessageDeath(source, entityAttacks);
 

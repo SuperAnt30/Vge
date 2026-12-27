@@ -68,6 +68,8 @@ namespace Mvk2.Entity.List
         {
             base._InitServer();
             Damage = new DamageLiving(this);
+            //Condition.SetAir(Condition.GetAirMax());
+
             Speed = .05f;
 
             _tasks.AddTask(0, new EntityAISwimming(this));

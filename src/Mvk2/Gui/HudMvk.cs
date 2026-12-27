@@ -252,13 +252,13 @@ namespace Mvk2.Gui
         {
             int wc = Gi.Width / 2;
             int y = Gi.Height - 58 * Gi.Si;
+            _listBuffer.Clear();
 
-            float healthMax = _playerOwner.GetHelathMax();
-            float health = _playerOwner.GetHealth();
+            // ===== Полоса ЖИЗНИ ======
+            float healthMax = _playerOwner.Condition.GetHelathMax();
+            float health = _playerOwner.Condition.GetHealth();
 
             int hp = (int)(health * 214 / healthMax);
-
-            _listBuffer.Clear();
 
             int xh = wc - 218 * Gi.Si;
             int hp0;
@@ -300,27 +300,48 @@ namespace Mvk2.Gui
                     }
                 }
                 vh0 = .001953125f * hp0;
-                float vh1 = .001953125f * hp1;
 
-                _listBuffer.AddRange(RenderFigure.Rectangle(xh + hp0 * Gi.Si, y - 11 * Gi.Si,
-                    xh + hp1 * Gi.Si, y - 1 * Gi.Si,
-                    .00390625f + vh0, .3125f, .00390625f + vh1, .33203125f));
+                if (hp1 != 0)
+                {
+                    float vh1 = .001953125f * hp1;
+                    _listBuffer.AddRange(RenderFigure.Rectangle(xh + hp0 * Gi.Si, y - 11 * Gi.Si,
+                        xh + hp1 * Gi.Si, y - 1 * Gi.Si,
+                        .00390625f + vh0, .3125f, .00390625f + vh1, .33203125f));
+                }
             }
 
             _listBuffer.AddRange(RenderFigure.Rectangle(xh, y - 11 * Gi.Si,
                 xh + hp0 * Gi.Si, y - 1 * Gi.Si,
                 .00390625f, .28125f, .00390625f + vh0, .30078125f));
 
-            //_hpPrev;
+            // ===== Полоса ВЫНОСЛИВОСТИ ======
 
-            //_listBuffer.AddRange(RenderFigure.Rectangle(wc + 2 * Gi.Si, y - 11 * Gi.Si,
-            //    wc + 220 * Gi.Si, y - 1 * Gi.Si,
-            //    0, .3125f, .42578125f, .33203125f));
+            float stamina = .63f; //_playerOwner.Attributes.StaminaCoefficient();
+            float energy = .85f;// _playerOwner.Attributes.EnergyCoefficient();
+            if (energy < stamina) stamina = energy;
+
+            int staminaInt = (int)(stamina * 214f);
+            int energyInt = (int)(energy * 214f);
+
+            stamina = .001953125f * staminaInt;
+
+            if (staminaInt != energyInt)
+            {
+                energy = .001953125f * energyInt;
+                // Сетка промежутка между выносливостью и энергие
+                // (Энергия с вычетом выносливости)
+                _listBuffer.AddRange(RenderFigure.Rectangle(
+                    wc + (staminaInt + 4) * Gi.Si, y - 11 * Gi.Si,
+                    wc + (energyInt + 4) * Gi.Si, y - 1 * Gi.Si,
+                    .00390625f + stamina, .34375f,
+                    .00390625f + energy, .36328125f));
+            }
 
             // Сетка фона Выносливости
-            _listBuffer.AddRange(RenderFigure.Rectangle(wc + 2 * Gi.Si, y - 11 * Gi.Si,
-                    wc + 220 * Gi.Si, y - 1 * Gi.Si,
-                    0, .34375f, .42578125f, .36328125f));
+            _listBuffer.AddRange(RenderFigure.Rectangle(wc + 4 * Gi.Si, y - 11 * Gi.Si,
+                    wc + (staminaInt + 4) * Gi.Si, y - 1 * Gi.Si,
+                    .00390625f, .375f,
+                    .00390625f + stamina, .39453125f));
 
             // ===== Урон по бране ======
 
@@ -368,8 +389,9 @@ namespace Mvk2.Gui
                 }
             }
 
-            int air = _playerOwner.GetAir();
-            if (air != DamageBase.AirDefault)
+            short air = _playerOwner.Condition.GetAir();
+            short airMax = _playerOwner.Condition.GetAirMax();
+            if (air != airMax)
             {
                 // Кислород не максимален, значит начался процес задыхания
                 if (air < 0) air = 0;
@@ -383,7 +405,7 @@ namespace Mvk2.Gui
                 //    .6875f, .36328125f - v, .74609375f, .36328125f));
 
                 // Сверху-вниз
-                int y2 = 58 - air * 58 / DamageBase.AirDefault;
+                int y2 = 58 - air * 58 / airMax;
                 float v = .001953125f * y2;
                 _listBuffer.AddRange(RenderFigure.Rectangle(x, y,
                     x + 30 * Gi.Si, y + y2 * Gi.Si,

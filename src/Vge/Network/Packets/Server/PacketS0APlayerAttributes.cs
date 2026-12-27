@@ -7,7 +7,7 @@
     {
         public byte Id => 0x0A;
 
-        public bool All { get; private set; }
+        public EnumAction Action { get; private set; }
         /// <summary>
         /// Результаты значений
         /// </summary>
@@ -16,25 +16,25 @@
         /// <summary>
         /// Заменить один атрибут
         /// </summary>
-        public PacketS0APlayerAttributes(byte index, int total)
+        public PacketS0APlayerAttributes(byte index, int total, bool isAttribute)
         {
-            All = false;
+            Action = isAttribute ? EnumAction.AttributOne : EnumAction.ConditionOne;
             Attributes = new int[] { index, total };
         }
 
         /// <summary>
         /// Заменить все атрибуты
         /// </summary>
-        public PacketS0APlayerAttributes(int[] totals)
+        public PacketS0APlayerAttributes(int[] totals, bool isAttribute)
         {
-            All = true;
+            Action = isAttribute ? EnumAction.AttributAll : EnumAction.ConditionAll;
             Attributes = totals;
         }
 
         public void ReadPacket(ReadPacket stream)
         {
-            All = stream.Bool();
-            if (All)
+            Action = (EnumAction)stream.Byte();
+            if (Action == EnumAction.AttributAll || Action == EnumAction.ConditionAll)
             {
                 // Все
                 byte count = stream.Byte();
@@ -56,8 +56,8 @@
 
         public void WritePacket(WritePacket stream)
         {
-            stream.Bool(All);
-            if (All)
+            stream.Byte((byte)Action);
+            if (Action == EnumAction.AttributAll || Action == EnumAction.ConditionAll)
             {
                 // Все
                 stream.Byte((byte)Attributes.Length);
@@ -72,6 +72,29 @@
                 stream.Byte((byte)Attributes[0]);
                 stream.Int(Attributes[1]);
             }
+        }
+
+        /// <summary>
+        /// Варианты действия
+        /// </summary>
+        public enum EnumAction
+        {
+            /// <summary>
+            /// Все значения аттрибут
+            /// </summary>
+            AttributAll,
+            /// <summary>
+            /// Одну значения аттрибуты
+            /// </summary>
+            AttributOne,
+            /// <summary>
+            /// Все значения состояний
+            /// </summary>
+            ConditionAll,
+            /// <summary>
+            /// Одно значения состояния
+            /// </summary>
+            ConditionOne,
         }
     }
 }

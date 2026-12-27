@@ -97,7 +97,7 @@ namespace Mvk2.Entity.Damage
             EntityLiving entityAttack = null)
         {
             if (_entity is EntityMob entityMob) entityMob.EntityAge = 0;
-            if (_entity.GetHealth() <= 0) return false;
+            if (_entity.Condition.GetHealth() <= 0) return false;
 
             return base.OnAttack(source, parts, damage, entityAttack);
         }
@@ -107,8 +107,8 @@ namespace Mvk2.Entity.Damage
         /// </summary>
         protected override void _OnAttack(DamageSource source, int parts, float damage, EntityLiving entityAttack)
         {
-            float health = _entity.GetHealth() - damage;
-            _entity.SetHealth(health);
+            float health = _entity.Condition.GetHealth() - damage;
+            _entity.Condition.SetHealth(health);
 
             //Console.WriteLine("GetHealth" + _entity.GetHealth());
             // Анимация урона
@@ -183,7 +183,7 @@ namespace Mvk2.Entity.Damage
         /// </summary>
         protected override void _ImDrowningFX()
         {
-            float health = _entity.GetHealth();
+            float health = _entity.Condition.GetHealth();
             _entity.GetWorldServer().SpawnParticle(EntitiesFXReg.PartColorId, 20,
                 _entity.GetPositionCenterVec() + new Vector3(0, _entity.Size.GetHeight() / 2f, 0), 
                 _entity.SizeLiving.GetSize() * 2, 10, 0x222288);

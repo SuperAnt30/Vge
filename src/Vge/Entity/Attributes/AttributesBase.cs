@@ -162,7 +162,7 @@ namespace Vge.Entity.Attributes
             if (!player.CreativeMode)
             {
                 _SendMessage(player, _strength.Add(points), _strength, 0);
-                player.SendPacket(new PacketS0APlayerAttributes(0, _strength.Total));
+                player.SendPacket(new PacketS0APlayerAttributes(0, _strength.Total, true));
                 //Console.WriteLine("StrengthAdd");
             }
         }
@@ -175,7 +175,7 @@ namespace Vge.Entity.Attributes
             if (!player.CreativeMode)
             {
                 _SendMessage(player, _agility.Add(points), _agility, 1);
-                player.SendPacket(new PacketS0APlayerAttributes(1, _agility.Total));
+                player.SendPacket(new PacketS0APlayerAttributes(1, _agility.Total, true));
                 //Console.WriteLine("AgilityAdd");
             }
         }
@@ -188,7 +188,7 @@ namespace Vge.Entity.Attributes
             if (!player.CreativeMode)
             {
                 _SendMessage(player, _intelligence.Add(points), _intelligence, 2);
-                player.SendPacket(new PacketS0APlayerAttributes(2, _intelligence.Total));
+                player.SendPacket(new PacketS0APlayerAttributes(2, _intelligence.Total, true));
                 //Console.WriteLine("IntelligenceAdd");
             }
         }
@@ -201,7 +201,7 @@ namespace Vge.Entity.Attributes
             if (!player.CreativeMode)
             {
                 _SendMessage(player, _charisma.Add(points), _charisma, 3);
-                player.SendPacket(new PacketS0APlayerAttributes(3, _charisma.Total));
+                player.SendPacket(new PacketS0APlayerAttributes(3, _charisma.Total, true));
             }
         }
 
@@ -264,7 +264,7 @@ namespace Vge.Entity.Attributes
         /// </summary>
         public virtual void ReceivedPacket(PacketS0APlayerAttributes packet)
         {
-            if (packet.All)
+            if (packet.Action == PacketS0APlayerAttributes.EnumAction.AttributAll)
             {
                 _strength.SetTotal(packet.Attributes[0]);
                 _agility.SetTotal(packet.Attributes[1]);

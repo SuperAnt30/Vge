@@ -12,11 +12,6 @@ namespace Vge.Entity
     public abstract class DamageBase
     {
         /// <summary>
-        /// Стартовое положение кислорода
-        /// </summary>
-        public static short AirDefault = 300;
-
-        /// <summary>
         /// Интервал в тактох для Огня
         /// </summary>
         private const int _invulnerableFire = 5;
@@ -328,10 +323,10 @@ namespace Vge.Entity
                 // В Воде
                 if (!IsImmuneToNoAir())
                 {
-                    entity.SetAir(_DecreaseAirSupply(entity));
-                    if (entity.GetAir() == -20)
+                    entity.Condition.SetAir(_DecreaseAirSupply(entity));
+                    if (entity.Condition.GetAir() == -20)
                     {
-                        entity.SetAir(0);
+                        entity.Condition.SetAir(0);
                         OnAttack(DamageSource.Drown, 0, 1f);
                         // эффект раз в секунду, и урон
                         _ImDrowningFX();
@@ -340,13 +335,14 @@ namespace Vge.Entity
             }
             else
             {
-                int air = entity.GetAir();
-                if (air < AirDefault)
+                short air = entity.Condition.GetAir();
+                short max = entity.Condition.GetAirMax();
+                if (air < max)
                 {
                     // Воссстановление кислорода в 2 раза быстрее
                     air += 2;
-                    if (air > AirDefault) air = AirDefault;
-                    entity.SetAir(air);
+                    if (air > max) air = max;
+                    entity.Condition.SetAir(air);
                 }
             }   
         }
@@ -354,7 +350,12 @@ namespace Vge.Entity
         /// <summary>
         /// Уменьшает подачу воздуха сущности под водой
         /// </summary>
-        protected virtual int _DecreaseAirSupply(EntityLiving entity) => entity.GetAir() - 1;
+        protected virtual short _DecreaseAirSupply(EntityLiving entity)
+        {
+            short air = entity.Condition.GetAir();
+            air--;
+            return air;
+        }
 
         /// <summary>
         /// Я тону эффекты, раз в секунду

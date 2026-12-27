@@ -1,0 +1,32 @@
+﻿using Vge.Entity.Player;
+using Vge.Network.Packets.Server;
+
+namespace Vge.Entity.Attributes
+{
+    /// <summary>
+    /// Объект отвечает за состояние игрока
+    /// </summary>
+    public class ConditionPlayerClient : ConditionPlayer
+    {
+        public ConditionPlayerClient(PlayerBase player) : base(player) { }
+
+        /// <summary>
+        /// Получили пакет с сервера
+        /// </summary>
+        public override void ReceivedPacket(PacketS0APlayerAttributes packet)
+        {
+            if (packet.Action == PacketS0APlayerAttributes.EnumAction.ConditionAll)
+            {
+                _air = (short)packet.Attributes[0];
+            }
+            else
+            {
+                // Один параметр
+                switch (packet.Attributes[0])
+                {
+                    case 0: _air = (short)packet.Attributes[1]; break;
+                }
+            }
+        }
+    }
+}

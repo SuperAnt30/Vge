@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
+using Vge.Entity.Attributes;
 using Vge.Entity.Inventory;
 using Vge.Entity.MetaData;
 using Vge.Entity.Render;
@@ -75,6 +76,10 @@ namespace Vge.Entity
         /// Объект инвенторя
         /// </summary>
         public InventoryBase Inventory { get; protected set; }
+        /// <summary>
+        /// Объект отвечает за состояние сущности
+        /// </summary>
+        public ConditionBase Condition { get; protected set; }
 
         /// <summary>
         /// Семплы хотьбы
@@ -401,7 +406,7 @@ namespace Vge.Entity
             base._InitMetaData();
             // флаги 0-горит; 1-крадется; 2-едет на чем-то; 3-бегает; 4-ест; 5-невидимый
             MetaData.Set(0, (byte)0);
-            MetaData.Set(1, GetHelathMax()); // здоровье
+            MetaData.Set(1, Condition.GetHelathMax()); // здоровье
         }
 
         /// <summary>
@@ -513,25 +518,13 @@ namespace Vge.Entity
         public void SetSleep(bool sleep) => SetFlag(5, sleep);
 
         /// <summary>
-        /// Задать параметр кислорода
-        /// </summary>
-        public virtual void SetAir(int air) { }
-
-        /// <summary>
-        /// Получить параметр кислорода
-        /// </summary>
-        public virtual int GetAir() => 0;
-
-        /// <summary>
         /// Положение стоя
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual void Standing() { }
 
         /// <summary>
         /// Положение сидя
         /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual void Sitting() { }
 
         #endregion
@@ -539,52 +532,35 @@ namespace Vge.Entity
         #region Helath
 
         /// <summary>
-        /// Уровень здоровья
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public float GetHealth() => MetaData.GetFloat(1);
-
-        /// <summary>
-        /// Задать уровень здоровья
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void SetHealth(float health) => MetaData.UpdateObject(1, Mth.Clamp(health, 0, GetHelathMax()));
-
-        /// <summary>
-        /// Максимальное значение здоровья сущности
-        /// </summary>
-        public virtual float GetHelathMax() => 10;
-
-        /// <summary>
         /// Мертвые и спящие существа не могут двигаться
         /// </summary>
-        protected virtual bool _IsMovementBlocked() => GetHealth() <= 0f;
+        protected virtual bool _IsMovementBlocked() => Condition.GetHealth() <= 0f;
 
         /// <summary>
         /// Максимальное ли здоровье
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool IsHealthMax() => GetHealth() == GetHelathMax();
+        public bool IsHealthMax() => Condition.GetHealth() == Condition.GetHelathMax();
 
         /// <summary>
         /// Умирает
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool IsDying() => GetHealth() <= 0f;
+        public bool IsDying() => Condition.GetHealth() <= 0f;
 
         /// <summary>
         /// Увеличить хп
         /// </summary>
         public bool HealthAdd(int amount)
         {
-            float health = GetHealth();
+            float health = Condition.GetHealth();
             if (health > 0)
             {
                 float healthNew = health + amount;
-                if (healthNew > GetHelathMax()) healthNew = GetHelathMax();
+                if (healthNew > Condition.GetHelathMax()) healthNew = Condition.GetHelathMax();
                 if (health != healthNew)
                 {
-                    SetHealth(healthNew);
+                    Condition.SetHealth(healthNew);
                     return true;
                 }
             }
@@ -684,8 +660,8 @@ namespace Vge.Entity
             base._WriteToNBT(nbt);
             nbt.SetFloat("Yaw", RotationYaw);
             nbt.SetFloat("Pitch", RotationPitch);
-            nbt.SetShort("Health", (short)(GetHealth() * 10));
             Inventory?.WriteToNBT(nbt);
+            Condition.WriteToNBT(nbt);
         }
 
         public override void ReadFromNBT(TagCompound nbt)
@@ -693,8 +669,8 @@ namespace Vge.Entity
             base.ReadFromNBT(nbt);
             RotationPrevYaw = RotationYaw = nbt.GetFloat("Yaw");
             RotationPrevPitch = RotationPitch = nbt.GetFloat("Pitch");
-           // SetHealth(nbt.GetShort("Health") / 10f);
             Inventory?.ReadFromNBT(nbt);
+            Condition.ReadFromNBT(nbt);
         }
 
         #endregion

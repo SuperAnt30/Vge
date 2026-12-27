@@ -1,0 +1,112 @@
+﻿using System.Runtime.CompilerServices;
+using Vge.NBT;
+using Vge.Network.Packets.Server;
+using WinGL.Util;
+
+namespace Vge.Entity.Attributes
+{
+    /// <summary>
+    /// Объект отвечает за состояние сущности
+    /// </summary>
+    public class ConditionBase
+    {
+        /// <summary>
+        /// Объект сущнеости
+        /// </summary>
+        private readonly EntityLiving _entity;
+
+        /// <summary>
+        /// Кислород
+        /// </summary>
+        protected short _air;
+
+        public ConditionBase(EntityLiving entity)
+        {
+            _entity = entity;
+            _air = GetAirMax();
+        }
+
+        /// <summary>
+        /// Сгенерировать массив всех параметров для передачи по сети
+        /// </summary>
+        public virtual int[] ToAllArray() => new int[0];
+
+        /// <summary>
+        /// Получили пакет с сервера
+        /// </summary>
+        public virtual void ReceivedPacket(PacketS0APlayerAttributes packet) { }
+
+        /// <summary>
+        /// Респавн, нужен только для игрока
+        /// </summary>
+        public virtual void Respawn() { }
+
+        #region Air
+
+        /// <summary>
+        /// Задать параметр кислорода
+        /// </summary>
+        public virtual void SetAir(short air) => _air = air;
+
+        /// <summary>
+        /// Получить параметр кислорода
+        /// </summary>
+        public virtual short GetAir() => _air;
+
+        /// <summary>
+        /// Максимальное количество кислорода.
+        /// 300 = 15 сек
+        /// </summary>
+        public virtual short GetAirMax() => 300;
+
+        #endregion
+
+        #region Helath
+
+        /// <summary>
+        /// Уровень здоровья
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float GetHealth() => _entity.MetaData.GetFloat(1);
+
+        /// <summary>
+        /// Задать уровень здоровья
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void SetHealth(float health) 
+            => _entity.MetaData.UpdateObject(1, Mth.Clamp(health, 0, GetHelathMax()));
+
+        /// <summary>
+        /// Максимальное значение здоровья сущности
+        /// </summary>
+        public virtual float GetHelathMax() => 10;
+
+        #endregion
+
+        #region NBT
+
+        public void WriteToNBT(TagCompound nbt)
+        {
+            TagCompound tag = new TagCompound();
+            tag.SetShort("Health", (short)(GetHealth() * 10));
+            tag.SetShort("Air", GetAir());
+            _WriteToNBT(tag);
+
+            nbt.SetTag("Condition", tag);
+        }
+
+        public void ReadFromNBT(TagCompound nbt) 
+        {
+            TagCompound tag = nbt.GetCompoundTag("Condition");
+
+            SetHealth(tag.GetShort("Health") / 10f);
+            SetAir(tag.GetShort("Air"));
+            _ReadFromNBT(tag);
+        }
+
+        protected virtual void _WriteToNBT(TagCompound nbt) { }
+        protected virtual void _ReadFromNBT(TagCompound nbt) { }
+
+        #endregion
+    }
+}

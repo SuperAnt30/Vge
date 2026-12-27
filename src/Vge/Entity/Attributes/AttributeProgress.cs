@@ -1,4 +1,5 @@
-﻿using WinGL.Util;
+﻿using System.Runtime.CompilerServices;
+using WinGL.Util;
 
 namespace Vge.Entity.Attributes
 {
@@ -123,6 +124,7 @@ namespace Vge.Entity.Attributes
         /// <summary>
         /// Задать опыт напрямую (загрузка сохранения, пакет с сервера)
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetTotal(int total)
         {
             Total = Mth.Min(Mth.Max(total, 0), MaxTotal);
@@ -132,6 +134,7 @@ namespace Vge.Entity.Attributes
         /// <summary>
         /// Задать уровень напрямую (команда, отладка)
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void SetLevel(float level) => SetTotal(_TotalForLevel(level));
 
         #endregion
@@ -142,21 +145,25 @@ namespace Vge.Entity.Attributes
         /// Заполнение до следующего целого уровня 0..1.
         /// Внутри вехи цена уровня постоянная, поэтому это просто дробная часть Level
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public float Progress() => IsMax ? 1f : Level - LevelInt;
 
         /// <summary>
         /// Сколько опыта осталось до следующего целого уровня
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int ToNextLevel() => IsMax ? 0 : _TotalForLevel(LevelInt + 1) - Total;
 
         /// <summary>
         /// Сколько опыта осталось до следующей вехи (20, 40, 60, 80, 100)
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public int ToNextStage() => IsMax ? 0 : _TotalForLevel((Stage + 1) * _stageLevels) - Total;
 
         /// <summary>
         /// Прогресс текущего уровня в виде [сделано/нужно], например [25/3000]
         /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string ToProgress()
         {
             if (IsMax) return "";// [max]";

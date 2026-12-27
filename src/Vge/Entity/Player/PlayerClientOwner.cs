@@ -958,7 +958,7 @@ namespace Vge.Entity.Player
                     
                     if (MovingObject.Entity is EntityLiving entityLiving)
                     {
-                        Debug.BlockFocus += "[" + entityLiving.GetHealth() + "] ";
+                        Debug.BlockFocus += "[" + entityLiving.Condition.GetHealth() + "] ";
                     }
                     Debug.BlockFocus += MovingObject.Entity.GetPositionVec().ToString() + "\r\n";
                 }
@@ -1052,7 +1052,17 @@ namespace Vge.Entity.Player
         /// Пакет атрибут игрока
         /// </summary>
         public virtual void PacketPlayerAttributes(PacketS0APlayerAttributes packet)
-            => Attributes.ReceivedPacket(packet);
+        {
+            if (packet.Action == PacketS0APlayerAttributes.EnumAction.AttributAll
+                || packet.Action == PacketS0APlayerAttributes.EnumAction.AttributOne)
+            {
+                Attributes.ReceivedPacket(packet);
+            }
+            else
+            {
+                Condition.ReceivedPacket(packet);
+            }
+        }
 
         /// <summary>
         /// Пакет статуса игрока, умирает или конец игры
@@ -1063,7 +1073,7 @@ namespace Vge.Entity.Player
 
             if (packet.Die)
             {
-                SetHealth(0);
+                Condition.SetHealth(0);
                 _flagYouDiedScreen = true;
             }
         }
@@ -1188,7 +1198,7 @@ namespace Vge.Entity.Player
                 _damageFlashTickFx++;
                 return Mth.Abs(Glm.Cos((timeIndex + _damageFlashTickFx) * .1f)) * _damageFlashFx;
             }
-            else if (GetHealth() < 2)
+            else if (Condition.GetHealth() < 2)
             {
                 return Mth.Abs(Glm.Cos((timeIndex + _game.World.GetTickCounter()) * .1f));
             }
@@ -1349,7 +1359,7 @@ namespace Vge.Entity.Player
                 + (OnGround ? " OnGround" : "")
                 + " batch:" + _batchChunksQuantity + "|" + _batchChunksTime + "mc "
                 + Movement + PresenceBlocks + "\r\n"
-                + "IsSpectator: " + IsSpectator() + " Health:" + GetHealth() + " Air:" + GetAir() + (IsDying() ? " Dying" : "") + "\r\n"
+                + "IsSpectator: " + IsSpectator() + " Health:" + Condition.GetHealth() + " Air:" + Condition.GetAir() + (IsDying() ? " Dying" : "") + "\r\n"
                 + "Render: " + render + "\r\n"
                 + motion  
                 + chunkStorage;
