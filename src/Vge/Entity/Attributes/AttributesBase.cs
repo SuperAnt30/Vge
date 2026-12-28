@@ -82,6 +82,12 @@ namespace Vge.Entity.Attributes
         public float GetStrength() => 1.5f - (int)(_strength.Level * .1f) * .1f;
 
         /// <summary>
+        /// Скорость восстановления выносливости и кислорода
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int GetAgilityStamina() => _agility.Level > 60 ? 2 : 1;
+
+        /// <summary>
         /// Получить коэффициент Ловкости для паузы разрушения блока
         /// По шагам кратно 10%
         /// 0-10  = 1.1

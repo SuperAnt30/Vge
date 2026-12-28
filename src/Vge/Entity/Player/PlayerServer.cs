@@ -48,6 +48,19 @@ namespace Vge.Entity.Player
         /// </summary>
         public readonly ConditionPlayerServer ConditionServer;
 
+        /// <summary>
+        /// Разница смещения с прошлого шага X
+        /// </summary>
+        public float DeltaX;
+        /// <summary>
+        /// Разница смещения с прошлого шага Y
+        /// </summary>
+        public float DeltaY;
+        /// <summary>
+        /// Разница смещения с прошлого шага Z
+        /// </summary>
+        public float DeltaZ;
+
         #region Anchor (якорь)
 
         /// <summary>
@@ -298,12 +311,15 @@ namespace Vge.Entity.Player
             // Тут надо анализ сделать было ли перемещение
             if (IsPositionChange() || IsChangeOverview())
             {
+                DeltaX = PosX - PosPrevX;
+                DeltaY = PosY - PosPrevY;
+                DeltaZ = PosZ - PosPrevZ;
+
                 if (HasInput())
                 {
                     // Тут добавляем инфу перемещения как для статистики,
                     // но надо для прокачки ловкости и понижения выносливости
-                    _attributeAgility.AddMovement(PosX - PosPrevX,
-                        PosY - PosPrevY, PosZ - PosPrevZ);
+                    _attributeAgility.AddMovement(DeltaX, DeltaY, DeltaZ);
                 }
 
                 //server.Filer.StartSection("Fragment" + OverviewChunk);
@@ -311,6 +327,11 @@ namespace Vge.Entity.Player
                 //server.Filer.EndSection();
                 isPrev = true;
             }
+            else
+            {
+                DeltaX = DeltaY = DeltaZ = 0;
+            }
+
             if (IsRotationChange())
             {
                 RotationPrevYaw = RotationYaw;
@@ -328,8 +349,8 @@ namespace Vge.Entity.Player
             Inventory.UpdateServer(this, _worldServer);
 
             _UpdatePlayer();
-
-            _UpdateCondition();
+            // Обновить состояния игрока
+            ConditionServer.UpdateServer();
 
             _navigator.UpdateServer(_worldServer, this);
 
@@ -339,35 +360,6 @@ namespace Vge.Entity.Player
                 PosPrevY = PosY;
                 PosPrevZ = PosZ;
             }
-        }
-
-        /// <summary>
-        /// Обновить состояния игрока
-        /// </summary>
-        private void _UpdateCondition()
-        {
-            //short stamina = ConditionServer.GetStamina();
-
-            //if (stamina > 0 && (IsSprinting() || PosPrevY < PosY))
-            //{
-            //    // Надо понизить
-            //    ConditionServer.StaminaMinus(1);
-            //}
-
-            if (!HasInput())
-            {
-                ConditionServer.StaminaAdd();
-            }
-
-            if (!CreativeMode && _worldServer.TickCounter % 20 == 0)
-            {
-                //ConditionServer.SetEnergy
-            }
-            //ConditionPlayerServer condition = (ConditionPlayerServer)Condition;
-
-            //_attributeAgility.SetFlags
-            //if (condition.IsStaminaMax())
-            //_attributeAgility.HasInput
         }
 
         /// <summary>

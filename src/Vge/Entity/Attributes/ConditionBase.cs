@@ -60,6 +60,27 @@ namespace Vge.Entity.Attributes
         /// </summary>
         public virtual short GetAirMax() => 300;
 
+        /// <summary>
+        /// С какой скоростью востанавливается килсород
+        /// </summary>
+        protected virtual int _GetAirAddPoint(int point) => point;
+
+        /// <summary>
+        /// Увеличть кислород
+        /// </summary>
+        public void AirAdd(int point)
+        {
+            int air = GetAir();
+            short max = GetAirMax();
+            if (air < max)
+            {
+                // Воссстановление кислорода в 2 раза быстрее
+                air += _GetAirAddPoint(point);
+                if (air > max) air = max;
+                SetAir((short)air);
+            }
+        }
+
         #endregion
 
         #region Helath

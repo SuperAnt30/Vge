@@ -37,6 +37,20 @@ namespace Vge.Entity.Attributes
         /// </summary>
         public override short GetAirMax() => 200;
 
+        /// <summary>
+        /// Получить коэффициент 0..1 кислорода
+        /// </summary>
+        public float CoefficientAir()
+        {
+            if (_air < 0) return 0;
+            short max = GetAirMax();
+            if (_air != max && max > 0)
+            {
+                return _air / (float)max;
+            }
+            return 1f;
+        }
+
         #endregion
 
         #region Helath
@@ -46,37 +60,24 @@ namespace Vge.Entity.Attributes
         /// </summary>
         public override float GetHelathMax() => 10;
 
+        /// <summary>
+        /// Получить коэффициент 0..1 хп
+        /// </summary>
+        public float CoefficientHelath()
+        {
+            float value = GetHealth();
+            if (value < 0) return 0;
+            float max = GetHelathMax();
+            if (value != max && max > 0)
+            {
+                return value / max;
+            }
+            return 1f;
+        }
+
         #endregion
 
         #region Stamina
-
-        /// <summary>
-        /// Увеличть выносливость
-        /// </summary>
-        public void StaminaAdd()
-        {
-            if (GetStamina() < GetStaminaMax())
-            {
-                short value = _stamina;
-                value += 2;
-                if (value > GetStaminaMax()) value = GetStaminaMax();
-                SetStamina(value);
-            }
-        }
-
-        /// <summary>
-        /// Уменьшить выносливость
-        /// </summary>
-        public void StaminaMinus(short point)
-        {
-            if (_stamina > 0)
-            {
-                short value = _stamina;
-                value -= point;
-                if (value < 0) value = 0;
-                SetStamina(value);
-            }
-        }
 
         /// <summary>
         /// Задать параметр выносливости
@@ -98,6 +99,20 @@ namespace Vge.Entity.Attributes
         /// </summary>
         //public bool IsStaminaMax() => _stamina == GetStaminaMax();
 
+        /// <summary>
+        /// Получить коэффициент 0..1 выносливости
+        /// </summary>
+        public float CoefficientStamina()
+        {
+            if (_stamina < 0) return 0;
+            short max = GetStaminaMax();
+            if (_stamina != max && max > 0)
+            {
+                return _stamina / (float)max;
+            }
+            return 1f;
+        }
+
         #endregion
 
         #region Energy
@@ -116,6 +131,22 @@ namespace Vge.Entity.Attributes
         /// 500 = 25 сек бега
         /// </summary>
         public virtual short GetEnergyMax() => 500;
+
+        
+
+        /// <summary>
+        /// Получить коэффициент 0..1 энергии
+        /// </summary>
+        public float CoefficientEnergy()
+        {
+            if (_energy < 0) return 0;
+            short max = GetEnergyMax();
+            if (_energy != max && max > 0)
+            {
+                return _energy / (float)max;
+            }
+            return 1f;
+        }
 
         #endregion
 

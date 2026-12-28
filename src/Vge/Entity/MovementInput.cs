@@ -315,6 +315,21 @@ namespace Vge.Entity
             }
         }
 
+        /// <summary>
+        /// Принудительная остановка ускорения если она была,
+        /// к примеру хочет остановить сервер
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void SprintingStop()
+        {
+            if (Sprinting)
+            {
+                Sprinting = false;
+                _Sprinting(false);
+                Changed = true;
+            }
+        }
+
         #endregion
 
         /// <summary>

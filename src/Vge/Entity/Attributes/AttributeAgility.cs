@@ -167,15 +167,16 @@ namespace Vge.Entity.Attributes
                     //    // Прыжок на месте
                     //    Console.WriteLine("Jump-NoMoveY+"); // -- 
                     //}
+                    _playerServer.ConditionServer.StaminaMinus(1);
                 }
                 else
                 {
                     _isStartJump = false;
-                }
 
-                if (_playerServer.IsSprinting()) // Бег xz
-                {
-                    _playerServer.ConditionServer.StaminaMinus(1);
+                    if (_playerServer.IsSprinting()) // Бег xz
+                    {
+                        _playerServer.ConditionServer.StaminaMinus(1);
+                    }
                 }
             }
             if (_path >= 1f)

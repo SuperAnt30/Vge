@@ -188,6 +188,14 @@ namespace Mvk2.Entity.List
         /// <param name="deltaTime">Дельта последнего тика в mc</param>
         public override void UpdateClient(WorldClient world, float deltaTime)
         {
+            // Сразу отбрасываем контролы
+
+            if (ConditionClient.GetStamina() <= 0)
+            {
+                if (Movement.Jump) Movement.SetJump(false);
+                if (Movement.Sprinting) Movement.SprintingStop();
+            }
+
             base.UpdateClient(world, deltaTime);
 
             if (Navigator.IsNavigatorInHand)

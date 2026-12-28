@@ -335,15 +335,7 @@ namespace Vge.Entity
             }
             else
             {
-                short air = entity.Condition.GetAir();
-                short max = entity.Condition.GetAirMax();
-                if (air < max)
-                {
-                    // Воссстановление кислорода в 2 раза быстрее
-                    air += 2;
-                    if (air > max) air = max;
-                    entity.Condition.SetAir(air);
-                }
+                entity.Condition.AirAdd(2);
             }   
         }
 
