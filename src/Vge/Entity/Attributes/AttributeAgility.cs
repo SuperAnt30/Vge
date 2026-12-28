@@ -13,12 +13,6 @@ namespace Vge.Entity.Attributes
         private readonly PlayerServer _playerServer;
 
         /// <summary>
-        /// Тип байт данных общего перемещения FBLRSnJSp
-        /// Передаётся через сетевой пакет анимации от объекта MovementInput
-        /// </summary>
-        private byte _movementInputFlags;
-
-        /// <summary>
         /// Фиксация прыжка
         /// </summary>
         private bool _isStartJump;
@@ -32,37 +26,33 @@ namespace Vge.Entity.Attributes
             => _playerServer = playerServer;
 
         /// <summary>
-        /// Задать флаг инпутов из клиента
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void SetFlags(byte flags)
-        {
-            _movementInputFlags = flags;
-        }
-        
-        /// <summary>
-        /// Имеется любой из инпутов
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool HasInput() => _movementInputFlags != 0;
-
-        /// <summary>
         /// Засчитать перемещение за такт. dx, dy, dz — смещение в блоках
         /// </summary>
         public void AddMovement(float dx, float dy, float dz)
         {
-            //Console.WriteLine("-");
             if (_playerServer.IsInLiquid())
             {
                 if (_playerServer.OnGround) // Ходим по дну xz
                 {
                     //Console.WriteLine("LiquidOnGround");
                     _path += Mth.Sqrt(dx * dx + dz * dz) * .075f;
+                    if (_playerServer.IsSprinting())
+                    {
+                        _playerServer.ConditionServer.StaminaMinus(1);
+                    }
                 }
                 else // Плывём xz и y+
                 {
                     // Console.WriteLine("Liquid");
                     _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .25f;
+                    if (_playerServer.IsSprinting())
+                    {
+                        _playerServer.ConditionServer.StaminaMinus(2);
+                    }
+                    else
+                    {
+                        _playerServer.ConditionServer.StaminaMinus(1);
+                    }
                 }
             }
             else if (_playerServer.IsClimb())
@@ -71,16 +61,18 @@ namespace Vge.Entity.Attributes
                 {
                     //Console.WriteLine("ClimbY+");
                     _path += dy * .3f;
+                    _playerServer.ConditionServer.StaminaMinus(3);
                 }
             }
             else if (_playerServer.OnGround)
             {
                 if (dy > 0) // Прыгаем вверх
                 {
-                    if (!_isStartJump && (_movementInputFlags & 1 << 5) != 0)
+                    if (!_isStartJump && _playerServer.InputJump())
                     {
                         // Старт прыжка
                         _isStartJump = true;
+                        _playerServer.ConditionServer.StaminaMinus(1);
                     }
 
                     if (dx != 0 || dz != 0)
@@ -97,6 +89,7 @@ namespace Vge.Entity.Attributes
                             if (_playerServer.IsSprinting()) // Бег xz
                             {
                                 _path += Mth.Sqrt(dx * dx + dz * dz + dy * dy) * .1f;
+                                _playerServer.ConditionServer.StaminaMinus(1);
                             }
                             else if (_playerServer.IsSneaking()) // Крадётся xz
                             {
@@ -130,6 +123,7 @@ namespace Vge.Entity.Attributes
                     {
                         //Console.WriteLine("Sprinting");
                         _path += Mth.Sqrt(dx * dx + dz * dz) * .1f;
+                        _playerServer.ConditionServer.StaminaMinus(1);
                     }
                     else if (_playerServer.IsSneaking()) // Крадётся xz
                     {
@@ -151,7 +145,6 @@ namespace Vge.Entity.Attributes
                     {
                         // Под ногами нет блока этап взлёта
                         // Прыжок в движении
-
                         if (_playerServer.IsSprinting()) // Бег xz
                         {
                             //Console.WriteLine("JumpMoveY+ Sprinting");
@@ -178,6 +171,11 @@ namespace Vge.Entity.Attributes
                 else
                 {
                     _isStartJump = false;
+                }
+
+                if (_playerServer.IsSprinting()) // Бег xz
+                {
+                    _playerServer.ConditionServer.StaminaMinus(1);
                 }
             }
             if (_path >= 1f)

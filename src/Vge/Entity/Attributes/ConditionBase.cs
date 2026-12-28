@@ -46,12 +46,13 @@ namespace Vge.Entity.Attributes
         /// <summary>
         /// Задать параметр кислорода
         /// </summary>
-        public virtual void SetAir(short air) => _air = air;
+        public virtual void SetAir(short value) => _air = value;
 
         /// <summary>
         /// Получить параметр кислорода
         /// </summary>
-        public virtual short GetAir() => _air;
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public short GetAir() => _air;
 
         /// <summary>
         /// Максимальное количество кислорода.
@@ -82,6 +83,11 @@ namespace Vge.Entity.Attributes
         public virtual float GetHelathMax() => 10;
 
         #endregion
+
+        /// <summary>
+        /// Каждый такт на сервере, покуда только для игроков
+        /// </summary>
+        public virtual void UpdateServer() { }
 
         #region NBT
 

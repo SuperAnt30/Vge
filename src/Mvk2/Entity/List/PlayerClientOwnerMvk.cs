@@ -30,11 +30,15 @@ namespace Mvk2.Entity.List
         /// Объект инвенторя игрока
         /// </summary>
         public InventoryPlayerMvk InvPlayer { get; private set; }
+        /// <summary>
+        /// Объект отвечает за состояние игрока для клиента
+        /// </summary>
+        public readonly ConditionPlayerClient ConditionClient;
 
         public PlayerClientOwnerMvk(GameBase game) : base(game)
         {
             _handManager = new HandManagerMvk(game, this);
-            Condition = new ConditionPlayerClient(this);
+            Condition = ConditionClient = new ConditionPlayerClient(this);
             Damage = new DamageOwner(this);
         }
 

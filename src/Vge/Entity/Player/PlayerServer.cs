@@ -43,6 +43,10 @@ namespace Vge.Entity.Player
         /// Сколько мили секунд эта сущность прожила
         /// </summary>
         public double TimesExisted { get; private set; }
+        /// <summary>
+        /// Объект отвечает за состояние игрока для сервера
+        /// </summary>
+        public readonly ConditionPlayerServer ConditionServer;
 
         #region Anchor (якорь)
 
@@ -125,6 +129,11 @@ namespace Vge.Entity.Player
         protected readonly AttributeAgility _attributeAgility;
 
         /// <summary>
+        /// Навигатор
+        /// </summary>
+        protected NavigatorManager _navigator;
+
+        /// <summary>
         /// Имя пути к папке игрока
         /// </summary>
         private readonly string _pathName;
@@ -148,12 +157,11 @@ namespace Vge.Entity.Player
         /// Счётчик перехода мира
         /// </summary>
         private int _changeWorldCounter;
-        /// <summary>
-        /// Навигатор
+        // <summary>
+        /// Тип байт данных общего перемещения FBLRSnJSp
+        /// Передаётся через сетевой пакет анимации от объекта MovementInput
         /// </summary>
-        protected NavigatorManager _navigator;
-
-        
+        private byte _movementInputFlags;
 
         /// <summary>
         /// Создать сетевого
@@ -173,7 +181,7 @@ namespace Vge.Entity.Player
             Id = server.LastEntityId();
             _lastTimeServer = server.Time();
             Render = new EntityRenderBase();
-            Condition = new ConditionPlayerServer(this);
+            Condition = ConditionServer = new ConditionPlayerServer(this);
             _InitMetaData();
             _InitSize();
             _CreateInventory(true);
@@ -184,6 +192,22 @@ namespace Vge.Entity.Player
         /// Создать игрока, тут первый спавн игрока
         /// </summary>
         public virtual void CreatePlayer() { }
+
+        #region Input
+
+        /// <summary>
+        /// Имеется любой из инпутов
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool HasInput() => _movementInputFlags != 0;
+
+        /// <summary>
+        /// Имеется ли инпут прыжка
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool InputJump() => (_movementInputFlags & 1 << 5) != 0;
+
+        #endregion
 
         #region Tracker
 
@@ -254,7 +278,7 @@ namespace Vge.Entity.Player
             TimesExisted += _server.DeltaTime;
 
             // Синхронизация времени с клиентом
-            uint tick = GetWorldServer().Settings.Environment.TickCounter;
+            uint tick = _worldServer.Settings.Environment.TickCounter;
             if (tick % 600 == 0)
             {
                 // Раз в 30 секунд обновляем тик с клиентом
@@ -265,17 +289,27 @@ namespace Vge.Entity.Player
             Damage?.Update();
 
             // Обновить наличие блоков в каких находится игрок
-            UpdatePresenceBlocks(GetWorldServer());
+            UpdatePresenceBlocks(_worldServer);
 
+            //if (PosPrevY != PosY && PosY > 0) 
+            //    Console.WriteLine(PosPrevY + " => " + PosY);
+
+            bool isPrev = false;
             // Тут надо анализ сделать было ли перемещение
             if (IsPositionChange() || IsChangeOverview())
             {
+                if (HasInput())
+                {
+                    // Тут добавляем инфу перемещения как для статистики,
+                    // но надо для прокачки ловкости и понижения выносливости
+                    _attributeAgility.AddMovement(PosX - PosPrevX,
+                        PosY - PosPrevY, PosZ - PosPrevZ);
+                }
+
                 //server.Filer.StartSection("Fragment" + OverviewChunk);
-                GetWorldServer().Fragment.UpdateMountedMovingAnchor(this);
+                _worldServer.Fragment.UpdateMountedMovingAnchor(this);
                 //server.Filer.EndSection();
-                PosPrevX = PosX;
-                PosPrevY = PosY;
-                PosPrevZ = PosZ;
+                isPrev = true;
             }
             if (IsRotationChange())
             {
@@ -291,11 +325,49 @@ namespace Vge.Entity.Player
             }
 
             // Обновления предметов которые могут видеть игроки, что в руке, броня
-            Inventory.UpdateServer(this, GetWorldServer());
+            Inventory.UpdateServer(this, _worldServer);
 
             _UpdatePlayer();
 
+            _UpdateCondition();
+
             _navigator.UpdateServer(_worldServer, this);
+
+            if (isPrev)
+            {
+                PosPrevX = PosX;
+                PosPrevY = PosY;
+                PosPrevZ = PosZ;
+            }
+        }
+
+        /// <summary>
+        /// Обновить состояния игрока
+        /// </summary>
+        private void _UpdateCondition()
+        {
+            //short stamina = ConditionServer.GetStamina();
+
+            //if (stamina > 0 && (IsSprinting() || PosPrevY < PosY))
+            //{
+            //    // Надо понизить
+            //    ConditionServer.StaminaMinus(1);
+            //}
+
+            if (!HasInput())
+            {
+                ConditionServer.StaminaAdd();
+            }
+
+            if (!CreativeMode && _worldServer.TickCounter % 20 == 0)
+            {
+                //ConditionServer.SetEnergy
+            }
+            //ConditionPlayerServer condition = (ConditionPlayerServer)Condition;
+
+            //_attributeAgility.SetFlags
+            //if (condition.IsStaminaMax())
+            //_attributeAgility.HasInput
         }
 
         /// <summary>
@@ -429,12 +501,6 @@ namespace Vge.Entity.Player
         {
             if (packet.IsPosition)
             {
-                if (_attributeAgility.HasInput())
-                {
-                    // Тут добавляем инфу перемещения как для статистики, но надо для прокачки ловкости
-                    _attributeAgility.AddMovement(packet.X - PosX, packet.Y - PosY, packet.Z - PosZ);
-                }
-
                 PosX = packet.X;
                 PosY = packet.Y;
                 PosZ = packet.Z;
@@ -687,7 +753,7 @@ namespace Vge.Entity.Player
             // Но так же делаем пометку о инпутах на сервере
             if (packet.Action == PacketC0APlayerAnimation.EnumAction.Moving)
             {
-                _attributeAgility.SetFlags(packet.Moving);
+                _movementInputFlags = packet.Moving;
             }
         }
 

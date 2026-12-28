@@ -119,15 +119,16 @@ namespace Mvk2.Gui.Screens
             _attributes = new FourProgresses(_windowMvk, _attributesColors);
 
             _attributes.SetData(
+                1f,
                 _player.Attributes.StrengthProgress(),
                 _player.Attributes.AgilityProgress(),
-                _player.Attributes.IntelligenceProgress(),
-                _player.Attributes.CharismaProgress()
+                _player.Attributes.IntelligenceProgress()
                 );
 
             _attributes.SetToolTip(
-                L.T("Health{0}", _player.GetHealth()) + ChatStyle.Br +
-                L.T("Stamina{0}", 10) + ChatStyle.Br + "-" + ChatStyle.Br +
+                L.T("Health{0}", _player.Condition.GetHealth()) + ChatStyle.Br +
+                L.T("Stamina{0}", _player.ConditionClient.CoefficientStamina() * 100) + ChatStyle.Br +
+                L.T("Energy{0}", _player.ConditionClient.CoefficientEnergy() * 100) + ChatStyle.Br + "-" + ChatStyle.Br +
                 _player.Attributes.GetToolTip());
 
             _armors = new FourProgresses(_windowMvk, _armorsColors);
@@ -154,7 +155,27 @@ namespace Mvk2.Gui.Screens
                 L.T("Hat{0}", head * 100f) + ChatStyle.Br +
                 L.T("Jacket{0}", body * 100f) + ChatStyle.Br +
                 L.T("Pants{0}", legs * 100f) + ChatStyle.Br +
-                L.T("Shoes{0}", feet * 100f));
+                L.T("Shoes{0}", feet * 100f)
+
+                + ChatStyle.Br 
+
+                + ChatStyle.Black + "Чёрный" + ChatStyle.Br
+                + ChatStyle.DarkBlue + "Тёмно-синий" + ChatStyle.Br
+                + ChatStyle.DarkGreen + "Тёмно-зелёный" + ChatStyle.Br
+                + ChatStyle.DarkAqua + "Тёмно-Бирюзовый" + ChatStyle.Br
+                + ChatStyle.DarkRed + "Тёмно-красный" + ChatStyle.Br
+                + ChatStyle.DarkPurple + "Тёмно-фиолетовый" + ChatStyle.Br
+                + ChatStyle.Gold + "Золотой" + ChatStyle.Br
+                + ChatStyle.Gray + "Серый" + ChatStyle.Br
+                + ChatStyle.DarkGray + "Тёмно-серый" + ChatStyle.Br
+                + ChatStyle.Blue + "Cиний" + ChatStyle.Br
+                + ChatStyle.Green + "Зелёный" + ChatStyle.Br
+                + ChatStyle.Aqua + "Бирюзовый" + ChatStyle.Br
+                + ChatStyle.Red + "Красный" + ChatStyle.Br
+                + ChatStyle.LightPurple + "Фиолетовый" + ChatStyle.Br
+                + ChatStyle.Yellow + "Жёлтый" + ChatStyle.Br
+                + ChatStyle.White + "Белый" 
+                );
         }
 
         private void _InvPlayer_OutsideChanged(object sender, EventArgs e)

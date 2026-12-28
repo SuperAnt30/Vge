@@ -106,7 +106,6 @@ Energy{0}/{1}:Энергия {0} / {1}
 Strength{0}:Сила §l§3{0}§r%
 Agility{0}:Ловкость §l§5{0}§r%
 Intelligence{0}:Интеллект §l§9{0}§r%
-Physique{0}:Телосложение §l§c{0}§r%
 
 StrengthIncreased{0}:§eСила повышена до §l§3{0}§r§e%
 Player{0}StrengthIncreased{1}:§eИгрок §l{0}§r§e, повысил силу до §l§3{1}§r§e%
@@ -114,8 +113,6 @@ AgilityIncreased{0}:§eЛовкость повышена до §l§5{0}§r§e%
 Player{0}AgilityIncreased{1}:§eИгрок §l{0}§r§e, повысил ловкость до §l§5{1}§r§e%
 IntelligenceIncreased{0}:§eИнтеллект повышен до §l§9{0}§r§e%
 Player{0}IntelligenceIncreased{1}:§eИгрок §l{0}§r§e, повысил интеллект до §l§9{1}§r§e%
-PhysiqueIncreased{0}:§eТелосложение повышено до §l§c{0}§r§e%
-Player{0}PhysiqueIncreased{1}:§eИгрок §l{0}§r§e, повысил телосложение до §l§c{1}§r§e%
 
 Armor:Броня
 Hat{0}:Голова §l{0}§r%

@@ -24,10 +24,6 @@ namespace Vge.Entity.Attributes
         /// Интеллект
         /// </summary>
         private readonly AttributeProgress _intelligence;
-        /// <summary>
-        /// Харизма
-        /// </summary>
-        private readonly AttributeProgress _charisma;
 
         /// <summary>
         /// Локализация
@@ -35,8 +31,7 @@ namespace Vge.Entity.Attributes
         private static readonly string[] _local = new string[] {
             L.T("Strength{0}"),
             L.T("Agility{0}"),
-            L.T("Intelligence{0}"),
-            L.T("Charisma{0}")
+            L.T("Intelligence{0}")
         };
 
         /// <summary>
@@ -45,8 +40,7 @@ namespace Vge.Entity.Attributes
         private static readonly string[] _localLevel = new string[] {
             L.T("StrengthIncreased{0}"),
             L.T("AgilityIncreased{0}"),
-            L.T("IntelligenceIncreased{0}"),
-            L.T("CharismaIncreased{0}")
+            L.T("IntelligenceIncreased{0}")
         };
 
         /// <summary>
@@ -55,8 +49,7 @@ namespace Vge.Entity.Attributes
         private static readonly string[] _localStage = new string[] {
             L.T("Player{0}StrengthIncreased{1}"),
             L.T("Player{0}AgilityIncreased{1}"),
-            L.T("Player{0}IntelligenceIncreased{1}"),
-            L.T("Player{0}CharismaIncreased{1}")
+            L.T("Player{0}IntelligenceIncreased{1}")
         };
 
         public AttributesBase()
@@ -66,7 +59,6 @@ namespace Vge.Entity.Attributes
             //_strength = new AttributeProgress(.025f);
             //_agility = new AttributeProgress(.025f); // 2.0f
             _intelligence = new AttributeProgress(1f);
-            _charisma = new AttributeProgress(.5f);
         }
 
         #region Get
@@ -192,18 +184,6 @@ namespace Vge.Entity.Attributes
                 //Console.WriteLine("IntelligenceAdd");
             }
         }
-        /// <summary>
-        /// Увеличить Харизма
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void CharismaAdd(PlayerServer player, int points = 1)
-        {
-            if (!player.CreativeMode)
-            {
-                _SendMessage(player, _charisma.Add(points), _charisma, 3);
-                player.SendPacket(new PacketS0APlayerAttributes(3, _charisma.Total, true));
-            }
-        }
 
         /// <summary>
         /// Отправить сообщение если это необходимо
@@ -241,11 +221,6 @@ namespace Vge.Entity.Attributes
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public float IntelligenceProgress() => _intelligence.Progress();
-        /// <summary>
-        /// Заполнение до следующего целого уровня 0..1. Харизма
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public float CharismaProgress() => _charisma.Progress();
 
         #endregion
 
@@ -256,8 +231,7 @@ namespace Vge.Entity.Attributes
         public string GetToolTip() =>
             string.Format(_local[0], _strength.LevelInt) + " " + _strength.ToProgress() + ChatStyle.Br +
             string.Format(_local[1], _agility.LevelInt) + " " + _agility.ToProgress() + ChatStyle.Br +
-            string.Format(_local[2], _intelligence.LevelInt) + " " + _intelligence.ToProgress() + ChatStyle.Br +
-            string.Format(_local[3], _charisma.LevelInt) + " " + _charisma.ToProgress();
+            string.Format(_local[2], _intelligence.LevelInt) + " " + _intelligence.ToProgress();
 
         /// <summary>
         /// Получили пакет с сервера
@@ -269,7 +243,6 @@ namespace Vge.Entity.Attributes
                 _strength.SetTotal(packet.Attributes[0]);
                 _agility.SetTotal(packet.Attributes[1]);
                 _intelligence.SetTotal(packet.Attributes[2]);
-                _charisma.SetTotal(packet.Attributes[3]);
             }
             else
             {
@@ -279,7 +252,6 @@ namespace Vge.Entity.Attributes
                     case 0: _strength.SetTotal(packet.Attributes[1]); break;
                     case 1: _agility.SetTotal(packet.Attributes[1]); break;
                     case 2: _intelligence.SetTotal(packet.Attributes[1]); break;
-                    case 3: _charisma.SetTotal(packet.Attributes[1]); break;
                 }
             }
         }
@@ -289,7 +261,7 @@ namespace Vge.Entity.Attributes
         /// </summary>
         public virtual int[] ToAllArray() => new int[]
         {
-            _strength.Total, _agility.Total, _intelligence.Total, _charisma.Total
+            _strength.Total, _agility.Total, _intelligence.Total
         };
 
         #region NBT
@@ -300,7 +272,6 @@ namespace Vge.Entity.Attributes
             tag.SetInt("Strength", _strength.Total);
             tag.SetInt("Agility", _agility.Total);
             tag.SetInt("Intelligence", _intelligence.Total);
-            tag.SetInt("Charisma", _charisma.Total);
             nbt.SetTag("Attributes", tag);
         }
 
@@ -310,20 +281,17 @@ namespace Vge.Entity.Attributes
             _strength.SetTotal(tag.GetInt("Strength"));
             _agility.SetTotal(tag.GetInt("Agility"));
             _intelligence.SetTotal(tag.GetInt("Intelligence"));
-            _charisma.SetTotal(tag.GetInt("Charisma"));
 
             //Strength.SetTotal(70);
             //Agility.SetTotal(0);
             //Agility.SetTotal(499000);
             //_strength.SetLevel(0);
             //_agility.SetLevel(0);
-            //_charisma.SetLevel(0);
             //_intelligence.SetLevel(0);
             // _agility.SetLevel(100);
 
             //_agility.SetLevel(0);
             //Intelligence.SetTotal(2399);
-            //Charisma.SetTotal(700);
         }
 
         #endregion

@@ -5,6 +5,7 @@ using Mvk2.Item;
 using Mvk2.Renderer;
 using System.Runtime.CompilerServices;
 using Vge.Entity;
+using Vge.Entity.Attributes;
 using Vge.Games;
 using Vge.Gui.Huds;
 using Vge.Item;
@@ -254,11 +255,10 @@ namespace Mvk2.Gui
             int y = Gi.Height - 58 * Gi.Si;
             _listBuffer.Clear();
 
-            // ===== Полоса ЖИЗНИ ======
-            float healthMax = _playerOwner.Condition.GetHelathMax();
-            float health = _playerOwner.Condition.GetHealth();
+            ConditionPlayerClient condition = _playerOwner.ConditionClient;
 
-            int hp = (int)(health * 214 / healthMax);
+            // ===== Полоса ЖИЗНИ ======
+            int hp = (int)(condition.CoefficientHelath() * 214);
 
             int xh = wc - 218 * Gi.Si;
             int hp0;
@@ -316,8 +316,8 @@ namespace Mvk2.Gui
 
             // ===== Полоса ВЫНОСЛИВОСТИ ======
 
-            float stamina = .63f; //_playerOwner.Attributes.StaminaCoefficient();
-            float energy = .85f;// _playerOwner.Attributes.EnergyCoefficient();
+            float stamina = condition.CoefficientStamina();
+            float energy = condition.CoefficientEnergy();
             if (energy < stamina) stamina = energy;
 
             int staminaInt = (int)(stamina * 214f);
@@ -389,23 +389,11 @@ namespace Mvk2.Gui
                 }
             }
 
-            short air = _playerOwner.Condition.GetAir();
-            short airMax = _playerOwner.Condition.GetAirMax();
-            if (air != airMax)
+            float air = condition.CoefficientAir();
+            if (air != 1f)
             {
-                // Кислород не максимален, значит начался процес задыхания
-                if (air < 0) air = 0;
-                // Сетка Air
-
-                // Снизу-вверх
-                // int y2 = air * 58 / DamageBase.AirDefault;
-                //float v = .11328125f - .001953125f * y2;
-                //_listBuffer.AddRange(RenderFigure.Rectangle(x, y + y2 * Gi.Si,
-                //    x + 30 * Gi.Si, y + 58 * Gi.Si,
-                //    .6875f, .36328125f - v, .74609375f, .36328125f));
-
-                // Сверху-вниз
-                int y2 = 58 - air * 58 / airMax;
+                // Сетка Air Сверху-вниз
+                int y2 = 58 - (int)(air * 58);
                 float v = .001953125f * y2;
                 _listBuffer.AddRange(RenderFigure.Rectangle(x, y,
                     x + 30 * Gi.Si, y + y2 * Gi.Si,
