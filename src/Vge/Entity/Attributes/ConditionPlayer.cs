@@ -9,14 +9,13 @@ namespace Vge.Entity.Attributes
     public abstract class ConditionPlayer : ConditionBase
     {
         /// <summary>
-        /// Объект игрока
-        /// </summary>
-        private readonly PlayerBase _player;
-
-        /// <summary>
         /// Выносливость
         /// </summary>
         protected short _stamina;
+        /// <summary>
+        /// Логический максимум выносливости с учётом энергии
+        /// </summary>
+        protected short _staminaMax;
         /// <summary>
         /// Энергия
         /// </summary>
@@ -26,8 +25,17 @@ namespace Vge.Entity.Attributes
         /// </summary>
         protected short _hunger;
 
-        public ConditionPlayer(PlayerBase player) : base(player)
-            => _player = player;
+        public ConditionPlayer(PlayerBase player) : base(player) { }
+
+        /// <summary>
+        /// Коэффициент 0..1 значения от максимума
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        protected static float _Ratio(float value, float max)
+        {
+            if (max <= 0 || value <= 0) return 0;
+            return value >= max ? 1f : value / max;
+        }
 
         #region Air
 
@@ -40,16 +48,7 @@ namespace Vge.Entity.Attributes
         /// <summary>
         /// Получить коэффициент 0..1 кислорода
         /// </summary>
-        public float CoefficientAir()
-        {
-            if (_air < 0) return 0;
-            short max = GetAirMax();
-            if (_air != max && max > 0)
-            {
-                return _air / (float)max;
-            }
-            return 1f;
-        }
+        public float CoefficientAir() => _Ratio(_air, GetAirMax());
 
         #endregion
 
@@ -63,17 +62,7 @@ namespace Vge.Entity.Attributes
         /// <summary>
         /// Получить коэффициент 0..1 хп
         /// </summary>
-        public float CoefficientHelath()
-        {
-            float value = GetHealth();
-            if (value < 0) return 0;
-            float max = GetHelathMax();
-            if (value != max && max > 0)
-            {
-                return value / max;
-            }
-            return 1f;
-        }
+        public float CoefficientHelath() => _Ratio(GetHealth(), GetHelathMax());
 
         #endregion
 
@@ -88,6 +77,7 @@ namespace Vge.Entity.Attributes
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public short GetStamina() => _stamina;
+
         /// <summary>
         /// Максимальное количество выносливости.
         /// 500 = 25 сек бега
@@ -95,32 +85,40 @@ namespace Vge.Entity.Attributes
         public virtual short GetStaminaMax() => 500;
 
         /// <summary>
-        /// Максимальное ли значение у выносливости
-        /// </summary>
-        //public bool IsStaminaMax() => _stamina == GetStaminaMax();
-
-        /// <summary>
         /// Получить коэффициент 0..1 выносливости
         /// </summary>
-        public float CoefficientStamina()
-        {
-            if (_stamina < 0) return 0;
-            short max = GetStaminaMax();
-            if (_stamina != max && max > 0)
-            {
-                return _stamina / (float)max;
-            }
-            return 1f;
-        }
+        public float CoefficientStamina() => _Ratio(_stamina, GetStaminaMax());
 
         #endregion
+
+        /// <summary>
+        /// Перерасчитать логический максимум из-за изменения энергии
+        /// </summary>
+        protected void _UpStaminaMax()
+        {
+            int max = GetStaminaMax();
+            int energyMax = GetEnergyMax();
+            int value = energyMax > 0 ? max * _energy / energyMax : max;
+
+            // Нижний порог, чтобы уставший игрок мог хотя бы немного бежать: 10%
+            //int min = max / 10;
+            //if (value < min) value = min;
+
+            _staminaMax = (short)value;
+            if (_stamina > _staminaMax) _stamina = _staminaMax;
+        }
 
         #region Energy
 
         /// <summary>
         /// Задать параметр энергии
         /// </summary>
-        public virtual void SetEnergy(short value) => _energy = value;
+        public virtual void SetEnergy(short value)
+        {
+            _energy = value;
+            _UpStaminaMax();
+        }
+
         /// <summary>
         /// Получить параметр энергии
         /// </summary>
@@ -128,34 +126,29 @@ namespace Vge.Entity.Attributes
         public short GetEnergy() => _energy;
         /// <summary>
         /// Максимальное количество энергии
-        /// 500 = 25 сек бега
+        /// 120 = 3 игровых дня, такт списания раз в 30 сек
         /// </summary>
-        public virtual short GetEnergyMax() => 500;
-
-        
+        public virtual short GetEnergyMax() => 120;
 
         /// <summary>
         /// Получить коэффициент 0..1 энергии
         /// </summary>
-        public float CoefficientEnergy()
-        {
-            if (_energy < 0) return 0;
-            short max = GetEnergyMax();
-            if (_energy != max && max > 0)
-            {
-                return _energy / (float)max;
-            }
-            return 1f;
-        }
+        public float CoefficientEnergy() => _Ratio(_energy, GetEnergyMax());
+
+        /// <summary>
+        /// Коэффициент 0..1 логического максимума от полного
+        /// (на HUD — граница, за которой полоса «закрыта» усталостью)
+        /// </summary>
+        public float CoefficientStaminaMax() => _Ratio(_staminaMax, GetStaminaMax());
 
         #endregion
 
         public override string ToString()
         {
             return "Health: " + GetHealth() + "/" + GetHelathMax()
-                + " Air: " + GetAir() + "/" + GetAirMax()
-                + " Stamina: " + GetStamina() + "/" + GetStaminaMax()
-                + " Energy: " + GetEnergy() + "/" + GetEnergyMax();
+                + " Air: " + _air + "/" + GetAirMax()
+                + " Stamina: " + _stamina + "/" + _staminaMax + "(" + GetStaminaMax() + ")"
+                + " Energy: " + _energy + "/" + GetEnergyMax();
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Vge.Entity.Player;
+﻿using System;
+using Vge.Entity.Player;
 using Vge.Network.Packets.Server;
 
 namespace Vge.Entity.Attributes
@@ -20,6 +21,8 @@ namespace Vge.Entity.Attributes
                 _air = (short)packet.Attributes[0];
                 _stamina = (short)packet.Attributes[1];
                 _energy = (short)packet.Attributes[2];
+
+                _UpStaminaMax();
             }
             else
             {
@@ -28,9 +31,26 @@ namespace Vge.Entity.Attributes
                 {
                     case 0: _air = (short)packet.Attributes[1]; break;
                     case 1: _stamina = (short)packet.Attributes[1]; break;
-                    case 2: _energy = (short)packet.Attributes[1]; break;
+                    case 2: 
+                        _energy = (short)packet.Attributes[1];
+                        _UpStaminaMax(); 
+                        break;
                 }
             }
+            _OnChanged();
         }
+
+        #region Event
+
+        /// <summary>
+        /// Событие изменён
+        /// </summary>
+        public event EventHandler Changed;
+        /// <summary>
+        /// Событие изменён
+        /// </summary>
+        protected void _OnChanged() => Changed?.Invoke(this, new EventArgs());
+
+        #endregion
     }
 }

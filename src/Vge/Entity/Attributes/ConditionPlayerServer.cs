@@ -30,6 +30,9 @@ namespace Vge.Entity.Attributes
         {
             SetAir(GetAirMax());
             SetHealth(GetHelathMax());
+            _energy = GetEnergyMax();
+            _UpStaminaMax();
+            _stamina = _staminaMax;
         }
 
         /// <summary>
@@ -60,12 +63,12 @@ namespace Vge.Entity.Attributes
         /// </summary>
         private void _StaminaAdd(int point)
         {
-            if (_stamina < GetStaminaMax())
+            if (_stamina < _staminaMax)
             {
                 point *= _player.Attributes.GetAgilityStamina();
                 int value = _stamina;
                 value += point;
-                if (value > GetStaminaMax()) value = GetStaminaMax();
+                if (value > _staminaMax) value = _staminaMax;
                 SetStamina((short)value);
             }
         }
@@ -101,8 +104,21 @@ namespace Vge.Entity.Attributes
         /// </summary>
         public override void SetEnergy(short value)
         {
-            _energy = value;
+            base.SetEnergy(value);
             _player.SendPacket(new PacketS0APlayerAttributes(2, _energy, false));
+        }
+
+        /// <summary>
+        /// Уменьшить энергии
+        /// </summary>
+        public void EnergyMinus()
+        {
+            if (_energy > 0)
+            {
+                short value = _energy;
+                value--;
+                SetEnergy(value);
+            }
         }
 
         /// <summary>
@@ -140,9 +156,10 @@ namespace Vge.Entity.Attributes
                 _StaminaAdd(point * _player.Attributes.GetAgilityStamina());
             }
 
-            if (!_player.CreativeMode && _player.GetWorldServer().TickCounter % 20 == 0)
+            if (!_player.CreativeMode && _player.GetWorldServer().TickCounter % 600 == 0)
             {
-                //ConditionServer.SetEnergy
+                // Каждый 30 секунд тут
+                EnergyMinus();
             }
         }
 
@@ -160,7 +177,7 @@ namespace Vge.Entity.Attributes
             SetEnergy(nbt.GetShort("Energy"));
 
             //SetStamina(220);
-            SetEnergy(480);
+            SetEnergy(GetEnergyMax());
         }
 
         #endregion

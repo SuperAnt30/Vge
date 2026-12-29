@@ -40,6 +40,7 @@ namespace Mvk2.Entity.List
         /// </summary>
         public override void CreatePlayer()
         {
+            ConditionServer.Respawn();
             // TODO::2026-02-15 Именно тут надо определять где спавнится игрок впервые!
             PosPrevX = PosX = -320;
             PosPrevY = PosY = 100;
