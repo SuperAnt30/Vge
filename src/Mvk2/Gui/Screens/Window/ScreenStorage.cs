@@ -119,7 +119,7 @@ namespace Mvk2.Gui.Screens
             _attributes = new FourProgresses(_windowMvk, _attributesColors);
 
             _attributes.SetData(
-                1f,
+                0f,
                 _player.Attributes.StrengthProgress(),
                 _player.Attributes.AgilityProgress(),
                 _player.Attributes.IntelligenceProgress()
@@ -130,7 +130,8 @@ namespace Mvk2.Gui.Screens
             _attributes.SetToolTip(
                 L.T("Health{0}", _player.ConditionClient.GetHealth()) + ChatStyle.Br +
                 L.T("Stamina{0}", (int)(_player.ConditionClient.CoefficientStamina() * 100)) + ChatStyle.Br +
-                L.T("Energy{0}", (int)(_player.ConditionClient.CoefficientEnergy() * 100)) + ChatStyle.Br + "-" + ChatStyle.Br +
+                L.T("Energy{0}", (int)(_player.ConditionClient.CoefficientEnergy() * 100)) + ChatStyle.Br 
+                + "-" + ChatStyle.Br +
                 _player.Attributes.GetToolTip());
 
            // _attributes.
@@ -172,24 +173,24 @@ namespace Mvk2.Gui.Screens
                 L.T("Pants{0}", legs * 100f) + ChatStyle.Br +
                 L.T("Shoes{0}", feet * 100f)
 
-                //+ ChatStyle.Br 
+                + ChatStyle.Br
 
-                //+ ChatStyle.Black + "Чёрный" + ChatStyle.Br
-                //+ ChatStyle.DarkBlue + "Тёмно-синий" + ChatStyle.Br
-                //+ ChatStyle.DarkGreen + "Тёмно-зелёный" + ChatStyle.Br
-                //+ ChatStyle.DarkAqua + "Тёмно-Бирюзовый" + ChatStyle.Br
-                //+ ChatStyle.DarkRed + "Тёмно-красный" + ChatStyle.Br
-                //+ ChatStyle.DarkPurple + "Тёмно-фиолетовый" + ChatStyle.Br
-                //+ ChatStyle.Gold + "Золотой" + ChatStyle.Br
-                //+ ChatStyle.Gray + "Серый" + ChatStyle.Br
-                //+ ChatStyle.DarkGray + "Тёмно-серый" + ChatStyle.Br
-                //+ ChatStyle.Blue + "Cиний" + ChatStyle.Br
-                //+ ChatStyle.Green + "Зелёный" + ChatStyle.Br
-                //+ ChatStyle.Aqua + "Бирюзовый" + ChatStyle.Br
-                //+ ChatStyle.Red + "Красный" + ChatStyle.Br
-                //+ ChatStyle.LightPurple + "Фиолетовый" + ChatStyle.Br
-                //+ ChatStyle.Yellow + "Жёлтый" + ChatStyle.Br
-                //+ ChatStyle.White + "Белый" 
+                + ChatStyle.Black + "Чёрный" + ChatStyle.Br
+                + ChatStyle.DarkBlue + "Тёмно-синий" + ChatStyle.Br
+                + ChatStyle.DarkGreen + "Тёмно-зелёный" + ChatStyle.Br
+                + ChatStyle.DarkAqua + "Тёмно-Бирюзовый" + ChatStyle.Br
+                + ChatStyle.DarkRed + "Тёмно-красный" + ChatStyle.Br
+                + ChatStyle.DarkPurple + "Тёмно-фиолетовый" + ChatStyle.Br
+                + ChatStyle.Gold + "Золотой" + ChatStyle.Br
+                + ChatStyle.Gray + "Серый" + ChatStyle.Br
+                + ChatStyle.DarkGray + "Тёмно-серый" + ChatStyle.Br
+                + ChatStyle.Blue + "Cиний" + ChatStyle.Br
+                + ChatStyle.Green + "Зелёный" + ChatStyle.Br
+                + ChatStyle.Aqua + "Бирюзовый" + ChatStyle.Br
+                + ChatStyle.Red + "Красный" + ChatStyle.Br
+                + ChatStyle.LightPurple + "Фиолетовый" + ChatStyle.Br
+                + ChatStyle.Yellow + "Жёлтый" + ChatStyle.Br
+                + ChatStyle.White + "Белый"
                 );
         }
 

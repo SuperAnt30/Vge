@@ -25,7 +25,10 @@ namespace Vge.Entity.Attributes
         /// </summary>
         protected short _hunger;
 
-        public ConditionPlayer(PlayerBase player) : base(player) { }
+        private readonly PlayerBase _player;
+
+        public ConditionPlayer(PlayerBase player) : base(player) 
+            => _player = player;
 
         /// <summary>
         /// Коэффициент 0..1 значения от максимума
@@ -37,32 +40,32 @@ namespace Vge.Entity.Attributes
             return value >= max ? 1f : value / max;
         }
 
+        #region Helath
+
+        /// <summary>
+        /// Максимальное значение здоровья сущности
+        /// </summary>
+        public override float GetHelathMax() => 10 + _player.Attributes.GetBonusHelath();
+
+        /// <summary>
+        /// Получить коэффициент 0..1 хп
+        /// </summary>
+        public float CoefficientHelath() => _Ratio(GetHealth(), GetHelathMax());
+
+        #endregion
+
         #region Air
 
         /// <summary>
         /// Максимальное количество кислорода.
         /// 300 = 15 сек
         /// </summary>
-        public override short GetAirMax() => 200;
+        public override int GetAirMax() => 200 + _player.Attributes.GetBonusAir();
 
         /// <summary>
         /// Получить коэффициент 0..1 кислорода
         /// </summary>
         public float CoefficientAir() => _Ratio(_air, GetAirMax());
-
-        #endregion
-
-        #region Helath
-
-        /// <summary>
-        /// Максимальное значение здоровья сущности
-        /// </summary>
-        public override float GetHelathMax() => 10;
-
-        /// <summary>
-        /// Получить коэффициент 0..1 хп
-        /// </summary>
-        public float CoefficientHelath() => _Ratio(GetHealth(), GetHelathMax());
 
         #endregion
 
@@ -82,7 +85,7 @@ namespace Vge.Entity.Attributes
         /// Максимальное количество выносливости.
         /// 500 = 25 сек бега
         /// </summary>
-        public virtual short GetStaminaMax() => 500;
+        public virtual int GetStaminaMax() => 500 + _player.Attributes.GetBonusStamina();
 
         /// <summary>
         /// Получить коэффициент 0..1 выносливости
@@ -128,7 +131,7 @@ namespace Vge.Entity.Attributes
         /// Максимальное количество энергии
         /// 120 = 3 игровых дня, такт списания раз в 30 сек
         /// </summary>
-        public virtual short GetEnergyMax() => 120;
+        public virtual int GetEnergyMax() => 120 + _player.Attributes.GetBonusEnergy();
 
         /// <summary>
         /// Получить коэффициент 0..1 энергии

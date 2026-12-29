@@ -406,7 +406,7 @@ namespace Vge.Entity
             base._InitMetaData();
             // флаги 0-горит; 1-крадется; 2-едет на чем-то; 3-бегает; 4-ест; 5-невидимый
             MetaData.Set(0, (byte)0);
-            MetaData.Set(1, Condition.GetHelathMax()); // здоровье
+            MetaData.Set(1, 1f); // здоровье
         }
 
         /// <summary>

@@ -84,6 +84,7 @@ namespace Vge.Entity
             LookHelper = new EntityLookHelper(this);
             MoveHelper = new EntityMoveHelper(this);
             Navigator = _InitNavigate(GetWorldServer());
+            Condition.Respawn();
             //SpeedSurvival();
         }
 

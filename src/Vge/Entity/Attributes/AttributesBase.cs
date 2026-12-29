@@ -25,6 +25,10 @@ namespace Vge.Entity.Attributes
         /// </summary>
         private readonly AttributeProgress _intelligence;
 
+        private int _bonusAir;
+        private int _bonusStamina;
+        private int _bonusEnergy;
+
         /// <summary>
         /// Локализация
         /// </summary>
@@ -60,6 +64,47 @@ namespace Vge.Entity.Attributes
             //_agility = new AttributeProgress(.025f); // 2.0f
             _intelligence = new AttributeProgress(1f);
         }
+
+        #region Bonus
+
+        /// <summary>
+        /// Бонус для максимума здоровья
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int GetBonusHelath() => 0;
+
+        /// <summary>
+        /// Бонус для максимума кислорода
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int GetBonusAir() => _bonusAir;
+
+        /// <summary>
+        /// Бонус для максимума выносливости
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int GetBonusStamina() => _bonusStamina;
+
+        /// <summary>
+        /// Бонус для максимума энергии
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public int GetBonusEnergy() => _bonusEnergy;
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void _UpBonusAgility()
+        {
+            _bonusAir = (int)(_agility.Level * .1f) * 20;
+            _bonusStamina = (int)(_agility.Level * .1f) * 30;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void _UpBonusStrength()
+        {
+            _bonusEnergy = (int)(_strength.Level * .1f) * 10;
+        }
+
+        #endregion
 
         #region Get
 
@@ -161,6 +206,7 @@ namespace Vge.Entity.Attributes
             {
                 _SendMessage(player, _strength.Add(points), _strength, 0);
                 player.SendPacket(new PacketS0APlayerAttributes(0, _strength.Total, true));
+                _UpBonusStrength();
                 //Console.WriteLine("StrengthAdd");
             }
         }
@@ -174,6 +220,7 @@ namespace Vge.Entity.Attributes
             {
                 _SendMessage(player, _agility.Add(points), _agility, 1);
                 player.SendPacket(new PacketS0APlayerAttributes(1, _agility.Total, true));
+                _UpBonusAgility();
                 //Console.WriteLine("AgilityAdd");
             }
         }
@@ -249,14 +296,22 @@ namespace Vge.Entity.Attributes
                 _strength.SetTotal(packet.Attributes[0]);
                 _agility.SetTotal(packet.Attributes[1]);
                 _intelligence.SetTotal(packet.Attributes[2]);
+                _UpBonusStrength();
+                _UpBonusAgility();
             }
             else
             {
                 // Один параметр
                 switch (packet.Attributes[0])
                 {
-                    case 0: _strength.SetTotal(packet.Attributes[1]); break;
-                    case 1: _agility.SetTotal(packet.Attributes[1]); break;
+                    case 0: 
+                        _strength.SetTotal(packet.Attributes[1]);
+                        _UpBonusStrength(); 
+                        break;
+                    case 1: 
+                        _agility.SetTotal(packet.Attributes[1]);
+                        _UpBonusAgility(); 
+                        break;
                     case 2: _intelligence.SetTotal(packet.Attributes[1]); break;
                 }
             }

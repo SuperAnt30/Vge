@@ -24,13 +24,12 @@ namespace Vge.Entity.Attributes
             => _player = player;
 
         /// <summary>
-        /// Респавн, нужен только для игрока
+        /// Респавн
         /// </summary>
         public override void Respawn()
         {
-            SetAir(GetAirMax());
-            SetHealth(GetHelathMax());
-            _energy = GetEnergyMax();
+            base.Respawn();
+            _energy = (short)GetEnergyMax();
             _UpStaminaMax();
             _stamina = _staminaMax;
         }
@@ -56,7 +55,7 @@ namespace Vge.Entity.Attributes
         /// С какой скоростью востанавливается килсород
         /// </summary>
         protected override int _GetAirAddPoint(int point) 
-            => point * _player.Attributes.GetAgilityStamina();
+            => point + _player.Attributes.GetAgilityStamina();
 
         /// <summary>
         /// Увеличть выносливость
@@ -153,7 +152,7 @@ namespace Vge.Entity.Attributes
 
             if (_pauseAmount == 0)
             {
-                _StaminaAdd(point * _player.Attributes.GetAgilityStamina());
+                _StaminaAdd(point);
             }
 
             if (!_player.CreativeMode && _player.GetWorldServer().TickCounter % 600 == 0)
@@ -177,7 +176,7 @@ namespace Vge.Entity.Attributes
             SetEnergy(nbt.GetShort("Energy"));
 
             //SetStamina(220);
-            SetEnergy(GetEnergyMax());
+            SetEnergy((short)GetEnergyMax());
         }
 
         #endregion

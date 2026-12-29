@@ -20,11 +20,7 @@ namespace Vge.Entity.Attributes
         /// </summary>
         protected short _air;
 
-        public ConditionBase(EntityLiving entity)
-        {
-            _entity = entity;
-            _air = GetAirMax();
-        }
+        public ConditionBase(EntityLiving entity) => _entity = entity;
 
         /// <summary>
         /// Сгенерировать массив всех параметров для передачи по сети
@@ -37,9 +33,13 @@ namespace Vge.Entity.Attributes
         public virtual void ReceivedPacket(PacketS0APlayerAttributes packet) { }
 
         /// <summary>
-        /// Респавн, нужен только для игрока
+        /// Респавн
         /// </summary>
-        public virtual void Respawn() { }
+        public virtual void Respawn()
+        {
+            SetAir((short)GetAirMax());
+            SetHealth(GetHelathMax());
+        }
 
         #region Air
 
@@ -58,7 +58,7 @@ namespace Vge.Entity.Attributes
         /// Максимальное количество кислорода.
         /// 300 = 15 сек
         /// </summary>
-        public virtual short GetAirMax() => 300;
+        public virtual int GetAirMax() => 300;
 
         /// <summary>
         /// С какой скоростью востанавливается килсород
@@ -71,7 +71,7 @@ namespace Vge.Entity.Attributes
         public void AirAdd(int point)
         {
             int air = GetAir();
-            short max = GetAirMax();
+            int max = GetAirMax();
             if (air < max)
             {
                 // Воссстановление кислорода в 2 раза быстрее
