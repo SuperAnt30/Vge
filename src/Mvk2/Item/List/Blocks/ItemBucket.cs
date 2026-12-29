@@ -1,4 +1,5 @@
 ﻿using Mvk2.World.Block;
+using System;
 using Vge.Entity.Player;
 using Vge.Item;
 using Vge.Realms;
@@ -98,7 +99,7 @@ namespace Mvk2.Item.List.Blocks
             WorldBase world = player.GetWorld();
             BlockState blockState = world.GetBlockState(blockPos);
             BlockBase block = blockState.GetBlock();
-            int water = 0;
+            int water = -1;
             int idBlockLiquid = -1;
 
             if (block.Material.Liquid)
@@ -111,7 +112,7 @@ namespace Mvk2.Item.List.Blocks
                 water = LiquidMet.GetAddLiquidMet(blockState.Met);
                 idBlockLiquid = LiquidMet.GetAddLiquid(blockState.Met).IndexBlock;
             }
-
+            if (water == -1) return false;
             if (water == 0 || water > 7) water = 7;
 
             // Доп проверка, если в бок, нужен соседний блок
