@@ -112,6 +112,22 @@ namespace Mvk2.Gui.Controls
             base.Draw(timeIndex);
         }
 
+
+        /// <summary>
+        /// Не используемый метод глушилка, для поиска локализации
+        /// </summary>
+        private void _L()
+        {
+            L.T("SlotHandLeft");
+            L.T("SlotHat");
+            L.T("SlotNeck");
+            L.T("SlotJacket");
+            L.T("SlotBackpack");
+            L.T("SlotPants");
+            L.T("SlotBelt");
+            L.T("SlotShoes");
+        }
+
         /// <summary>
         /// Вернуть подсказку у контрола
         /// </summary>
@@ -122,12 +138,7 @@ namespace Mvk2.Gui.Controls
                 return Stack.Item.GetToolTip(Stack);
                 //return "!!!!Testing" + ChatStyle.Blue + "Stak\r\n" + ChatStyle.Reset + ChatStyle.Bolb + Stack.ToString();
             }
-            if (_cloth != EnumCloth.None)
-            {
-                return L.T("Slot" + _cloth.ToString());
-            }
-
-            return "";
+            return L.T("Slot" + _cloth);
         }
 
         public override void Dispose()

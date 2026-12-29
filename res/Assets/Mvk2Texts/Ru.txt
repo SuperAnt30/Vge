@@ -1,4 +1,4 @@
-#09.06.2026 в целом всё не обходимое на дату
+#30.12.2026
 
 Chat:Чат
 Inventory:Инвентарь
@@ -12,6 +12,7 @@ Tools:Инструменты
 Cloth:Одежда
 Food:Еда
 GameDifferentVersion:Игра разной версии
+Time:Время
 GameBroken:Сломанная игра
 PlayerNameMustNotBeEmpty:Имя игрока не должно быть пустым
 ErrorWhileLoadingFile:Ошибка при загрузке файла
@@ -29,12 +30,15 @@ Single:Одиночный
 Multiplayer:Многопользовательский
 Options:Опции
 Exit:Выход
+YouDied:Ты умер
+Respawn:Возрождение
 Seed:Зерно
 Create:Создать
 Cancel:Отмена
 IpAddress:IP адрес
 Connect:Соединять
 Menu:Меню
+AddressIsIncorrect:Адрес указан неверно
 Notification:Уведомление
 Language:Язык
 English:Английский
@@ -42,7 +46,9 @@ Russian:Русский
 Sound:Звук
 Graphics:Графика
 Done:Готово
+Fps:ФПС
 Nikname:Псевдоним
+Token:Токен
 MaxFps:Максимальный fps
 SoundVolume:Громкость звука
 SoundVolumeOff:Звук отключен
@@ -53,8 +59,11 @@ MusicVolumeMax:Максимальная музыка
 MouseSensitivity:Чувствительность мыши
 OverviewChunk:Обзор чанков
 BigInterface:Большой интерфейс
+#n VSync:
 FullScreen:Полноэкранный
+#n AmbientOcclusion:
 Shadow:Эффект тени
+ParticlesMany:Множество частиц
 BlockPlacementPreview:Превью размещения
 NetOn:Сеть включена
 Net:Сеть
@@ -66,8 +75,11 @@ No:Нет
 Warning:Предупреждение
 Connection:Соединение
 LoadingTheWorld:Загрузка мира
+CreateBlocksEntity:Создание сущностей блоков
+CreateBlocks:Создание блоков
 
-DamageFall:Погиб от падения
+CreateModelsEntities:Создание моделей сущностей
+CreateItems:Создание предметов
 
 SlotHandLeft:Слот для левой руки
 SlotHat:Слот для головного убора
@@ -100,11 +112,11 @@ DiedHere:Место смерти
 Exercise:Задание
 
 Health{0}:Здоровье {0}
-Air{0}:Кислород {0}
+#o Air{0}:Кислород {0}
 Stamina{0}:Выносливость {0}
 Energy{0}:Энергия {0}
 
-Hunger{0}:Голод §l§d{0}§r%
+#o Hunger{0}:Голод §l§d{0}§r%
 Strength{0}:Сила §l§d{0}§r%
 Agility{0}:Ловкость §l§2{0}§r%
 Intelligence{0}:Интеллект §l§6{0}§r%
@@ -115,6 +127,14 @@ AgilityIncreased{0}:§eЛовкость повышена до §l§5{0}§r§e%
 Player{0}AgilityIncreased{1}:§eИгрок §l{0}§r§e, повысил ловкость до §l§5{1}§r§e%
 IntelligenceIncreased{0}:§eИнтеллект повышен до §l§9{0}§r§e%
 Player{0}IntelligenceIncreased{1}:§eИгрок §l{0}§r§e, повысил интеллект до §l§9{1}§r§e%
+
+DamageFall:Погиб от падения
+DamageInFire:Погиб в огне
+DamageOnFire:Погиб от огня
+DamageLava:Погиб в лаве
+DamageDrown:Погиб от отсутствия кислорода
+DamagePlayer:Погиб от другого игрока
+DamageOutOfWorld:Выпал из мира
 
 Armor:Броня
 Hat{0}:Голова §l{0}§r%

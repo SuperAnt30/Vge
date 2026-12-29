@@ -1,4 +1,41 @@
-#09.06.2026 минимум для теста на дату
+#30.12.2026
 
+#n CommandsGamemodeNotPlayer:
+#n CommandsGamemodeNotParams:
+#n CommandsGamemodeSurvival:
+#n CommandsGamemodeCreative:
+#n CommandsGamemodeSpectator:
+#n CommandsGamemodeErrorParmas:
+#n CommandsRegenNotPlayer:
+#n RegenChunk{0} {1} {2}ms:
+#n CommandsAtNotPlayer:
+#n CommandsAtStrength{0}{1}:
+#n CommandsAtAgility{0}{1}:
+#n CommandsAtIntelligence{0}{1}:
+#n CommandsAtErrorParmaType:
+#n CommandsAtErrorParmaLevel:
+#n CommandsAtErrorParmas:
+#n CommandsTpNotPlayer:
+#n WorldTp:
+#n WorldTpNone:
+#n CommandsTpErrorParmas:
+#n CommandsTp:
+#n CommandsTimeNotPlayer:
+#n CommandsTimeNotParmas:
+#n CommandsTimeNotDayWorld:
 CommandsTimeDay:Команда установить время на день
 CommandsTimeNight:Команда установить время на ночь
+#n CommandsAddTime:
+#n CommandsTimeErrorParmas:
+#n CommandsWeatherNotPlayer:
+#n CommandsWeatherNotParmas:
+#n CommandsWeatherThunder:
+#n CommandsWeatherClear:
+#n CommandsWeatherRain:
+#n CommandsWeatherShowers:
+#n CommandsWeatherMostlyCloudy:
+#n CommandsWeatherOvercast:
+#n CommandsWeatherErrorParmas:
+#n CommandsGenericNotFound:
+#n PlayerRemove{0}{1}:
+#n PlayerEntry{0}:

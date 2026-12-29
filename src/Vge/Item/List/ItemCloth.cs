@@ -107,6 +107,19 @@ namespace Vge.Item.List
             }
         }
 
+        /// <summary>
+        /// Не используемый метод глушилка, для поиска локализации
+        /// </summary>
+        private void _L()
+        {
+            L.T("ClothHat");
+            L.T("ClothNeck");
+            L.T("ClothJacket");
+            L.T("ClothBackpack");
+            L.T("ClothPants");
+            L.T("ClothBelt");
+            L.T("ClothShoes");
+        }
 
         /// <summary>
         /// Задать подсказку

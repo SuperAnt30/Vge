@@ -29,33 +29,6 @@ namespace Vge.Entity.Attributes
         private int _bonusStamina;
         private int _bonusEnergy;
 
-        /// <summary>
-        /// Локализация
-        /// </summary>
-        private static readonly string[] _local = new string[] {
-            L.T("Strength{0}"),
-            L.T("Agility{0}"),
-            L.T("Intelligence{0}")
-        };
-
-        /// <summary>
-        /// Локализация системного ответа
-        /// </summary>
-        private static readonly string[] _localLevel = new string[] {
-            L.T("StrengthIncreased{0}"),
-            L.T("AgilityIncreased{0}"),
-            L.T("IntelligenceIncreased{0}")
-        };
-
-        /// <summary>
-        /// Локализация системного ответа для всех
-        /// </summary>
-        private static readonly string[] _localStage = new string[] {
-            L.T("Player{0}StrengthIncreased{1}"),
-            L.T("Player{0}AgilityIncreased{1}"),
-            L.T("Player{0}IntelligenceIncreased{1}")
-        };
-
         public AttributesBase()
         {
             _strength = new AttributeProgress(2.5f);
@@ -280,12 +253,28 @@ namespace Vge.Entity.Attributes
         {
             if (result == ResultAtProgress.Stage)
             {
+                string l = "";
+                switch (index)
+                {
+                    case 0: l = L.T("Player{0}StrengthIncreased{1}"); break;
+                    case 1: l = L.T("Player{0}AgilityIncreased{1}"); break;
+                    case 2: l = L.T("Player{0}IntelligenceIncreased{1}"); break;
+                }
+
                 player.GetWorldServer().Tracker.SendToAllMessageEntity(player.Id,
-                    string.Format(_localStage[index], player.GetName(), attribute.LevelInt));
+                    string.Format(l, player.GetName(), attribute.LevelInt));
             }
             if (result != ResultAtProgress.None)
             {
-                player.SendMessage(string.Format(_localLevel[index], attribute.LevelInt));
+                string l = "";
+                switch (index)
+                {
+                    case 0: l = L.T("StrengthIncreased{0}"); break;
+                    case 1: l = L.T("AgilityIncreased{0}"); break;
+                    case 2: l = L.T("IntelligenceIncreased{0}"); break;
+                }
+
+                player.SendMessage(string.Format(l, attribute.LevelInt));
             }
         }
 
@@ -316,9 +305,9 @@ namespace Vge.Entity.Attributes
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public string GetToolTip() =>
-            string.Format(_local[0], _strength.LevelInt) + " " + _strength.ToProgress() + ChatStyle.Br +
-            string.Format(_local[1], _agility.LevelInt) + " " + _agility.ToProgress() + ChatStyle.Br +
-            string.Format(_local[2], _intelligence.LevelInt) + " " + _intelligence.ToProgress();
+            string.Format(L.T("Strength{0}"), _strength.LevelInt) + " " + _strength.ToProgress() + ChatStyle.Br +
+            string.Format(L.T("Agility{0}"), _agility.LevelInt) + " " + _agility.ToProgress() + ChatStyle.Br +
+            string.Format(L.T("Intelligence{0}"), _intelligence.LevelInt) + " " + _intelligence.ToProgress();
 
         /// <summary>
         /// Получили пакет с сервера
