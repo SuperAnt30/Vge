@@ -194,6 +194,40 @@ namespace Vge.Entity.Attributes
 
         #endregion
 
+        #region Set
+
+        /// <summary>
+        /// Изменить уровень Cилы
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void StrengthSet(PlayerServer player, int level)
+        {
+            _strength.SetLevel(level);
+            player.SendPacket(new PacketS0APlayerAttributes(0, _strength.Total, true));
+            _UpBonusStrength();
+        }
+        /// <summary>
+        /// Изменить уровень Ловкость
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void AgilitySet(PlayerServer player, int level)
+        {
+            _agility.SetLevel(level);
+            player.SendPacket(new PacketS0APlayerAttributes(1, _agility.Total, true));
+            _UpBonusAgility();
+        }
+        /// <summary>
+        /// Изменить уровень Интелект
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void IntelligenceSet(PlayerServer player, int level)
+        {
+            _intelligence.SetLevel(level);
+            player.SendPacket(new PacketS0APlayerAttributes(2, _intelligence.Total, true));
+        }
+
+        #endregion
+
         #region Add
 
         /// <summary>
