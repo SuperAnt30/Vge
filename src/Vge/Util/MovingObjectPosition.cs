@@ -219,7 +219,13 @@ namespace Vge.Util
             //    float h = Entity is EntityLiving ? ((EntityLiving)Entity).GetHealth() : 0;
             //    str = Entity.GetName() + " " + h + " " + Entity.Position;
             //}
-            return string.Format("{0} {3} {1} {2} {4}", _type, Side, Facing, str, IsLiquid ? "Li" : "");
+            string li = "";
+            if (IsLiquid)
+            {
+                li = "Li" + BlockLiquidPosition.ToString();
+            }
+
+            return string.Format("{0} {3} {1} {2} {4}", _type, Side, Facing, str, li);
         }
     }
 }

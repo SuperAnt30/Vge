@@ -651,7 +651,7 @@ namespace Vge.Entity.Player
                     {
                         case ResultHandSecond.ActionType.BlockPlacement:
                             // Размещение блока (Взаимодействие предмета на выбранный блок)
-                            if (moving.IsBlock())
+                            if (moving.IsBlock() || moving.IsLiquid)
                             {
                                 //Console.WriteLine("BlockPlacement2");
                                 _game.TrancivePacket(new PacketC08PlayerBlockPlacement(
