@@ -144,6 +144,7 @@ namespace Mvk2.World.Block.List
                 {
                     BlockBase block = chunk.GetBlockState(blockPos.OffsetUp()).GetBlock();
                     if (block.IndexBlock == IndexBlock) return true;
+                    met = met & 0xF;
                     if (met == 0) return block.FullBlock;
 
                     // Проверка соседа
