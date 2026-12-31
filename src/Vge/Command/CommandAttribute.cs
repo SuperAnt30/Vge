@@ -37,7 +37,7 @@ namespace Vge.Command
                     {
                         // Сила
                         player.Attributes.StrengthSet(player, level);
-                        player.GetWorldServer().Tracker.SendToAllMessage(ChatStyle.Aqua 
+                        player.GetWorldServer().Tracker.SendToAllMessage(ChatStyle.Yellow
                             + L.S("CommandsAtStrength{0}{1}", player.GetName(), level));
                         return "";
                     }
@@ -45,7 +45,7 @@ namespace Vge.Command
                     {
                         // Ловкость
                         player.Attributes.AgilitySet(player, level);
-                        player.GetWorldServer().Tracker.SendToAllMessage(ChatStyle.Aqua
+                        player.GetWorldServer().Tracker.SendToAllMessage(ChatStyle.Yellow
                             + L.S("CommandsAtAgility{0}{1}", player.GetName(), level));
                         return "";
                     }
@@ -53,8 +53,16 @@ namespace Vge.Command
                     {
                         // Интелект
                         player.Attributes.IntelligenceSet(player, level);
-                        player.GetWorldServer().Tracker.SendToAllMessage(ChatStyle.Aqua
+                        player.GetWorldServer().Tracker.SendToAllMessage(ChatStyle.Yellow
                             + L.S("CommandsAtIntelligence{0}{1}", player.GetName(), level));
+                        return "";
+                    }
+                    else if (param.Equals("charisma") || param.Equals("c"))
+                    {
+                        // Интелект
+                        player.Attributes.CharismaSet(player, level);
+                        player.GetWorldServer().Tracker.SendToAllMessage(ChatStyle.Yellow
+                            + L.S("CommandsAtCharisma{0}{1}", player.GetName(), level));
                         return "";
                     }
                     return ChatStyle.Red + L.S("CommandsAtErrorParmaType");

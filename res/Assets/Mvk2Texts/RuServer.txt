@@ -7,7 +7,7 @@
 #n CommandsGamemodeSpectator:
 #n CommandsGamemodeErrorParmas:
 #n CommandsRegenNotPlayer:
-#n RegenChunk{0} {1} {2}ms:
+#n RegenChunk{0}{1} {2}ms:
 #n CommandsAtNotPlayer:
 #n CommandsAtStrength{0}{1}:
 #n CommandsAtAgility{0}{1}:

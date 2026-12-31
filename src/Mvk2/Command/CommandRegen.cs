@@ -32,7 +32,7 @@ namespace Mvk2.Command
             Stopwatch stopwatch = new Stopwatch();
             stopwatch.Start();
             worldServer.GetChunkServer(player.ChunkPositionX, player.ChunkPositionZ).Regen();
-            string result = L.S("RegenChunk{0} {1} {2}ms",
+            string result = L.S("RegenChunk{0}{1} {2}ms",
                 player.ChunkPositionX, player.ChunkPositionZ,
                 (stopwatch.ElapsedTicks / (float)(Stopwatch.Frequency / 1000f)).ToString("0:00")
             );

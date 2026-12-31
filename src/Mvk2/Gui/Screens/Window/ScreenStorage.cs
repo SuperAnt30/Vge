@@ -119,22 +119,11 @@ namespace Mvk2.Gui.Screens
             _attributes = new FourProgresses(_windowMvk, _attributesColors);
 
             _attributes.SetData(
-                0f,
-                _player.Attributes.StrengthProgress(),
-                _player.Attributes.AgilityProgress(),
-                _player.Attributes.IntelligenceProgress()
-                );
+                _player.Attributes.ArrayProgress(),
+                _player.Attributes.ArrayLevel());
 
             _player.ConditionClient.Changed += _ConditionClient_Changed;
-
-            _attributes.SetToolTip(
-                L.T("Health{0}", _player.ConditionClient.GetHealth()) + ChatStyle.Br +
-                L.T("Stamina{0}", (int)(_player.ConditionClient.CoefficientStamina() * 100)) + ChatStyle.Br +
-                L.T("Energy{0}", (int)(_player.ConditionClient.CoefficientEnergy() * 100)) + ChatStyle.Br 
-                + "-" + ChatStyle.Br +
-                _player.Attributes.GetToolTip());
-
-           // _attributes.
+            _ConditionClient_Changed(null, null);
 
             _armors = new FourProgresses(_windowMvk, _armorsColors);
             _UpArmors();
@@ -149,8 +138,12 @@ namespace Mvk2.Gui.Screens
         {
             _attributes.SetToolTip(
                 L.T("Health{0}", _player.ConditionClient.GetHealth()) + ChatStyle.Br +
-                L.T("Stamina{0}", (int)(_player.ConditionClient.CoefficientStamina() * 100)) + ChatStyle.Br +
-                L.T("Energy{0}", (int)(_player.ConditionClient.CoefficientEnergy() * 100)) + ChatStyle.Br + "-" + ChatStyle.Br +
+                L.T("Stamina{0}", (int)(_player.ConditionClient.CoefficientStamina() * 100)) 
+                    + " " + _player.ConditionClient.GetStamina() + "/" + _player.ConditionClient.GetStaminaMax()
+                    + ChatStyle.Br +
+                L.T("Energy{0}", (int)(_player.ConditionClient.CoefficientEnergy() * 100))
+                    + " " + _player.ConditionClient.GetEnergy() + "/" + _player.ConditionClient.GetEnergyMax()
+                    + ChatStyle.Br + "-" + ChatStyle.Br +
                 _player.Attributes.GetToolTip());
         }
 
@@ -166,7 +159,11 @@ namespace Mvk2.Gui.Screens
             float legs = _player.InvPlayer.GetClothProtection((int)EnumCloth.Pants); // Штаны
             float feet = _player.InvPlayer.GetClothProtection((int)EnumCloth.Shoes); // Обувь
 
-            _armors.SetData(head, body, legs, feet);
+            _armors.SetData(new float[] { head, body, legs, feet },
+                new string[] {
+                    ((int)(head * 100)).ToString(), ((int)(body * 100)).ToString(),
+                    ((int)(legs * 100)).ToString(), ((int)(feet * 100)).ToString()
+                });
             _armors.SetToolTip(L.T("Armor") + ChatStyle.Br +
                 L.T("Hat{0}", head * 100f) + ChatStyle.Br +
                 L.T("Jacket{0}", body * 100f) + ChatStyle.Br +

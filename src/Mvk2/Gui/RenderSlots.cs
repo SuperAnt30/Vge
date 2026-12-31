@@ -63,11 +63,15 @@ namespace Mvk2.Gui
             _meshMet = new MeshGuiColor(_renderMvk.GetOpenGL());
         }
 
+        /// <summary>
+        /// Перед слотом, сетка на каждый слот. А не общая на несколько слотов, пример HUD
+        /// </summary>
         public void Clear()
         {
             _isDamage = false;
             _isMet = false;
             _isText = false;
+            _listBufferDamage.Clear();
             _listBufferMet.Clear();
         }
 
@@ -91,8 +95,8 @@ namespace Mvk2.Gui
         {
             BeforeRenderText();
             _isDamage = false;
-            _listBufferDamage.Clear();
             _isMet = false;
+            _listBufferDamage.Clear();
             _listBufferMet.Clear();
         }
 
@@ -141,6 +145,9 @@ namespace Mvk2.Gui
             }
         }
 
+        /// <summary>
+        /// Рендер урона
+        /// </summary>
         public void DamageRender(ItemStack itemStack, int x, int y)
         {
             if (itemStack.Item.MaxDamage != 0 
@@ -148,7 +155,6 @@ namespace Mvk2.Gui
             {
                 // Ренедер урона
                 int line = itemStack.ItemDamaged * 30 / itemStack.Item.MaxDamage;
-                //int line = itemStack.Amount * 30 / itemStack.Item.MaxStackSize;
                 if (line > 30) line = 30;
 
                 _listBufferDamage.AddRange(RenderFigure.Rectangle(
