@@ -18,26 +18,36 @@ namespace Vge.Entity.Attributes
         {
             if (packet.Action == PacketS0APlayerAttributes.EnumAction.ConditionAll)
             {
-                _air = (short)packet.Attributes[0];
-                _stamina = (short)packet.Attributes[1];
-                _energy = (short)packet.Attributes[2];
+                _hunger = (short)packet.Attributes[0];
+                _air = (short)packet.Attributes[1];
+                _stamina = (short)packet.Attributes[2];
+                _energy = (short)packet.Attributes[3];
 
                 _UpStaminaMax();
+                _OnHealthChanged();
+                _OnChanged();
             }
             else
             {
                 // Один параметр
                 switch (packet.Attributes[0])
                 {
-                    case 0: _air = (short)packet.Attributes[1]; break;
-                    case 1: _stamina = (short)packet.Attributes[1]; break;
+                    case 0: 
+                        _hunger = (short)packet.Attributes[1];
+                        _OnHealthChanged();
+                        break;
+                    case 1: _air = (short)packet.Attributes[1]; break;
                     case 2: 
+                        _stamina = (short)packet.Attributes[1];
+                        _OnChanged();
+                        break;
+                    case 3: 
                         _energy = (short)packet.Attributes[1];
-                        _UpStaminaMax(); 
+                        _UpStaminaMax();
+                        _OnChanged();
                         break;
                 }
             }
-            _OnChanged();
         }
 
         #region Event

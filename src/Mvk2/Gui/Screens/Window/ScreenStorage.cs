@@ -122,6 +122,7 @@ namespace Mvk2.Gui.Screens
                 _player.Attributes.ArrayProgress(),
                 _player.Attributes.ArrayLevel());
 
+            _player.ConditionClient.HealthChanged += _ConditionClient_HealthChanged;
             _player.ConditionClient.Changed += _ConditionClient_Changed;
             _ConditionClient_Changed(null, null);
 
@@ -134,16 +135,17 @@ namespace Mvk2.Gui.Screens
             _UpBackpackEnabled();
         }
 
+        private void _ConditionClient_HealthChanged(object sender, EventArgs e)
+        {
+            _UpArmors();
+        }
+
         private void _ConditionClient_Changed(object sender, EventArgs e)
         {
             _attributes.SetToolTip(
-                L.T("Health{0}", _player.ConditionClient.GetHealth()) + ChatStyle.Br +
-                L.T("Stamina{0}", (int)(_player.ConditionClient.CoefficientStamina() * 100)) 
-                    + " " + _player.ConditionClient.GetStamina() + "/" + _player.ConditionClient.GetStaminaMax()
-                    + ChatStyle.Br +
-                L.T("Energy{0}", (int)(_player.ConditionClient.CoefficientEnergy() * 100))
-                    + " " + _player.ConditionClient.GetEnergy() + "/" + _player.ConditionClient.GetEnergyMax()
-                    + ChatStyle.Br + "-" + ChatStyle.Br +
+                L.T("Stamina{0}", _player.ConditionClient.ToStamina()) + ChatStyle.Br +
+                L.T("Energy{0}", _player.ConditionClient.ToEnergy()) + ChatStyle.Br +
+                "-" + ChatStyle.Br +
                 _player.Attributes.GetToolTip());
         }
 
@@ -164,31 +166,14 @@ namespace Mvk2.Gui.Screens
                     ((int)(head * 100)).ToString(), ((int)(body * 100)).ToString(),
                     ((int)(legs * 100)).ToString(), ((int)(feet * 100)).ToString()
                 });
-            _armors.SetToolTip(L.T("Armor") + ChatStyle.Br +
-                L.T("Hat{0}", head * 100f) + ChatStyle.Br +
-                L.T("Jacket{0}", body * 100f) + ChatStyle.Br +
-                L.T("Pants{0}", legs * 100f) + ChatStyle.Br +
-                L.T("Shoes{0}", feet * 100f)
-
-                + ChatStyle.Br
-
-                + ChatStyle.Black + "Чёрный" + ChatStyle.Br
-                + ChatStyle.DarkBlue + "Тёмно-синий" + ChatStyle.Br
-                + ChatStyle.DarkGreen + "Тёмно-зелёный" + ChatStyle.Br
-                + ChatStyle.DarkAqua + "Тёмно-Бирюзовый" + ChatStyle.Br
-                + ChatStyle.DarkRed + "Тёмно-красный" + ChatStyle.Br
-                + ChatStyle.DarkPurple + "Тёмно-фиолетовый" + ChatStyle.Br
-                + ChatStyle.Gold + "Золотой" + ChatStyle.Br
-                + ChatStyle.Gray + "Серый" + ChatStyle.Br
-                + ChatStyle.DarkGray + "Тёмно-серый" + ChatStyle.Br
-                + ChatStyle.Blue + "Cиний" + ChatStyle.Br
-                + ChatStyle.Green + "Зелёный" + ChatStyle.Br
-                + ChatStyle.Aqua + "Бирюзовый" + ChatStyle.Br
-                + ChatStyle.Red + "Красный" + ChatStyle.Br
-                + ChatStyle.LightPurple + "Фиолетовый" + ChatStyle.Br
-                + ChatStyle.Yellow + "Жёлтый" + ChatStyle.Br
-                + ChatStyle.White + "Белый"
-                );
+            _armors.SetToolTip(
+                L.T("Health{0}", _player.ConditionClient.ToHealth()) + ChatStyle.Br +
+                L.T("Hunger{0}", _player.ConditionClient.ToHunger()) + ChatStyle.Br +
+                "-" + ChatStyle.Br +
+                L.T("ArmorHat{0}", head * 100f) + ChatStyle.Br +
+                L.T("ArmorJacket{0}", body * 100f) + ChatStyle.Br +
+                L.T("ArmorPants{0}", legs * 100f) + ChatStyle.Br +
+                L.T("ArmorShoes{0}", feet * 100f));
         }
 
         private void _InvPlayer_OutsideChanged(object sender, EventArgs e)

@@ -540,7 +540,7 @@ namespace Vge.Entity
         /// Максимальное ли здоровье
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool IsHealthMax() => Condition.GetHealth() == Condition.GetHelathMax();
+        public bool IsHealthMax() => Condition.GetHealth() == Condition.GetHealthMax();
 
         /// <summary>
         /// Умирает
@@ -557,7 +557,7 @@ namespace Vge.Entity
             if (health > 0)
             {
                 float healthNew = health + amount;
-                if (healthNew > Condition.GetHelathMax()) healthNew = Condition.GetHelathMax();
+                if (healthNew > Condition.GetHealthMax()) healthNew = Condition.GetHealthMax();
                 if (health != healthNew)
                 {
                     Condition.SetHealth(healthNew);

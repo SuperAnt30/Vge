@@ -29,9 +29,9 @@ namespace Vge.Entity.Attributes
         public override void Respawn()
         {
             base.Respawn();
-            _energy = (short)GetEnergyMax();
-            _UpStaminaMax();
-            _stamina = _staminaMax;
+            SetEnergy((short)GetEnergyMax());
+            SetStamina(_staminaMax);
+            SetHunger((short)GetHungerMax());
         }
 
         /// <summary>
@@ -39,8 +39,17 @@ namespace Vge.Entity.Attributes
         /// </summary>
         public override int[] ToAllArray() => new int[]
         {
-            _air, _stamina, _energy
+            _hunger, _air, _stamina, _energy
         };
+
+        /// <summary>
+        /// Задать параметр голода
+        /// </summary>
+        public override void SetHunger(short value)
+        {
+            _hunger = value;
+            _player.SendPacket(new PacketS0APlayerAttributes(0, _hunger, false));
+        }
 
         /// <summary>
         /// Задать параметр кислорода
@@ -48,7 +57,7 @@ namespace Vge.Entity.Attributes
         public override void SetAir(short value)
         {
             _air = value;
-            _player.SendPacket(new PacketS0APlayerAttributes(0, _air, false));
+            _player.SendPacket(new PacketS0APlayerAttributes(1, _air, false));
         }
 
         /// <summary>
@@ -95,7 +104,7 @@ namespace Vge.Entity.Attributes
         public override void SetStamina(short value)
         {
             _stamina = value;
-            _player.SendPacket(new PacketS0APlayerAttributes(1, _stamina, false));
+            _player.SendPacket(new PacketS0APlayerAttributes(2, _stamina, false));
         }
 
         /// <summary>
@@ -104,7 +113,7 @@ namespace Vge.Entity.Attributes
         public override void SetEnergy(short value)
         {
             base.SetEnergy(value);
-            _player.SendPacket(new PacketS0APlayerAttributes(2, _energy, false));
+            _player.SendPacket(new PacketS0APlayerAttributes(3, _energy, false));
         }
 
         /// <summary>
@@ -166,17 +175,20 @@ namespace Vge.Entity.Attributes
 
         protected override void _WriteToNBT(TagCompound nbt)
         {
+            nbt.SetShort("Hunger", GetHunger());
             nbt.SetShort("Stamina", GetStamina());
             nbt.SetShort("Energy", GetEnergy());
         }
 
         protected override void _ReadFromNBT(TagCompound nbt)
         {
+            SetHunger(nbt.GetShort("Hunger"));
             SetStamina(nbt.GetShort("Stamina"));
             SetEnergy(nbt.GetShort("Energy"));
 
             //SetStamina(220);
             SetEnergy((short)GetEnergyMax());
+            SetHunger((short)GetHungerMax());
         }
 
         #endregion

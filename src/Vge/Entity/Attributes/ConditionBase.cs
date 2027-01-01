@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System;
+using System.Runtime.CompilerServices;
 using Vge.NBT;
 using Vge.Network.Packets.Server;
 using WinGL.Util;
@@ -37,9 +38,40 @@ namespace Vge.Entity.Attributes
         /// </summary>
         public virtual void Respawn()
         {
+            SetHealth(GetHealthMax());
             SetAir((short)GetAirMax());
-            SetHealth(GetHelathMax());
         }
+
+        #region Health
+
+        /// <summary>
+        /// Уровень здоровья
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public float GetHealth() => _entity.MetaData.GetFloat(1);
+
+        /// <summary>
+        /// Задать уровень здоровья
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public void SetHealth(float health)
+        {
+            _entity.MetaData.UpdateObject(1, Mth.Clamp(health, 0, GetHealthMax()));
+            _OnHealthChanged();
+        }
+
+        /// <summary>
+        /// Максимальное значение здоровья сущности
+        /// </summary>
+        public virtual float GetHealthMax() => 10;
+
+        /// <summary>
+        /// Получить строку здоровья
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public string ToHealth() => GetHealth() + "/" + GetHealthMax();
+
+        #endregion
 
         #region Air
 
@@ -83,27 +115,7 @@ namespace Vge.Entity.Attributes
 
         #endregion
 
-        #region Helath
-
-        /// <summary>
-        /// Уровень здоровья
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public float GetHealth() => _entity.MetaData.GetFloat(1);
-
-        /// <summary>
-        /// Задать уровень здоровья
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void SetHealth(float health) 
-            => _entity.MetaData.UpdateObject(1, Mth.Clamp(health, 0, GetHelathMax()));
-
-        /// <summary>
-        /// Максимальное значение здоровья сущности
-        /// </summary>
-        public virtual float GetHelathMax() => 10;
-
-        #endregion
+        
 
         /// <summary>
         /// Каждый такт на сервере, покуда только для игроков
@@ -133,6 +145,19 @@ namespace Vge.Entity.Attributes
 
         protected virtual void _WriteToNBT(TagCompound nbt) { }
         protected virtual void _ReadFromNBT(TagCompound nbt) { }
+
+        #endregion
+
+        #region Event
+
+        /// <summary>
+        /// Событие изменено здоровье или голод
+        /// </summary>
+        public event EventHandler HealthChanged;
+        /// <summary>
+        /// Событие изменено здоровье или голод
+        /// </summary>
+        protected void _OnHealthChanged() => HealthChanged?.Invoke(this, new EventArgs());
 
         #endregion
     }

@@ -9,6 +9,10 @@ namespace Vge.Entity.Attributes
     public abstract class ConditionPlayer : ConditionBase
     {
         /// <summary>
+        /// Голод
+        /// </summary>
+        protected short _hunger;
+        /// <summary>
         /// Выносливость
         /// </summary>
         protected short _stamina;
@@ -20,10 +24,6 @@ namespace Vge.Entity.Attributes
         /// Энергия
         /// </summary>
         protected short _energy;
-        /// <summary>
-        /// Голод
-        /// </summary>
-        protected short _hunger;
 
         private readonly PlayerBase _player;
 
@@ -45,12 +45,12 @@ namespace Vge.Entity.Attributes
         /// <summary>
         /// Максимальное значение здоровья сущности
         /// </summary>
-        public override float GetHelathMax() => 10 + _player.Attributes.GetBonusHelath();
+        public override float GetHealthMax() => 10 + _player.Attributes.GetBonusHelath();
 
         /// <summary>
         /// Получить коэффициент 0..1 хп
         /// </summary>
-        public float CoefficientHelath() => _Ratio(GetHealth(), GetHelathMax());
+        public float CoefficientHelath() => _Ratio(GetHealth(), GetHealthMax());
 
         #endregion
 
@@ -66,6 +66,32 @@ namespace Vge.Entity.Attributes
         /// Получить коэффициент 0..1 кислорода
         /// </summary>
         public float CoefficientAir() => _Ratio(_air, GetAirMax());
+
+        #endregion
+
+        #region Hunger
+
+        /// <summary>
+        /// Задать параметр голода
+        /// </summary>
+        public virtual void SetHunger(short value) => _hunger = value;
+
+        /// <summary>
+        /// Получить параметр голода
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public short GetHunger() => _hunger;
+
+        /// <summary>
+        /// Максимальное количество голода
+        /// </summary>
+        public virtual int GetHungerMax() => 100;
+
+        /// <summary>
+        /// Получить строку голода
+        /// </summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public string ToHunger() => GetHunger() + "/" + GetHungerMax();
 
         #endregion
 
@@ -91,6 +117,17 @@ namespace Vge.Entity.Attributes
         /// Получить коэффициент 0..1 выносливости
         /// </summary>
         public float CoefficientStamina() => _Ratio(_stamina, GetStaminaMax());
+
+        /// <summary>
+        /// Коэффициент 0..1 логического максимума от полного
+        /// (на HUD — граница, за которой полоса «закрыта» усталостью)
+        /// </summary>
+        public float CoefficientStaminaMax() => _Ratio(_staminaMax, GetStaminaMax());
+
+        /// <summary>
+        /// Получить строку выносливости
+        /// </summary>
+        public string ToStamina() => _stamina + "/" + GetStaminaMax();
 
         #endregion
 
@@ -139,16 +176,15 @@ namespace Vge.Entity.Attributes
         public float CoefficientEnergy() => _Ratio(_energy, GetEnergyMax());
 
         /// <summary>
-        /// Коэффициент 0..1 логического максимума от полного
-        /// (на HUD — граница, за которой полоса «закрыта» усталостью)
+        /// Получить строку энергии
         /// </summary>
-        public float CoefficientStaminaMax() => _Ratio(_staminaMax, GetStaminaMax());
+        public string ToEnergy() => _energy + "/" + GetEnergyMax();
 
         #endregion
 
         public override string ToString()
         {
-            return "Health: " + GetHealth() + "/" + GetHelathMax()
+            return "Health: " + GetHealth() + "/" + GetHealthMax()
                 + " Air: " + _air + "/" + GetAirMax()
                 + " Stamina: " + _stamina + "/" + _staminaMax + "(" + GetStaminaMax() + ")"
                 + " Energy: " + _energy + "/" + GetEnergyMax();
