@@ -376,8 +376,9 @@ namespace Vge.Entity
                     damage = 3.1f * (damage * damage - 1.96f); // 1.96 = 1.4 * 1.4
                     damage = Mth.Floor(damage * 2f) / 2f + 1;
                     damage *= softness;
+                    int damageInt = (int)(damage * 10);
                     //Console.WriteLine("Fall " + rate + " " + distance + " d:" + damage);
-                    Damage.OnAttack(DamageSource.Fall, 0, 0, damage);
+                    Damage.OnAttack(DamageSource.Fall, 0, 0, damageInt);
                 }
             }
         }
@@ -406,7 +407,7 @@ namespace Vge.Entity
             base._InitMetaData();
             // флаги 0-горит; 1-крадется; 2-едет на чем-то; 3-бегает; 4-ест; 5-невидимый
             MetaData.Set(0, (byte)0);
-            MetaData.Set(1, 1f); // здоровье
+            MetaData.Set(1, (short)1); // здоровье
         }
 
         /// <summary>
@@ -534,7 +535,7 @@ namespace Vge.Entity
         /// <summary>
         /// Мертвые и спящие существа не могут двигаться
         /// </summary>
-        protected virtual bool _IsMovementBlocked() => Condition.GetHealth() <= 0f;
+        protected virtual bool _IsMovementBlocked() => Condition.GetHealth() <= 0;
 
         /// <summary>
         /// Максимальное ли здоровье
@@ -546,26 +547,7 @@ namespace Vge.Entity
         /// Умирает
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool IsDying() => Condition.GetHealth() <= 0f;
-
-        /// <summary>
-        /// Увеличить хп
-        /// </summary>
-        public bool HealthAdd(int amount)
-        {
-            float health = Condition.GetHealth();
-            if (health > 0)
-            {
-                float healthNew = health + amount;
-                if (healthNew > Condition.GetHealthMax()) healthNew = Condition.GetHealthMax();
-                if (health != healthNew)
-                {
-                    Condition.SetHealth(healthNew);
-                    return true;
-                }
-            }
-            return false;
-        }
+        public bool IsDying() => Condition.GetHealth() <= 0;
 
         #endregion
 

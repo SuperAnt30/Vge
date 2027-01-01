@@ -1,7 +1,7 @@
 {
     Parent: "Tools/ShovelIron",
     MaxDamage: 10000,
-    Damage: 4.0,
+    Damage: 40,
     Pause: 4,
     Acceleration: 0.5,
     Level: 4,

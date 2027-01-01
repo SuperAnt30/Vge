@@ -51,7 +51,7 @@ namespace Mvk2.Entity.Damage
             {
                 _entity.SetInFire(_IsFire());
                 // Урон огня и звук
-                OnAttack(DamageSource.OnFire, BodyDamage.All, .5f);
+                OnAttack(DamageSource.OnFire, BodyDamage.All, 5);
 
                 //World.PlaySound(World.SampleSoundDamageFireHurt(), Position, 1, (rand.NextFloat() - rand.NextFloat()) * .2f + 1f);
             }
@@ -93,7 +93,7 @@ namespace Mvk2.Entity.Damage
         /// parts = N удар по всему телу
         /// </summary>
         /// <returns>true - урон был нанесён</returns>
-        public override bool OnAttack(DamageSource source, int parts, float damage,
+        public override bool OnAttack(DamageSource source, int parts, int damage,
             EntityLiving entityAttack = null)
         {
             if (_entity is EntityMob entityMob) entityMob.EntityAge = 0;
@@ -105,10 +105,10 @@ namespace Mvk2.Entity.Damage
         /// <summary>
         /// Атака уже после проверок имунитетов
         /// </summary>
-        protected override void _OnAttack(DamageSource source, int parts, float damage, EntityLiving entityAttack)
+        protected override void _OnAttack(DamageSource source, int parts, int damage, EntityLiving entityAttack)
         {
-            float health = _entity.Condition.GetHealth() - damage;
-            _entity.Condition.SetHealth(health);
+            int health = _entity.Condition.GetHealth() - damage;
+            _entity.Condition.SetHealth((short)health);
 
             //Console.WriteLine("GetHealth" + _entity.GetHealth());
             // Анимация урона
@@ -183,7 +183,7 @@ namespace Mvk2.Entity.Damage
         /// </summary>
         protected override void _ImDrowningFX()
         {
-            float health = _entity.Condition.GetHealth();
+            int health = _entity.Condition.GetHealth();
             _entity.GetWorldServer().SpawnParticle(EntitiesFXReg.PartColorId, 20,
                 _entity.GetPositionCenterVec() + new Vector3(0, _entity.Size.GetHeight() / 2f, 0), 
                 _entity.SizeLiving.GetSize() * 2, 10, 0x222288);

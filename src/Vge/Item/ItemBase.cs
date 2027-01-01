@@ -216,7 +216,7 @@ namespace Vge.Item
         /// <summary>
         /// Получить урон для атаки предметом который в руке
         /// </summary>
-        public virtual float GetDamageToAttack() => 1;
+        public virtual int GetDamageToAttack() => 10;
 
         /// <summary>
         /// Имеется ли взаимодействие предметов в инвенторе, клик один на одного

@@ -540,7 +540,7 @@ namespace Vge.Entity.Player
                     if (entity.Damage != null)
                     {
                         ItemStack stack = Inventory.GetCurrentItem();
-                        float damage = stack != null ? stack.Item.GetDamageToAttack() : 1;
+                        float damage = stack != null ? stack.Item.GetDamageToAttack() : 10;
                         damage *= Attributes.GetStrength();
                         if (PresenceBlocks.IsInLiquid) damage *= .75f;
                         else if (!OnGround) damage *= 1.1f;
@@ -548,7 +548,7 @@ namespace Vge.Entity.Player
                         Attributes.StrengthAdd(this);
 
                         if (entity.Damage.OnAttack(DamageSource.Player, 
-                            packet.HitY, packet.HitY, damage, this))
+                            packet.HitY, packet.HitY, (int)damage, this))
                         {
                             // Если урон сработал добавляем импулс
                             entity.SetPhysicsImpulse(packet.X, packet.Y, packet.Z);

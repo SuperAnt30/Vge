@@ -34,6 +34,6 @@
         /// <summary>
         /// Выполните разовую задачу или начните выполнять непрерывную задачу
         /// </summary>
-        public override void StartExecuting() => _entity.HealthAdd(1);
+        public override void StartExecuting() => _entity.Condition.HealthAdd(1);
     }
 }

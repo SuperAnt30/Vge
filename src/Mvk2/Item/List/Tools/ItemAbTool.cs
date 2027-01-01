@@ -35,7 +35,7 @@ namespace Mvk2.Item.List.Tools
         /// <summary>
         /// Сила урона для атаки
         /// </summary>
-        private float _damage = 1;
+        private int _damage = 10;
 
         #region Методы для импорта данных с json
 
@@ -52,7 +52,7 @@ namespace Mvk2.Item.List.Tools
                     // Статы
                     foreach (JsonKeyValue json in state.Items)
                     {
-                        if (json.IsKey(Cti.Damage)) _damage = json.GetFloat();
+                        if (json.IsKey(Cti.Damage)) _damage = json.GetInt();
                         else if (json.IsKey(Cti.Level)) Level = json.GetInt();
                         else if (json.IsKey(Cti.Pause)) Pause = json.GetInt();
                         else if (json.IsKey(Cti.Acceleration)) Acceleration = json.GetFloat();
@@ -89,7 +89,7 @@ namespace Mvk2.Item.List.Tools
         /// <summary>
         /// Получить урон для атаки предметом который в руке
         /// </summary>
-        public override float GetDamageToAttack() => _damage;
+        public override int GetDamageToAttack() => _damage;
 
         /// <summary>
         /// Действие предмета ЛКМ.

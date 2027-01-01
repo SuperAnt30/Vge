@@ -45,7 +45,7 @@ namespace Vge.Entity.Attributes
         /// <summary>
         /// Максимальное значение здоровья сущности
         /// </summary>
-        public override float GetHealthMax() => 10 + _player.Attributes.GetBonusHelath();
+        public override int GetHealthMax() => 100 + _player.Attributes.GetBonusHelath();
 
         /// <summary>
         /// Получить коэффициент 0..1 хп

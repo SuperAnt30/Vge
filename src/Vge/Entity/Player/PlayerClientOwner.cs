@@ -1198,7 +1198,7 @@ namespace Vge.Entity.Player
                 _damageFlashTickFx++;
                 return Mth.Abs(Glm.Cos((timeIndex + _damageFlashTickFx) * .1f)) * _damageFlashFx;
             }
-            else if (Condition.GetHealth() < 2)
+            else if (Condition.GetHealth() < 20)
             {
                 return Mth.Abs(Glm.Cos((timeIndex + _game.World.GetTickCounter()) * .1f));
             }

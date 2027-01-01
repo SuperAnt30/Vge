@@ -130,7 +130,7 @@
         #region Tool
 
         /// <summary>
-        /// Имя cилы урона для атаки. (float)
+        /// Имя cилы урона для атаки. (int)
         /// </summary>
         public const string Damage = "Damage";
         /// <summary>

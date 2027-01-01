@@ -1,7 +1,7 @@
 {
     Parent: "Tools/AxeIron",
     MaxDamage: 1200,
-    Damage: 2.5,
+    Damage: 25,
     Pause: 6,
     Acceleration: 1.0,
     Level: 1,

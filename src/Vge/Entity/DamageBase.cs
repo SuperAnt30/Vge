@@ -74,7 +74,7 @@ namespace Vge.Entity
         /// high = -2 удар повсему телу без урона по одежде
         /// </summary>
         /// <returns>true - урон был нанесён</returns>
-        public bool OnAttack(DamageSource source, float low, float high, float damage, EntityLiving entityAttack = null)
+        public bool OnAttack(DamageSource source, float low, float high, int damage, EntityLiving entityAttack = null)
             => OnAttack(source, GetBodyParts(low, high), damage, entityAttack);
 
         /// <summary>
@@ -83,7 +83,7 @@ namespace Vge.Entity
         /// parts = N удар по всему телу
         /// </summary>
         /// <returns>true - урон был нанесён</returns>
-        public virtual bool OnAttack(DamageSource source, int parts, float damage,
+        public virtual bool OnAttack(DamageSource source, int parts, int damage,
             EntityLiving entityAttack = null)
         {
             //Console.WriteLine("OnAttack " + damage + " p:" + parts);
@@ -95,28 +95,28 @@ namespace Vge.Entity
             bool isLavaOrFire = source == DamageSource.InFire
                 || source == DamageSource.Lava;
 
-            damage *= _GetBodyMultiplier(parts);
+            float damageFloat = damage * _GetBodyMultiplier(parts);
 
             //Console.WriteLine("BodyMultiplier " + damage);
 
-            if (damage > 0)
+            if (damageFloat > 0)
             {
                 bool result;
                 if (isLavaOrFire && _invulnerableBegin > 0)
                 {
                     _invulnerableBegin--;
                     result = false;
-                    damage = 0;
+                    damageFloat = 0;
                     //Console.WriteLine("Zero");
                 }
                 else
                 {
                     result = true;
                     // броня уменьшает урон и изнашивается
-                    damage = _ApplyArmor(source, parts, damage);
-                    if (damage < 0) damage = 0;
+                    damageFloat = _ApplyArmor(source, parts, damageFloat);
+                    if (damageFloat < 0) damageFloat = 0;
                 }
-                _OnAttack(source, parts, damage, entityAttack);
+                _OnAttack(source, parts, (int)damageFloat, entityAttack);
                 return result;
             }
             return false;
@@ -126,7 +126,7 @@ namespace Vge.Entity
         /// Атака уже после проверок имунитетов
         /// </summary>
         /// <returns>true - урон был нанесён</returns>
-        protected virtual void _OnAttack(DamageSource source, int parts, float damage, EntityLiving entityAttack) { }
+        protected virtual void _OnAttack(DamageSource source, int parts, int damage, EntityLiving entityAttack) { }
 
         /// <summary>
         /// Броня на задетых частях: уменьшить урон и износить одежду
@@ -229,7 +229,7 @@ namespace Vge.Entity
                 if (found)
                 {
                     //Console.WriteLine("Fire " + parts);
-                    if (OnAttack(DamageSource.InFire, parts, .5f))
+                    if (OnAttack(DamageSource.InFire, parts, 5))
                     {
                         // Поджигаем сущность
                         _SetFire(160); // огонь
@@ -327,7 +327,7 @@ namespace Vge.Entity
                     if (entity.Condition.GetAir() == -20)
                     {
                         entity.Condition.SetAir(0);
-                        OnAttack(DamageSource.Drown, 0, 1f);
+                        OnAttack(DamageSource.Drown, 0, 10);
                         // эффект раз в секунду, и урон
                         _ImDrowningFX();
                     }

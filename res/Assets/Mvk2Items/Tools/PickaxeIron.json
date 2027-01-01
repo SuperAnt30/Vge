@@ -3,7 +3,7 @@
     MaxDamage: 3000,
     IsDamageAction: true,
     SlotClothIndex: 1,
-    Damage: 3.0,
+    Damage: 30,
     Pause: 6,
     Acceleration: 0.6,
     Level: 2,

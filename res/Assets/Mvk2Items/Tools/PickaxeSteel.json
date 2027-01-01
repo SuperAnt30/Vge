@@ -1,7 +1,7 @@
 {
     Parent: "Tools/PickaxeIron",
     MaxDamage: 8000,
-    Damage: 4.0,
+    Damage: 40,
     Pause: 5,
     Acceleration: 0.5,
     Level: 3,

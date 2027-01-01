@@ -38,7 +38,7 @@ namespace Vge.Entity.Attributes
         /// </summary>
         public virtual void Respawn()
         {
-            SetHealth(GetHealthMax());
+            SetHealth((short)GetHealthMax());
             SetAir((short)GetAirMax());
         }
 
@@ -48,22 +48,41 @@ namespace Vge.Entity.Attributes
         /// Уровень здоровья
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public float GetHealth() => _entity.MetaData.GetFloat(1);
+        public short GetHealth() => _entity.MetaData.GetShort(1);
 
         /// <summary>
         /// Задать уровень здоровья
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void SetHealth(float health)
+        public void SetHealth(short health)
         {
-            _entity.MetaData.UpdateObject(1, Mth.Clamp(health, 0, GetHealthMax()));
+            _entity.MetaData.UpdateObject(1, (short)Mth.Clamp(health, 0, GetHealthMax()));
             _OnHealthChanged();
         }
 
         /// <summary>
         /// Максимальное значение здоровья сущности
         /// </summary>
-        public virtual float GetHealthMax() => 10;
+        public virtual int GetHealthMax() => 100;
+
+        /// <summary>
+        /// Увеличить хп
+        /// </summary>
+        public bool HealthAdd(int amount)
+        {
+            int health = GetHealth();
+            if (health > 0)
+            {
+                int healthNew = health + amount;
+                if (healthNew > GetHealthMax()) healthNew = GetHealthMax();
+                if (health != healthNew)
+                {
+                    SetHealth((short)healthNew);
+                    return true;
+                }
+            }
+            return false;
+        }
 
         /// <summary>
         /// Получить строку здоровья
@@ -127,7 +146,7 @@ namespace Vge.Entity.Attributes
         public void WriteToNBT(TagCompound nbt)
         {
             TagCompound tag = new TagCompound();
-            tag.SetShort("Health", (short)(GetHealth() * 10));
+            tag.SetShort("Health", GetHealth());
             tag.SetShort("Air", GetAir());
             _WriteToNBT(tag);
 
@@ -138,7 +157,7 @@ namespace Vge.Entity.Attributes
         {
             TagCompound tag = nbt.GetCompoundTag("Condition");
 
-            SetHealth(tag.GetShort("Health") / 10f);
+            SetHealth(tag.GetShort("Health"));
             SetAir(tag.GetShort("Air"));
             _ReadFromNBT(tag);
         }
